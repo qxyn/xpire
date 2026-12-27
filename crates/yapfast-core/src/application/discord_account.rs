@@ -26,6 +26,12 @@ impl Application {
         };
         #[cfg(not(feature = "plugins"))]
         let (stay, idle_after_ms) = (false, None);
+        // xpire's custom idle time wins over a plugin's.
+        let idle_after_ms = if self.state.xpire2.custom_idle {
+            Some(self.state.xpire2.custom_idle_minutes * 60_000)
+        } else {
+            idle_after_ms
+        };
         let since = match since {
             None if stay => self.state.away_since,
             since => since,
@@ -838,6 +844,18 @@ impl Application {
                     activities: friend.activities.clone(),
                     since: friend.since,
                     style: friend.style.map(|style| Arc::new(style.into())),
+                    devices: snapshot
+                        .names
+                        .read()
+                        .platforms(&friend.user_id)
+                        .map(|platforms| {
+                            platforms
+                                .each()
+                                .map(|(device, _)| device)
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        })
+                        .unwrap_or_default(),
                 })
                 .collect();
             self.state.people_changed();

@@ -360,6 +360,8 @@ pub struct Friend {
     pub since: Option<u64>,
     /// How they draw their name, on Discord.
     pub style: Option<Arc<NameStyle>>,
+    /// xpire: devices Discord last reported them on, "desktop, mobile".
+    pub devices: String,
 }
 
 /// A file waiting in the composer to go with the next message.
@@ -4172,6 +4174,16 @@ pub enum DiscordCommand {
         since: Option<u64>,
         show_idle: bool,
         idle_after_ms: Option<u64>,
+    },
+    /// xpire: a custom activity on this account's presence, or none.
+    XpireActivity(Option<String>),
+    /// xpire: clone a custom emoji into a server this account can add
+    /// emoji to. `server` is the xpire room/server place id.
+    XpireCloneEmoji {
+        server: String,
+        name: String,
+        id: String,
+        animated: bool,
     },
     /// Connect the Discord account that is active on this device, in place
     /// of the one running: after linking another, which becomes the active

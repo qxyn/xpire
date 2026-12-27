@@ -65,6 +65,7 @@ mod stickers;
 mod threads;
 mod unreads;
 mod xpire;
+mod xpire2;
 
 pub use arrange::{Landing, MoveSync};
 pub use browse::{BrowseChannels, BrowsedChannel, BrowsedKind};
@@ -128,6 +129,7 @@ pub use threads::{
     default_thread_name,
 };
 pub use xpire::{FAKE_DM_ROOM, FakeAct};
+pub use xpire2::{Act as Xpire2Act, Archived, Observed, Scheduled, Xpire2};
 
 use calls::call_sounds;
 use compose::has_markdown;
@@ -838,6 +840,39 @@ pub struct AppState {
     pub xpire_fake_dm: bool,
     /// Counts fake rows made, for their local ids.
     pub xpire_fake_next: u64,
+    /// xpire phase 2 switches.
+    pub xpire2: Xpire2,
+    /// xpire's observation store, once the window says where data lives.
+    pub xpire_observed: Option<xpire2::ObservedStore>,
+    /// xpire's scheduled and slowmode-held messages.
+    pub xpire_scheduled: Option<xpire2::ScheduledStore>,
+    /// Counts scheduled messages made, for their ids.
+    pub xpire_scheduled_next: u64,
+    /// A send undo-send is holding: room, draft, compose, files, due ms.
+    pub xpire_undo: Option<(
+        String,
+        String,
+        Option<Compose>,
+        Vec<chat::OutgoingFile>,
+        u64,
+    )>,
+    /// Where xpire's data lives, for drafts and stores.
+    pub xpire_data_dir: Option<PathBuf>,
+    /// Recent observation log lines for the settings page, newest last.
+    pub xpire_log_recent: Vec<Observed>,
+    /// Voice minutes this session, by room, for voice stats.
+    pub xpire_voice_since: Option<(String, u64)>,
+    pub xpire_voice_minutes: u64,
+    /// The last voice room joined, for sticky voice.
+    pub xpire_last_voice: Option<String>,
+    /// When drafts were last written to disk, for throttling.
+    pub xpire_drafts_written: u64,
+    /// Servers and friends as last seen, for the observation log:
+    /// id to a one-line description. Empty until first lists arrive.
+    pub xpire_seen_servers: std::collections::HashMap<String, String>,
+    pub xpire_seen_friends: std::collections::HashMap<String, String>,
+    pub xpire_seen_profiles: std::collections::HashMap<String, String>,
+    pub xpire_seen_voice: Vec<String>,
     /// Send Discord drafts over the account's limit in separate messages.
     pub split_long_messages: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the
@@ -3165,6 +3200,12 @@ pub enum Action {
     XpireFake(FakeAct, Option<String>),
     /// xpire: forget one kept deleted message for good.
     XpireHideDeleted(String),
+    /// xpire phase 2: the whole switch set, as Settings keeps it.
+    Xpire2Settings(Xpire2),
+    /// xpire phase 2: a button on the xpire page.
+    Xpire2Act(xpire2::Act),
+    /// xpire phase 2: the one-second tick, while anything waits.
+    Xpire2Tick(u64),
     /// Allow a single Discord draft to send multiple messages.
     SplitLongMessages(bool),
     /// Turns nameplates off, or on again.
@@ -5890,10 +5931,27 @@ impl Application {
             Action::XpireDataDir(root) => {
                 self.state.xpire_kept =
                     Some(crate::retention::Kept::new(root.join("xpire-retained")));
+                self.state.xpire_observed =
+                    Some(xpire2::ObservedStore::new(root.join("xpire-observed")));
+                let mut scheduled = xpire2::ScheduledStore::new(root.join("xpire-scheduled.json"));
+                scheduled.load();
+                self.state.xpire_scheduled_next =
+                    scheduled.rows.iter().map(|row| row.id).max().unwrap_or(0);
+                self.state.xpire_scheduled = Some(scheduled);
+                if self.state.xpire2.drafts_persist {
+                    for (room, text) in xpire2::read_drafts(&root.join("xpire-drafts.json")) {
+                        self.state.drafts.entry(room).or_insert(text);
+                    }
+                }
+                self.state.xpire_data_dir = Some(root);
+                self.xpire2_refresh_log();
                 vec![]
             }
             Action::XpireFake(act, item) => self.xpire_fake(act, item),
             Action::XpireHideDeleted(item) => self.xpire_hide_deleted(&item),
+            Action::Xpire2Settings(settings) => self.xpire2_settings(settings),
+            Action::Xpire2Act(act) => self.xpire2_act(act),
+            Action::Xpire2Tick(now) => self.xpire2_tick(now),
             Action::SplitLongMessages(on) => {
                 self.state.split_long_messages = on;
                 vec![]
@@ -6115,6 +6173,8 @@ impl Application {
                 }
             }
             Event::Voice(state) => {
+                let xpire_old_room = self.state.voice.room.clone();
+                let xpire_new_room = state.room.clone();
                 let sounds = call_sounds(&self.state.voice, &state);
                 // Someone moved the call to another channel, as a bot does
                 // from one that makes rooms: its view goes along.
@@ -6146,6 +6206,7 @@ impl Application {
                 #[cfg(feature = "plugins")]
                 self.plugins_voice(&before, &state);
                 self.state.voice = state;
+                self.xpire2_observe_voice(xpire_old_room.as_deref(), xpire_new_room.as_deref());
                 // The call's own cameras, then those plugins hide taken out.
                 #[cfg(feature = "plugins")]
                 self.plugins_hide_video(true);

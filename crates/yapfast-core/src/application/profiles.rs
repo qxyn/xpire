@@ -259,6 +259,7 @@ impl Application {
     ) -> Vec<Effect> {
         if let Ok(profile) = &result {
             self.keep_own_profile(&user, profile);
+            self.xpire2_observe_profile(profile);
         }
         for view in self.loading_profiles(&user) {
             view.loading = false;

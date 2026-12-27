@@ -31,6 +31,18 @@ use crate::{
     },
 };
 
+/// xpire fake deafen: others see this account deafened while it still
+/// hears them. Local hearing follows the real deafen state only.
+static FAKE_DEAFEN: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+pub fn set_fake_deafen(on: bool) {
+    FAKE_DEAFEN.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+fn fake_deafen() -> bool {
+    FAKE_DEAFEN.load(std::sync::atomic::Ordering::Relaxed)
+}
+
 /// How long the call's details show a shared screen's last report: the
 /// worker sends one each second while the stream is live.
 const SENDING_STALE: Duration = Duration::from_secs(3);
@@ -759,7 +771,7 @@ async fn attempt(
                 capture = None;
             } else if !state.muted && capture.is_none() {
                 capture = open_or_mute(state, &reverse, &microphone, &track, &microphone_thread);
-                discord.set_self(guild, &channel, state.muted, state.deafened, state.camera_phase == CameraPhase::On);
+                discord.set_self(guild, &channel, state.muted, state.deafened || fake_deafen(), state.camera_phase == CameraPhase::On);
                 snapshots.send_replace(state.clone());
             }
             let talking = capture.as_ref().is_some_and(Capture::talking);
@@ -1040,8 +1052,9 @@ async fn attempt(
                             continue;
                         }
                         Some(Command::LeaveStale) => {}
+                        Some(Command::FakeDeafen(on)) => set_fake_deafen(on),
                     }
-                    discord.set_self(guild, &channel, state.muted, state.deafened, state.camera_phase == CameraPhase::On);
+                    discord.set_self(guild, &channel, state.muted, state.deafened || fake_deafen(), state.camera_phase == CameraPhase::On);
                     snapshots.send_replace(state.clone());
                 }
                 result = camera::opened(&mut opening) => {
@@ -1060,7 +1073,7 @@ async fn attempt(
                             state.error = Some(said(&error.to_string(), "Could not start your camera.", "No camera found. Connect one and try again."));
                         }
                     }
-                    discord.set_self(guild, &channel, state.muted, state.deafened, state.camera_phase == CameraPhase::On);
+                    discord.set_self(guild, &channel, state.muted, state.deafened || fake_deafen(), state.camera_phase == CameraPhase::On);
                     snapshots.send_replace(state.clone());
                 }
                 report = next_report(&mut share) => {

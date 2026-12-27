@@ -1272,6 +1272,7 @@ impl Application {
         if rooms || servers {
             self.state.list_changes = self.state.list_changes.wrapping_add(1);
         }
+        self.xpire2_observe_lists();
         // xpire's fake DM is no backend's room: it joins the list again
         // after each sync that would have dropped it.
         if self.state.xpire_fake_dm {

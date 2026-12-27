@@ -49,6 +49,39 @@ pub(super) fn command(
     discord: Result<&Discord, &str>,
     events: &UnboundedSender<Event>,
 ) -> Option<Command> {
+    if let Command::Discord(DiscordCommand::XpireCloneEmoji {
+        server,
+        name,
+        id,
+        animated,
+    }) = command
+    {
+        let (Ok(discord), Some(guild)) = (
+            discord,
+            discord::parse_server(&server)
+                .or_else(|| discord::parse_room(&server).map(|(guild, _)| guild)),
+        ) else {
+            let why = Err(discord.err().unwrap_or(NOT_DISCORD).to_owned());
+            let _ = events.send(Event::EmojisChanged {
+                server,
+                upload: true,
+                result: why,
+                emojis: None,
+            });
+            return None;
+        };
+        let (discord, guild, events) = (discord.clone(), guild.to_owned(), events.clone());
+        tokio::spawn(async move {
+            let result = clone_emoji(&discord, &guild, &name, &id, animated).await;
+            let _ = events.send(Event::EmojisChanged {
+                server,
+                upload: true,
+                result,
+                emojis: emojis(&discord, &guild).await.ok(),
+            });
+        });
+        return None;
+    }
     let (server, work) = match command {
         Command::Discord(DiscordCommand::Emoji { server, action }) => (server, Ok(action)),
         Command::Discord(DiscordCommand::Stickers { server, action }) => (server, Err(*action)),
@@ -192,6 +225,44 @@ async fn tag_server(discord: &Discord, guild: &str) -> TagServerAnswer {
         color: profile.color,
         traits: profile.traits,
     }))
+}
+
+/// xpire: copy one custom emoji into `guild`: fetch its picture from
+/// Discord's CDN at emoji size and create it there under the same
+/// name. Discord refuses when the server is out of slots or the
+/// account may not add emoji; that answer is shown as-is.
+async fn clone_emoji(
+    discord: &Discord,
+    guild: &str,
+    name: &str,
+    id: &str,
+    animated: bool,
+) -> Result<(), String> {
+    let ext = if animated { "gif" } else { "png" };
+    let url = format!("https://cdn.discordapp.com/emojis/{id}.{ext}?size=128");
+    let bytes = discord
+        .download(&url, EMOJI_LIMIT)
+        .await
+        .map_err(|error| error.to_string())?;
+    let mime = if animated { "image/gif" } else { "image/png" };
+    let image = format!(
+        "data:{mime};base64,{}",
+        base64::engine::general_purpose::STANDARD.encode(&bytes)
+    );
+    discord
+        .stepping_up(|| discord.create_emoji(guild, name, &image))
+        .await
+        .map(drop)
+        .map_err(|error| {
+            tracing::info!(failure = ?yapfast_discord::api::request_failure(&error), "Discord refused a cloned emoji");
+            match api::code(&error) {
+                Some(code) if TOO_MANY_EMOJI.contains(&code) => {
+                    "This server does not have any open emoji slots!".to_owned()
+                }
+                Some(TOO_BIG) => too_big_emoji(),
+                _ => format!("Oh no! Something went wrong. {error}"),
+            }
+        })
 }
 
 async fn emoji(discord: &Discord, guild: &str, action: EmojiAction) -> Result<(), String> {

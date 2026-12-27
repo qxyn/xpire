@@ -1,0 +1,1093 @@
+//! xpire phase 2: the medium systems, as native toggles.
+//!
+//! Everything that logs, records or observes is off until asked, lives
+//! only on this device under xpire's data folder, is capped, and can be
+//! cleared from Settings. Nothing here is synced or sent anywhere.
+
+use std::path::PathBuf;
+
+/// Phase 2 switches. Defaults: everything off except the harmless
+/// display helpers (character counter, copy suite rows).
+#[derive(Clone, Debug, PartialEq)]
+pub struct Xpire2 {
+    // Observation store.
+    pub archive_messages: bool,
+    pub profile_history: bool,
+    pub friend_log: bool,
+    pub voice_log: bool,
+    pub audit_watch: bool,
+    pub alert_removed: bool,
+    /// Most log entries and archived messages kept, each.
+    pub observation_cap: usize,
+    // Presence.
+    pub custom_activity: bool,
+    pub custom_activity_text: String,
+    pub custom_idle: bool,
+    /// Minutes without input before xpire shows idle; 0 never.
+    pub custom_idle_minutes: u64,
+    pub device_indicators: bool,
+    pub fake_deafen: bool,
+    // Composer state.
+    pub drafts_persist: bool,
+    pub scheduled: bool,
+    pub undo_send: bool,
+    pub slowmode_queue: bool,
+    // Server / media display.
+    pub show_hidden_things: bool,
+    pub embed_fixes: bool,
+    pub decor: bool,
+    pub usrbg: bool,
+    pub gif_collections: bool,
+    // Voice.
+    pub sticky_voice: bool,
+    pub join_muted: bool,
+    pub voice_stats: bool,
+    // Easy filler.
+    pub char_counter: bool,
+    pub copy_suite: bool,
+    pub anon_filenames: bool,
+    pub silent_messages: bool,
+}
+
+impl Default for Xpire2 {
+    fn default() -> Self {
+        Xpire2 {
+            archive_messages: false,
+            profile_history: false,
+            friend_log: false,
+            voice_log: false,
+            audit_watch: false,
+            alert_removed: false,
+            observation_cap: 2000,
+            custom_activity: false,
+            custom_activity_text: String::new(),
+            custom_idle: false,
+            custom_idle_minutes: 5,
+            device_indicators: false,
+            fake_deafen: false,
+            drafts_persist: false,
+            scheduled: false,
+            undo_send: false,
+            slowmode_queue: false,
+            show_hidden_things: false,
+            embed_fixes: false,
+            decor: false,
+            usrbg: false,
+            gif_collections: false,
+            sticky_voice: false,
+            join_muted: false,
+            voice_stats: false,
+            char_counter: true,
+            copy_suite: true,
+            anon_filenames: false,
+            silent_messages: false,
+        }
+    }
+}
+
+impl Xpire2 {
+    /// Whether anything needs the one-second tick.
+    pub fn observing(&self) -> bool {
+        self.archive_messages
+            || self.profile_history
+            || self.friend_log
+            || self.voice_log
+            || self.audit_watch
+            || self.alert_removed
+    }
+}
+
+/// One line in the local log: a friend, voice, audit, profile or
+/// removal event xpire saw while the matching switch was on.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Observed {
+    pub kind: String,
+    pub at_ms: u64,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub room: String,
+    pub text: String,
+}
+
+/// One archived message: only messages xpire has seen in an open
+/// conversation, like keep-deleted.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Archived {
+    pub item: String,
+    pub room: String,
+    pub author: String,
+    pub body: String,
+    pub timestamp: u64,
+}
+
+#[derive(Clone, Debug, Default, serde::Serialize, serde::Deserialize)]
+struct ObservedFile {
+    #[serde(default)]
+    log: Vec<Observed>,
+    #[serde(default)]
+    archive: Vec<Archived>,
+}
+
+/// The observation store: `<data>/xpire-observed/observed.json`,
+/// plaintext like the kept-deleted store, capped, clearable.
+#[derive(Debug, Default)]
+pub struct ObservedStore {
+    dir: PathBuf,
+    file: ObservedFile,
+    loaded: bool,
+}
+
+impl ObservedStore {
+    pub fn new(dir: PathBuf) -> ObservedStore {
+        ObservedStore {
+            dir,
+            file: ObservedFile::default(),
+            loaded: false,
+        }
+    }
+
+    fn path(&self) -> PathBuf {
+        self.dir.join("observed.json")
+    }
+
+    fn load(&mut self) {
+        if self.loaded {
+            return;
+        }
+        self.loaded = true;
+        self.file = std::fs::read(self.path())
+            .ok()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default();
+    }
+
+    fn write(&self) {
+        let path = self.path();
+        let written = if self.file.log.is_empty() && self.file.archive.is_empty() {
+            match std::fs::remove_file(&path) {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+                _ => Ok(()),
+            }
+        } else {
+            std::fs::create_dir_all(&self.dir).and_then(|()| {
+                let bytes = serde_json::to_vec(&self.file).map_err(std::io::Error::other)?;
+                let mut file = tempfile::NamedTempFile::new_in(&self.dir)?;
+                std::io::Write::write_all(&mut file, &bytes)?;
+                file.persist(&path).map(|_| ()).map_err(|error| error.error)
+            })
+        };
+        if let Err(error) = written {
+            tracing::warn!(%error, "couldn't write xpire's observation store");
+        }
+    }
+
+    fn cap<T>(rows: &mut Vec<T>, cap: usize) {
+        if cap == 0 {
+            rows.clear();
+        } else if rows.len() > cap {
+            let over = rows.len() - cap;
+            rows.drain(..over);
+        }
+    }
+
+    /// A log line, unless the last line already says it (gateway
+    /// repeats would otherwise fill the store with twins).
+    pub fn log(&mut self, kind: &str, room: &str, text: String, at_ms: u64, cap: usize) {
+        self.load();
+        if self
+            .file
+            .log
+            .last()
+            .is_some_and(|last| last.kind == kind && last.room == room && last.text == text)
+        {
+            return;
+        }
+        self.file.log.push(Observed {
+            kind: kind.to_owned(),
+            at_ms,
+            room: room.to_owned(),
+            text,
+        });
+        Self::cap(&mut self.file.log, cap);
+        self.write();
+    }
+
+    /// Archive a seen message once per item; an edit updates the body.
+    pub fn archive(&mut self, message: Archived, cap: usize) {
+        self.load();
+        match self
+            .file
+            .archive
+            .iter_mut()
+            .find(|row| row.item == message.item && row.room == message.room)
+        {
+            Some(row) if row.body == message.body => return,
+            Some(row) => row.body = message.body,
+            None => self.file.archive.push(message),
+        }
+        Self::cap(&mut self.file.archive, cap);
+        self.write();
+    }
+
+    pub fn log_lines(&mut self) -> Vec<Observed> {
+        self.load();
+        self.file.log.clone()
+    }
+
+    pub fn archived(&mut self) -> Vec<Archived> {
+        self.load();
+        self.file.archive.clone()
+    }
+
+    pub fn counts(&mut self) -> (usize, usize) {
+        self.load();
+        (self.file.log.len(), self.file.archive.len())
+    }
+
+    pub fn clear(&mut self) {
+        self.load();
+        self.file = ObservedFile::default();
+        self.write();
+    }
+
+    /// The whole store as plain text, for export to the clipboard.
+    pub fn export_text(&mut self) -> String {
+        self.load();
+        let mut out = String::from("xpire observation log\n");
+        for row in &self.file.log {
+            out.push_str(&format!("[{}] {} {}\n", row.kind, row.at_ms, row.text));
+        }
+        out.push_str("\nxpire message archive\n");
+        for row in &self.file.archive {
+            out.push_str(&format!("[{}] {}: {}\n", row.room, row.author, row.body));
+        }
+        out
+    }
+}
+
+/// A message waiting for its time, or for a slowmode to let it go.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+pub struct Scheduled {
+    pub id: u64,
+    pub room: String,
+    pub text: String,
+    pub at_ms: u64,
+    /// Held by slowmode rather than chosen for later.
+    #[serde(default)]
+    pub slowmode: bool,
+}
+
+/// Scheduled messages on disk, so a restart doesn't eat them:
+/// `<data>/xpire-scheduled.json`.
+#[derive(Debug, Default)]
+pub struct ScheduledStore {
+    path: PathBuf,
+    pub rows: Vec<Scheduled>,
+    loaded: bool,
+}
+
+impl ScheduledStore {
+    pub fn new(path: PathBuf) -> ScheduledStore {
+        ScheduledStore {
+            path,
+            rows: Vec::new(),
+            loaded: false,
+        }
+    }
+
+    pub fn load(&mut self) {
+        if self.loaded {
+            return;
+        }
+        self.loaded = true;
+        self.rows = std::fs::read(&self.path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+            .unwrap_or_default();
+    }
+
+    pub fn write(&self) {
+        let written = if self.rows.is_empty() {
+            match std::fs::remove_file(&self.path) {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+                _ => Ok(()),
+            }
+        } else {
+            let dir = self.path.parent().map(|dir| dir.to_path_buf());
+            match dir {
+                Some(dir) => std::fs::create_dir_all(&dir).and_then(|()| {
+                    let bytes = serde_json::to_vec(&self.rows).map_err(std::io::Error::other)?;
+                    let mut file = tempfile::NamedTempFile::new_in(&dir)?;
+                    std::io::Write::write_all(&mut file, &bytes)?;
+                    file.persist(&self.path)
+                        .map(|_| ())
+                        .map_err(|error| error.error)
+                }),
+                None => Ok(()),
+            }
+        };
+        if let Err(error) = written {
+            tracing::warn!(%error, "couldn't write xpire's scheduled messages");
+        }
+    }
+}
+
+/// Drafts on disk: `<data>/xpire-drafts.json`, room to text.
+pub fn read_drafts(path: &std::path::Path) -> std::collections::HashMap<String, String> {
+    std::fs::read(path)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice(&bytes).ok())
+        .unwrap_or_default()
+}
+
+pub fn write_drafts(path: &std::path::Path, drafts: &std::collections::HashMap<String, String>) {
+    let kept: std::collections::HashMap<&String, &String> = drafts
+        .iter()
+        .filter(|(_, text)| !text.trim().is_empty())
+        .collect();
+    let written = if kept.is_empty() {
+        match std::fs::remove_file(path) {
+            Err(error) if error.kind() != std::io::ErrorKind::NotFound => Err(error),
+            _ => Ok(()),
+        }
+    } else {
+        match path.parent() {
+            Some(dir) => std::fs::create_dir_all(dir).and_then(|()| {
+                let bytes = serde_json::to_vec(&kept).map_err(std::io::Error::other)?;
+                let mut file = tempfile::NamedTempFile::new_in(dir)?;
+                std::io::Write::write_all(&mut file, &bytes)?;
+                file.persist(path).map(|_| ()).map_err(|error| error.error)
+            }),
+            None => Ok(()),
+        }
+    };
+    if let Err(error) = written {
+        tracing::warn!(%error, "couldn't write xpire's drafts");
+    }
+}
+
+/// An anonymous name for an outgoing file, keeping only its extension:
+/// `photo.png` becomes `file.png`, a name with no extension `file`.
+pub fn anonymous_name(name: &str) -> String {
+    match name.rsplit_once('.') {
+        Some((stem, ext))
+            if !stem.is_empty()
+                && !ext.is_empty()
+                && ext.len() <= 10
+                && ext.chars().all(|c| c.is_ascii_alphanumeric()) =>
+        {
+            format!("file.{}", ext.to_ascii_lowercase())
+        }
+        _ => "file".to_owned(),
+    }
+}
+
+/// Embed-fix rewrites for a link about to be sent, or shown: Spotify
+/// and YouTube links get the forms Discord unfurls reliably. Only the
+/// host/path shape changes; ids and timestamps stay.
+pub fn fixed_embed_link(url: &str) -> Option<String> {
+    let rest = url
+        .strip_prefix("https://")
+        .or_else(|| url.strip_prefix("http://"))?;
+    let (host, path) = rest.split_once('/')?;
+    match host {
+        "open.spotify.com" => {
+            // intl-xx/ prefixes and /embed/ break some unfurls.
+            let path = path.strip_prefix("embed/").unwrap_or(path);
+            let path = match path.split_once('/') {
+                Some((first, rest)) if first.starts_with("intl-") => rest,
+                _ => path,
+            };
+            Some(format!("https://open.spotify.com/{path}"))
+        }
+        "youtu.be" => {
+            let (id, query) = match path.split_once('?') {
+                Some((id, query)) => (id, Some(query)),
+                None => (path, None),
+            };
+            if id.is_empty() {
+                return None;
+            }
+            Some(match query {
+                Some(query) => format!("https://www.youtube.com/watch?v={id}&{query}"),
+                None => format!("https://www.youtube.com/watch?v={id}"),
+            })
+        }
+        "music.youtube.com" => Some(format!("https://www.youtube.com/{path}")),
+        _ => None,
+    }
+}
+
+/// Apply embed fixes to links in a message body, outside code spans.
+pub fn fix_embed_links(body: &str) -> String {
+    let mut out = String::with_capacity(body.len());
+    for (index, part) in body.split('`').enumerate() {
+        if index > 0 {
+            out.push('`');
+        }
+        if index % 2 == 1 {
+            out.push_str(part);
+            continue;
+        }
+        let mut rest = part;
+        while let Some(at) = rest.find("http") {
+            out.push_str(&rest[..at]);
+            let tail = &rest[at..];
+            let end = tail
+                .find(|c: char| c.is_whitespace() || c == '<' || c == '>')
+                .unwrap_or(tail.len());
+            let url = &tail[..end];
+            let trimmed = url.trim_end_matches(['.', ',', ')', ']', '!']);
+            match fixed_embed_link(trimmed) {
+                Some(fixed) => {
+                    out.push_str(&fixed);
+                    out.push_str(&url[trimmed.len()..]);
+                }
+                None => out.push_str(url),
+            }
+            rest = &tail[end..];
+        }
+        out.push_str(rest);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn xpire2_defaults_are_off_except_display_helpers() {
+        let settings = Xpire2::default();
+        assert!(!settings.archive_messages);
+        assert!(!settings.friend_log);
+        assert!(!settings.custom_activity);
+        assert!(!settings.fake_deafen);
+        assert!(!settings.scheduled);
+        assert!(!settings.undo_send);
+        assert!(!settings.decor);
+        assert!(!settings.usrbg);
+        assert!(settings.char_counter);
+        assert!(settings.copy_suite);
+    }
+
+    #[test]
+    fn anonymous_names_keep_only_the_extension() {
+        assert_eq!(anonymous_name("IMG_4021.PNG"), "file.png");
+        assert_eq!(anonymous_name("my taxes 2026.pdf"), "file.pdf");
+        assert_eq!(anonymous_name("README"), "file");
+        assert_eq!(anonymous_name(".hidden"), "file");
+        assert_eq!(anonymous_name("archive.tar.gz"), "file.gz");
+    }
+
+    #[test]
+    fn embed_fixes_rewrite_spotify_and_youtube() {
+        assert_eq!(
+            fixed_embed_link("https://open.spotify.com/intl-de/track/abc?si=x").as_deref(),
+            Some("https://open.spotify.com/track/abc?si=x")
+        );
+        assert_eq!(
+            fixed_embed_link("https://youtu.be/abc123?t=42").as_deref(),
+            Some("https://www.youtube.com/watch?v=abc123&t=42")
+        );
+        assert_eq!(fixed_embed_link("https://example.com/x"), None);
+        let body = "see https://youtu.be/abc and `https://youtu.be/keep`";
+        assert_eq!(
+            fix_embed_links(body),
+            "see https://www.youtube.com/watch?v=abc and `https://youtu.be/keep`"
+        );
+    }
+
+    #[test]
+    fn observation_store_caps_dedupes_and_clears() {
+        let dir = std::env::temp_dir().join(format!("xpire2-test-{}", std::process::id()));
+        let mut store = ObservedStore::new(dir.clone());
+        store.log("friend", "", "sam came online".into(), 1, 2);
+        store.log("friend", "", "sam came online".into(), 2, 2);
+        store.log("voice", "room", "sam joined voice".into(), 3, 2);
+        store.log("voice", "room", "sam left voice".into(), 4, 2);
+        assert_eq!(store.counts(), (2, 0));
+        store.archive(
+            Archived {
+                item: "d:1".into(),
+                room: "room".into(),
+                author: "sam".into(),
+                body: "hello".into(),
+                timestamp: 1,
+            },
+            10,
+        );
+        store.archive(
+            Archived {
+                item: "d:1".into(),
+                room: "room".into(),
+                author: "sam".into(),
+                body: "hello again".into(),
+                timestamp: 1,
+            },
+            10,
+        );
+        assert_eq!(store.counts(), (2, 1));
+        assert_eq!(store.archived()[0].body, "hello again");
+        assert!(store.export_text().contains("sam: hello again"));
+        store.clear();
+        assert_eq!(store.counts(), (0, 0));
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+use super::{Application, Effect};
+use crate::chat::Command;
+
+/// A button on xpire's settings page.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Act {
+    /// Forget the whole observation store.
+    ClearObserved,
+    /// Write the observation store to a text file in the data folder.
+    ExportObserved,
+    /// Schedule the open room's draft this many minutes from now.
+    ScheduleDraft(u64),
+    /// Cancel one scheduled or slowmode-held message.
+    CancelScheduled(u64),
+    /// Take back the send undo-send is holding; the draft returns.
+    UndoHeld,
+    /// Join the last voice room again.
+    RejoinVoice,
+    /// Write the open conversation's loaded messages to a text file.
+    ExportLoaded,
+    /// Write the open server's emoji list (names and picture links)
+    /// to a text file in the data folder.
+    ExportEmojis,
+    /// Clone one custom emoji into the open room's server.
+    CloneEmoji {
+        name: String,
+        id: String,
+        animated: bool,
+    },
+}
+
+impl Application {
+    pub(super) fn xpire2_settings(&mut self, settings: Xpire2) -> Vec<Effect> {
+        let was = std::mem::replace(&mut self.state.xpire2, settings);
+        let now = self.state.xpire2.clone();
+        if now.drafts_persist && !was.drafts_persist {
+            if let Some(root) = self.state.xpire_data_dir.clone() {
+                for (room, text) in read_drafts(&root.join("xpire-drafts.json")) {
+                    self.state.drafts.entry(room).or_insert(text);
+                }
+            }
+        }
+        let mut effects = Vec::new();
+        // Custom activity and fake deafen change what others see, so
+        // they are told at once when they change.
+        if now.custom_activity != was.custom_activity
+            || now.custom_activity_text != was.custom_activity_text
+        {
+            effects.push(Effect::Backend(Command::Discord(
+                crate::chat::DiscordCommand::XpireActivity(
+                    now.custom_activity
+                        .then(|| now.custom_activity_text.clone())
+                        .filter(|text| !text.trim().is_empty()),
+                ),
+            )));
+        }
+        if now.fake_deafen != was.fake_deafen {
+            crate::discord_voice::set_fake_deafen(now.fake_deafen);
+            effects.push(Effect::Backend(Command::Voice(
+                crate::voice::Command::FakeDeafen(now.fake_deafen),
+            )));
+        }
+        if now.custom_idle != was.custom_idle || now.custom_idle_minutes != was.custom_idle_minutes
+        {
+            if let Some((since, show_idle)) = self.state.away_told {
+                effects.extend(self.tell_discord_away(since, show_idle));
+            }
+        }
+        effects
+    }
+
+    pub(super) fn xpire2_refresh_log(&mut self) {
+        if let Some(store) = self.state.xpire_observed.as_mut() {
+            let lines = store.log_lines();
+            let start = lines.len().saturating_sub(30);
+            self.state.xpire_log_recent = lines[start..].to_vec();
+        }
+    }
+
+    /// A log line, if that kind is being watched.
+    pub(super) fn xpire2_log(&mut self, kind: &str, room: &str, text: String) {
+        let on = match kind {
+            "friend" => self.state.xpire2.friend_log,
+            "voice" => self.state.xpire2.voice_log,
+            "audit" => self.state.xpire2.audit_watch,
+            "profile" => self.state.xpire2.profile_history,
+            "removed" => self.state.xpire2.alert_removed,
+            _ => false,
+        };
+        if !on {
+            return;
+        }
+        let cap = self.state.xpire2.observation_cap;
+        if let Some(store) = self.state.xpire_observed.as_mut() {
+            store.log(kind, room, text, crate::clock::now_ms(), cap);
+        }
+        self.xpire2_refresh_log();
+    }
+
+    /// Archive the arriving timeline's real rows, when asked. Only
+    /// rows xpire has seen, like keep-deleted; fake rows never enter.
+    pub(super) fn xpire2_archive(
+        &mut self,
+        room: &str,
+        messages: &[std::sync::Arc<crate::chat::ChatMessage>],
+    ) {
+        if !self.state.xpire2.archive_messages {
+            return;
+        }
+        let cap = self.state.xpire2.observation_cap;
+        if let Some(store) = self.state.xpire_observed.as_mut() {
+            for message in messages.iter().filter(|m| !m.local && !m.deleted) {
+                store.archive(
+                    Archived {
+                        item: message.item.clone(),
+                        room: room.to_owned(),
+                        author: message.author.clone(),
+                        body: message.body.clone(),
+                        timestamp: message.timestamp,
+                    },
+                    cap,
+                );
+            }
+        }
+    }
+
+    pub(super) fn xpire2_act(&mut self, act: Act) -> Vec<Effect> {
+        match act {
+            Act::ClearObserved => {
+                if let Some(store) = self.state.xpire_observed.as_mut() {
+                    store.clear();
+                }
+                self.state.xpire_log_recent.clear();
+                self.state.notice = Some("xpire's local log and archive are cleared.".into());
+                vec![]
+            }
+            Act::ExportObserved => {
+                let text = self
+                    .state
+                    .xpire_observed
+                    .as_mut()
+                    .map(|store| store.export_text())
+                    .unwrap_or_default();
+                self.xpire2_write_export("xpire-observed.txt", &text)
+            }
+            Act::ExportLoaded => {
+                let mut text = String::from("xpire loaded messages\n");
+                for message in self.state.messages.iter() {
+                    text.push_str(&format!("{}: {}\n", message.author, message.body));
+                }
+                self.xpire2_write_export("xpire-messages.txt", &text)
+            }
+            Act::ExportEmojis => self.xpire2_export_emojis(),
+            Act::CloneEmoji { name, id, animated } => match self.state.selected.clone() {
+                Some(server) => {
+                    self.state.notice = Some(format!("Cloning :{name}: into this server."));
+                    vec![Effect::Backend(Command::Discord(
+                        crate::chat::DiscordCommand::XpireCloneEmoji {
+                            server,
+                            name,
+                            id,
+                            animated,
+                        },
+                    ))]
+                }
+                None => {
+                    self.state.notice = Some("Open a server channel first, then clone.".into());
+                    vec![]
+                }
+            },
+            Act::ScheduleDraft(minutes) => self.xpire2_schedule_draft(minutes),
+            Act::CancelScheduled(id) => {
+                if let Some(store) = self.state.xpire_scheduled.as_mut() {
+                    store.rows.retain(|row| row.id != id);
+                    store.write();
+                }
+                vec![]
+            }
+            Act::UndoHeld => {
+                if let Some((room, draft, compose, _files, _due)) = self.state.xpire_undo.take() {
+                    self.state.drafts.insert(room.clone(), draft);
+                    if let Some(compose) = compose {
+                        self.state.compose.insert(room, compose);
+                    }
+                    self.state.notice = Some("Send taken back. The draft is yours again.".into());
+                }
+                vec![]
+            }
+            Act::RejoinVoice => match self.state.xpire_last_voice.clone() {
+                Some(room) => vec![Effect::Backend(Command::Voice(
+                    crate::voice::Command::Join(room),
+                ))],
+                None => {
+                    self.state.notice = Some("No voice channel to rejoin yet this session.".into());
+                    vec![]
+                }
+            },
+        }
+    }
+
+    /// xpire's permissions viewer: what this account may do in the
+    /// open room, by name. Read-only; unknown stays unknown because
+    /// `may` answers false for what it cannot compute.
+    pub fn xpire2_permissions(&self) -> Vec<&'static str> {
+        use crate::chat::Permission as P;
+        let Some(room) = self.state.selected.as_deref() else {
+            return Vec::new();
+        };
+        [
+            (P::ViewChannel, "View Channel"),
+            (P::SendMessages, "Send Messages"),
+            (P::ReadHistory, "Read Message History"),
+            (P::CreatePublicThreads, "Create Public Threads"),
+            (P::CreatePrivateThreads, "Create Private Threads"),
+            (P::ManageMessages, "Manage Messages"),
+            (P::SendPolls, "Send Polls"),
+            (P::SendVoiceMessages, "Send Voice Messages"),
+            (P::ManageThreads, "Manage Threads"),
+            (P::Connect, "Connect"),
+            (P::CreateInvite, "Create Invite"),
+            (P::ChangeNickname, "Change Nickname"),
+            (P::ManageNicknames, "Manage Nicknames"),
+            (P::Kick, "Kick Members"),
+            (P::Ban, "Ban Members"),
+            (P::Moderate, "Timeout Members"),
+            (P::ManageRoles, "Manage Roles"),
+            (P::ManageChannels, "Manage Channels"),
+            (P::ManageServer, "Manage Server"),
+            (P::ManageExpressions, "Manage Expressions"),
+            (P::MuteMembers, "Mute Members"),
+            (P::DeafenMembers, "Deafen Members"),
+            (P::MoveMembers, "Move Members"),
+            (P::ViewAuditLog, "View Audit Log"),
+            (P::Settings, "Open Server Settings"),
+        ]
+        .into_iter()
+        .filter(|(permission, _)| self.may(room, *permission))
+        .map(|(_, name)| name)
+        .collect()
+    }
+
+    fn xpire2_export_emojis(&mut self) -> Vec<Effect> {
+        let room = self.state.selected.clone();
+        let sets = self.emoji_sets_as(room.as_deref(), true);
+        let mut text = String::from("xpire emoji export\n");
+        for set in &sets {
+            text.push_str(&format!("\n{} ({})\n", set.server, set.id));
+            for emoji in &set.emoji {
+                let ext = if emoji.animated { "gif" } else { "png" };
+                text.push_str(&format!(
+                    "{} {} https://cdn.discordapp.com/emojis/{}.{}?size=128\n",
+                    emoji.text, emoji.id, emoji.id, ext
+                ));
+            }
+        }
+        if sets.is_empty() {
+            self.state.notice = Some("No server emoji to export yet.".into());
+            return vec![];
+        }
+        self.xpire2_write_export("xpire-emojis.txt", &text)
+    }
+
+    fn xpire2_write_export(&mut self, name: &str, text: &str) -> Vec<Effect> {
+        match self.state.xpire_data_dir.clone() {
+            Some(root) => {
+                let path = root.join(name);
+                match std::fs::create_dir_all(&root).and_then(|()| std::fs::write(&path, text)) {
+                    Ok(()) => {
+                        self.state.notice = Some(format!("Written to {}.", path.display()));
+                    }
+                    Err(error) => {
+                        self.state.notice = Some(format!("Couldn't write it: {error}"));
+                    }
+                }
+            }
+            None => {
+                self.state.notice = Some("xpire doesn't know its data folder yet.".into());
+            }
+        }
+        vec![]
+    }
+
+    fn xpire2_schedule_draft(&mut self, minutes: u64) -> Vec<Effect> {
+        if !self.state.xpire2.scheduled {
+            self.state.notice = Some("Turn on scheduled messages first.".into());
+            return vec![];
+        }
+        let Some(room) = self.state.selected.clone() else {
+            return vec![];
+        };
+        let text = self.state.drafts.get(&room).cloned().unwrap_or_default();
+        if text.trim().is_empty() {
+            self.state.notice = Some("Write the message first, then schedule it.".into());
+            return vec![];
+        }
+        self.state.drafts.remove(&room);
+        self.xpire2_persist_drafts();
+        self.state.xpire_scheduled_next += 1;
+        let id = self.state.xpire_scheduled_next;
+        let at_ms = crate::clock::now_ms() + minutes * 60_000;
+        if let Some(store) = self.state.xpire_scheduled.as_mut() {
+            store.rows.push(Scheduled {
+                id,
+                room,
+                text,
+                at_ms,
+                slowmode: false,
+            });
+            store.write();
+        }
+        self.state.notice = Some(format!("Scheduled for {minutes} minutes from now."));
+        vec![]
+    }
+
+    /// Queue a message slowmode is holding, or a scheduled one.
+    pub(super) fn xpire2_queue(&mut self, room: String, text: String, at_ms: u64, slowmode: bool) {
+        self.state.xpire_scheduled_next += 1;
+        let id = self.state.xpire_scheduled_next;
+        if let Some(store) = self.state.xpire_scheduled.as_mut() {
+            store.rows.push(Scheduled {
+                id,
+                room,
+                text,
+                at_ms,
+                slowmode,
+            });
+            store.write();
+        }
+    }
+
+    pub(super) fn xpire2_persist_drafts(&mut self) {
+        if !self.state.xpire2.drafts_persist {
+            return;
+        }
+        // At most one small write every two seconds while typing.
+        let now = crate::clock::now_ms();
+        if now.saturating_sub(self.state.xpire_drafts_written) < 2000
+            && self.state.xpire_drafts_written != 0
+        {
+            return;
+        }
+        self.state.xpire_drafts_written = now;
+        if let Some(root) = self.state.xpire_data_dir.clone() {
+            write_drafts(&root.join("xpire-drafts.json"), &self.state.drafts);
+        }
+    }
+
+    /// The one-second tick: due scheduled and slowmode-held messages
+    /// go, an undo-send hold expires into a real send, voice time
+    /// counts up. Nothing here runs unless something waits.
+    pub(super) fn xpire2_tick(&mut self, now: u64) -> Vec<Effect> {
+        let mut effects = Vec::new();
+        if let Some((room, draft, compose, files, due)) = self.state.xpire_undo.take() {
+            if now >= due {
+                effects.extend(self.send_composed(room, draft, compose, files));
+            } else {
+                self.state.xpire_undo = Some((room, draft, compose, files, due));
+            }
+        }
+        let due: Vec<Scheduled> = match self.state.xpire_scheduled.as_mut() {
+            Some(store) => {
+                let (due, kept): (Vec<_>, Vec<_>) =
+                    store.rows.drain(..).partition(|row| row.at_ms <= now);
+                store.rows = kept;
+                if !due.is_empty() {
+                    store.write();
+                }
+                due
+            }
+            None => Vec::new(),
+        };
+        for row in due {
+            if self.state.slowmode_wait(&row.room, now) > 0 {
+                // Slowmode still holds it: back in the queue for when
+                // the wait ends, chosen or not.
+                let at = self
+                    .state
+                    .slowmode_until
+                    .get(&row.room)
+                    .copied()
+                    .unwrap_or(now + 1000);
+                self.xpire2_queue(row.room, row.text, at, true);
+                continue;
+            }
+            effects.extend(self.send_composed(row.room, row.text, None, Vec::new()));
+        }
+        if let Some((room, since)) = self.state.xpire_voice_since.clone() {
+            let minutes = now.saturating_sub(since) / 60_000;
+            if minutes > 0 {
+                self.state.xpire_voice_minutes += minutes;
+                self.state.xpire_voice_since = Some((room, since + minutes * 60_000));
+            }
+        }
+        effects
+    }
+
+    /// Whether the tick subscription should run.
+    pub fn xpire2_waiting(&self) -> bool {
+        self.state.xpire_undo.is_some()
+            || self
+                .state
+                .xpire_scheduled
+                .as_ref()
+                .is_some_and(|store| !store.rows.is_empty())
+            || self.state.xpire_voice_since.is_some()
+    }
+}
+
+impl Application {
+    /// Diff the server and friend lists against last time: removals
+    /// alert, friend changes log. The first list only seeds.
+    pub(super) fn xpire2_observe_lists(&mut self) {
+        if !self.state.xpire2.observing() {
+            return;
+        }
+        let servers: std::collections::HashMap<String, String> = self
+            .state
+            .servers
+            .iter()
+            .map(|server| (server.id.clone(), server.name.clone()))
+            .collect();
+        if !self.state.xpire_seen_servers.is_empty() {
+            let gone: Vec<String> = self
+                .state
+                .xpire_seen_servers
+                .iter()
+                .filter(|(id, _)| !servers.contains_key(*id))
+                .map(|(_, name)| name.clone())
+                .collect();
+            for name in gone {
+                self.xpire2_log(
+                    "removed",
+                    "",
+                    format!("You are no longer in {name} (removed, banned, or it was deleted)."),
+                );
+                if self.state.xpire2.alert_removed {
+                    self.state.notice = Some(format!("You are no longer in {name}."));
+                }
+            }
+            let joined: Vec<String> = servers
+                .iter()
+                .filter(|(id, _)| !self.state.xpire_seen_servers.contains_key(*id))
+                .map(|(_, name)| name.clone())
+                .collect();
+            for name in joined {
+                self.xpire2_log("friend", "", format!("Joined server {name}."));
+            }
+        }
+        self.state.xpire_seen_servers = servers;
+
+        let friends: std::collections::HashMap<String, String> = self
+            .state
+            .friends
+            .iter()
+            .map(|friend| {
+                (
+                    friend.id.clone(),
+                    format!("{} {:?}", friend.name, friend.presence),
+                )
+            })
+            .collect();
+        if !self.state.xpire_seen_friends.is_empty() {
+            let mut lines = Vec::new();
+            for (id, desc) in &friends {
+                match self.state.xpire_seen_friends.get(id) {
+                    None => lines.push(format!("{desc} is now your friend.")),
+                    Some(old) if old != desc => lines.push(format!("{old} became {desc}.")),
+                    _ => {}
+                }
+            }
+            for (id, desc) in &self.state.xpire_seen_friends {
+                if !friends.contains_key(id) {
+                    lines.push(format!("{desc} is no longer your friend."));
+                }
+            }
+            for line in lines {
+                self.xpire2_log("friend", "", line);
+            }
+        }
+        self.state.xpire_seen_friends = friends;
+    }
+
+    /// Voice room and participant changes, sticky voice, stats.
+    pub(super) fn xpire2_observe_voice(&mut self, old_room: Option<&str>, new_room: Option<&str>) {
+        if old_room != new_room {
+            match new_room {
+                Some(room) => {
+                    self.state.xpire_last_voice = Some(room.to_owned());
+                    self.state.xpire_voice_since = Some((room.to_owned(), crate::clock::now_ms()));
+                    self.xpire2_log("voice", room, "You joined voice.".into());
+                }
+                None => {
+                    self.state.xpire_voice_since = None;
+                    if let Some(room) = old_room {
+                        self.xpire2_log("voice", room, "You left voice.".into());
+                    }
+                }
+            }
+        }
+        if !self.state.xpire2.voice_log {
+            return;
+        }
+        let now: Vec<String> = self
+            .state
+            .voice
+            .participants
+            .iter()
+            .filter(|person| !person.local)
+            .map(|person| person.user.clone())
+            .collect();
+        let room = new_room.unwrap_or_default().to_owned();
+        let mut lines = Vec::new();
+        for user in &now {
+            if !self.state.xpire_seen_voice.contains(user) {
+                lines.push(format!("{user} joined voice."));
+            }
+        }
+        for user in &self.state.xpire_seen_voice {
+            if !now.contains(user) {
+                lines.push(format!("{user} left voice."));
+            }
+        }
+        self.state.xpire_seen_voice = now;
+        for line in lines {
+            self.xpire2_log("voice", &room, line);
+        }
+    }
+
+    /// A fetched profile against the last one seen for that person.
+    pub(super) fn xpire2_observe_profile(&mut self, profile: &crate::chat::Profile) {
+        if !self.state.xpire2.profile_history {
+            return;
+        }
+        let desc = format!(
+            "{} (@{}) pronouns={} bio={} avatar={}",
+            profile.name,
+            profile.handle,
+            profile.pronouns,
+            profile.bio,
+            profile.avatar.as_deref().unwrap_or("")
+        );
+        match self.state.xpire_seen_profiles.get(&profile.id) {
+            Some(old) if old != &desc => {
+                let line = format!("Profile changed: {old} -> {desc}");
+                self.xpire2_log("profile", "", line);
+            }
+            None => {
+                self.xpire2_log("profile", "", format!("First saw profile: {desc}"));
+            }
+            _ => {}
+        }
+        self.state
+            .xpire_seen_profiles
+            .insert(profile.id.clone(), desc);
+    }
+}

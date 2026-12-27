@@ -456,6 +456,22 @@ pub(super) fn command(
         }
         return None;
     }
+    if let Command::Discord(DiscordCommand::XpireActivity(text)) = command {
+        if let Ok(discord) = discord {
+            let activity = text.map(|name| yapfast_discord::plugin_activity::PluginActivity {
+                kind: 0,
+                name,
+                ..Default::default()
+            });
+            let change = discord.set_plugin_activity("xpire", activity);
+            tokio::spawn(async move {
+                if let Err(error) = change.await {
+                    tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not set xpire's custom activity");
+                }
+            });
+        }
+        return None;
+    }
     if let Command::Discord(DiscordCommand::SoundboardVolume(volume)) = command {
         match discord {
             Ok(discord) => {

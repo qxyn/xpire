@@ -478,6 +478,8 @@ pub enum Command {
     /// Deafens with the user's own mute off, as a call joined deafened and
     /// unmuted starts: the microphone stays off until undeafened.
     DeafenUnmuted,
+    /// xpire: show deafened to others while still hearing them.
+    FakeDeafen(bool),
     Devices,
     Microphone(String),
     Speaker(String),

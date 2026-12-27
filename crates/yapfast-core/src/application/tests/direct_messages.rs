@@ -346,6 +346,7 @@ fn discord_friends_are_listed_and_messaged() {
             activities: Default::default(),
             since: Some(1_788_253_200_000),
             style: None,
+            devices: String::new(),
         }
     );
     assert!(

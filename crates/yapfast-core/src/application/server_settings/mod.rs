@@ -432,6 +432,16 @@ impl Application {
                     server: &server,
                 };
                 page.take(&query, log, &known);
+                if self.state.xpire2.audit_watch {
+                    let lines: Vec<String> = page
+                        .rows
+                        .iter()
+                        .map(|row| format!("audit {} {:?}", row.id, row.kind))
+                        .collect();
+                    for line in lines {
+                        self.xpire2_log("audit", &server, line);
+                    }
+                }
             }
             Err(_) => page.refused(),
         }

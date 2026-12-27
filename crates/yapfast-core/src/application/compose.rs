@@ -160,6 +160,7 @@ impl Application {
             return vec![];
         }
         self.state.drafts.insert(id.clone(), body.clone());
+        self.xpire2_persist_drafts();
         #[cfg(feature = "plugins")]
         self.plugins_composer(&id, &body);
         if self.state.preview {
@@ -351,6 +352,11 @@ impl Application {
         } else {
             std::borrow::Cow::Borrowed(text)
         };
+        let text = if self.state.xpire2.embed_fixes {
+            std::borrow::Cow::Owned(super::xpire2::fix_embed_links(&text))
+        } else {
+            text
+        };
         if self.state.preview {
             return text.into_owned();
         }
@@ -498,8 +504,44 @@ impl Application {
     /// Sends what the composer of a room on screen holds: the selected
     /// room's, or the thread's beside it.
     pub(super) fn send_in(&mut self, id: String) -> Vec<Effect> {
-        if !self.state.can_send_in(&id) || self.slowmode_holds(&id) {
+        if !self.state.can_send_in(&id) {
             return vec![];
+        }
+        if self.slowmode_holds(&id) {
+            // xpire's slowmode queue: the draft waits its turn instead
+            // of staying in the composer.
+            if self.state.xpire2.slowmode_queue {
+                let text = self.state.drafts.remove(&id).unwrap_or_default();
+                if !text.trim().is_empty() {
+                    let at = self
+                        .state
+                        .slowmode_until
+                        .get(&id)
+                        .copied()
+                        .unwrap_or_else(|| crate::clock::now_ms() + 1000);
+                    self.xpire2_queue(id, text, at, true);
+                    self.state.notice = Some("Queued. It sends when slowmode lets it.".into());
+                }
+            }
+            return vec![];
+        }
+        // xpire's undo send: hold the composed message five seconds.
+        // Slash and plugin commands are not held; they are not drafts.
+        if self.state.xpire2.undo_send
+            && self.state.command_draft().is_none()
+            && self.state.xpire_undo.is_none()
+        {
+            let draft = self.state.drafts.remove(&id).unwrap_or_default();
+            let compose = self.state.compose.remove(&id);
+            let files = self.outgoing_files(&id);
+            self.state.staged.remove(&id);
+            if !draft.trim().is_empty() || !files.is_empty() {
+                let due = crate::clock::now_ms() + 5000;
+                self.state.xpire_undo = Some((id, draft, compose, files, due));
+                self.state.notice = Some("Sending in 5 seconds. Undo in Settings, xpire.".into());
+                self.xpire2_persist_drafts();
+                return vec![];
+            }
         }
         #[cfg(feature = "plugins")]
         {
@@ -532,7 +574,13 @@ impl Application {
             .get(id)
             .into_iter()
             .flatten()
-            .map(chat::OutgoingFile::from)
+            .map(|file| {
+                let mut out = chat::OutgoingFile::from(file);
+                if self.state.xpire2.anon_filenames {
+                    out.name = super::xpire2::anonymous_name(&out.name);
+                }
+                out
+            })
             .collect()
     }
 
@@ -549,7 +597,8 @@ impl Application {
             .strip_prefix("@silent")
             .filter(|rest| rest.is_empty() || rest.starts_with(char::is_whitespace))
             .filter(|_| Network::of(&id) == Network::Discord);
-        let silent = silent_text.is_some();
+        let silent = silent_text.is_some()
+            || (self.state.xpire2.silent_messages && Network::of(&id) == Network::Discord);
         let text = silent_text.map_or(draft.as_str(), str::trim_start);
         let body = self.outgoing_body(&id, text, Vec::new());
         if body.len() > chat::MAX_MESSAGE_BYTES {
