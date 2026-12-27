@@ -6273,7 +6273,7 @@ impl Application {
             }
             #[cfg(feature = "discord")]
             Event::Discord(snapshot) => return self.show_snapshot(snapshot),
-            Event::Timeline { room, messages }
+            Event::Timeline { room, messages, .. }
                 if self
                     .state
                     .aside
@@ -6282,7 +6282,11 @@ impl Application {
             {
                 return self.aside_timeline(messages);
             }
-            Event::Timeline { room, messages } => {
+            Event::Timeline {
+                room,
+                messages,
+                deleted,
+            } => {
                 // A window on its way replaces what showed before.
                 if self.state.selected.as_ref() == Some(&room) && !self.focusing {
                     // A backend can drop its oldest messages, as Discord does
@@ -6296,7 +6300,7 @@ impl Application {
                     // xpire's local work on the arriving list: edit
                     // history, kept deleted rows (xpire's setting or a
                     // retaining plugin), and the fake suite's rows.
-                    let messages = self.xpire_timeline(&room, messages);
+                    let messages = self.xpire_timeline(&room, messages, &deleted);
                     self.state.messages = self.without_blocked(Arc::new(messages));
                     self.show_sent_commands();
                     let mut effects = self.place_unread();

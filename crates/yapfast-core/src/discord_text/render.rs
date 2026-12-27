@@ -1116,9 +1116,11 @@ pub(super) fn publish(
         return;
     }
     let messages = channel.publish(discord, done);
+    let deleted = channel.take_deleted_items();
     let _ = events.send(Event::Timeline {
         room: channel.room.clone(),
         messages,
+        deleted,
     });
 }
 

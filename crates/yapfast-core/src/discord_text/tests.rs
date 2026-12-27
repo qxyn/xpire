@@ -146,6 +146,10 @@ fn live_events_echoes_and_failed_sends() {
     }));
     let order: Vec<_> = open.shown.messages.keys().copied().collect();
     assert_eq!(order, [5, 7]);
+    // The deletion is told to the next timeline, once: keep-deleted flags
+    // exactly this row and no row merely absent from a window.
+    assert_eq!(open.take_deleted_items(), ["d:3"]);
+    assert!(open.take_deleted_items().is_empty());
 
     // A send that failed can be cancelled; one that arrives replaces its echo.
     for nonce in ["100", "101"] {
@@ -168,6 +172,13 @@ fn live_events_echoes_and_failed_sends() {
     assert!(open.cancel("n:100"));
     assert!(open.live(&Live::Created(message("9", Some("101")))));
     assert!(open.pending.is_empty());
+    // Deleting that own message reports both spellings of its item, so
+    // the row as shown (`n:101`) is the one keep-deleted flags.
+    assert!(open.live(&Live::Deleted {
+        channel: "11".into(),
+        id: "9".into()
+    }));
+    assert_eq!(open.take_deleted_items(), ["n:101", "d:9"]);
     assert_eq!(sent_id("d:9"), Some("9"));
     assert_eq!(sent_id("n:101"), None);
 }
@@ -1534,7 +1545,7 @@ async fn a_thread_beside_the_open_channel_loads_its_page_and_owns_its_video() {
         &mut chat.finished,
         &mut received,
         |event| match event {
-            Event::Timeline { room, messages } if *room == plans => {
+            Event::Timeline { room, messages, .. } if *room == plans => {
                 messages.iter().find_map(|message| {
                     let index = message
                         .attachments

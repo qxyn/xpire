@@ -27,6 +27,8 @@ fn discord_channel() -> Application {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     app.state.plugin_slots = Some(Box::new(Slots::new(vec![PluginName {
         id: "com.example.picky".into(),
@@ -263,6 +265,8 @@ fn a_plugins_voice_loop_plays_a_voice_message_again() {
             }),
             ..Default::default()
         })],
+
+        deleted: Vec::new(),
     });
     let play_to_the_end = |app: &mut Application| {
         app.dispatch(Action::ToggleVoiceMessage("d:1".into()));
@@ -441,6 +445,8 @@ fn a_plugin_has_locked_emoji_and_stickers_offered_and_named_to_its_hook() {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     app.state.plugin_slots = Some(Box::new(Slots::new(vec![PluginName {
         id: "com.example.picky".into(),

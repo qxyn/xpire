@@ -384,6 +384,8 @@ fn a_discord_voice_channels_chat_opens_without_joining_it() {
     app.apply(Event::Timeline {
         room: id.into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(app.state.can_write());
     app.dispatch(Action::SetDraft("Hello from voice chat".into()));

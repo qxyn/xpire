@@ -126,6 +126,8 @@ fn discord_text_channels_write_without_matrix_trust_and_read_once_read() {
     let effects = app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(effects.is_empty(), "shown, but not read yet");
     // Read once its newest message is in view, with the window in front.
@@ -147,6 +149,8 @@ fn discord_text_channels_write_without_matrix_trust_and_read_once_read() {
             body: "kept".into(),
             ..Default::default()
         }]),
+
+        deleted: Vec::new(),
     });
     app.apply(Event::Members {
         room: "discord:10:21".into(),
@@ -162,6 +166,8 @@ fn discord_text_channels_write_without_matrix_trust_and_read_once_read() {
             can_react: true,
             ..Default::default()
         }]),
+
+        deleted: Vec::new(),
     });
     assert!(!app.state.can_write(), "read-only channel");
     // It takes reactions all the same, as Add Reactions isn't sending.
@@ -183,6 +189,8 @@ fn discord_text_channels_write_without_matrix_trust_and_read_once_read() {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     app.apply(discord_event(Snapshot {
         status: Status::Offline("Reconnecting".into()),
@@ -251,6 +259,8 @@ fn discord_dms_list_with_their_pictures_and_read_once_read() {
     let effects = app.apply(Event::Timeline {
         room: "discord:@me:30".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(
         matches!(
@@ -427,6 +437,8 @@ fn discord_message_requests_are_answered_not_written_to() {
     app.apply(Event::Timeline {
         room: "discord:@me:40".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(!app.state.can_write(), "replying waits for accepting");
     let effects = app.dispatch(Action::AnswerRequest(true));

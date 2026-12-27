@@ -47,6 +47,21 @@ scheme (compat), the plugin marketplace registry and keyring
 guide URLs (functional upstream resources), and the Windows
 AppId GUID. `--version` no longer says "(Yapfast base)".
 
+Keep-deleted fix (2026-12-27): the retention merge flagged every
+row absent from a newly arriving timeline, so a sent message's
+pending row (`n:<nonce>`, replaced by its echo as `d:<id>`) stayed
+behind as a red "deleted" twin — every sent message looked deleted,
+and any window move could do the same to live rows. A row is now
+flagged only when the backend reports the deletion: the timeline
+event carries items deleted since the last one (Discord gateway
+delete/bulk delete, or this account's own delete finishing; Matrix
+redactions arrive flagged in place). Absence alone deletes nothing.
+False tombstones already in the retained stores clear themselves:
+saved pending rows are forgotten on the next arrival, and a saved
+row seen live again is forgotten for good. Trade-off: a message
+deleted while its channel was closed and never seen deleted just
+goes, instead of tombstoning on reopen.
+
 ## Upstream's plugin system (new since the audit)
 
 QuickJS plugins in a separate helper process (`yapfast-plugins`,

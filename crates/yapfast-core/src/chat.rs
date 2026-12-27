@@ -5979,6 +5979,12 @@ pub enum Event {
         /// Shared, so a backend can send rows that didn't change again
         /// without copying them.
         messages: Vec<Arc<ChatMessage>>,
+        /// Items the backend says were deleted since the last timeline
+        /// for this room: the only rows keep-deleted may flag. A row
+        /// merely absent from `messages` is not deleted — windows move,
+        /// pages load, and a sent message's pending row is replaced by
+        /// its echo under a new item.
+        deleted: Vec<String>,
     },
     RoomError {
         room: String,

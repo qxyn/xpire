@@ -1765,6 +1765,8 @@ mod tests {
         app.apply(Event::Timeline {
             room: "dm".into(),
             messages: vec![],
+
+            deleted: Vec::new(),
         });
         app
     }
@@ -2639,6 +2641,8 @@ mod tests {
         app.apply(Event::Timeline {
             room: "dm".into(),
             messages: vec![Arc::new(message)],
+
+            deleted: Vec::new(),
         });
         app
     }

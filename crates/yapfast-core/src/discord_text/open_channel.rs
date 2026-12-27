@@ -179,6 +179,11 @@ pub struct OpenChannel {
     /// Messages deleted while the channel is open. A page asked for before
     /// Discord deleted one can still carry it, and mustn't bring it back.
     deleted: HashSet<u64>,
+    /// Items deleted since the last timeline went out, for keep-deleted:
+    /// the only rows it may flag, since absence from a window proves
+    /// nothing. Both spellings of an own message's item (`n:<nonce>` as
+    /// shown, `d:<id>`) go in, so whichever the screen holds matches.
+    deleted_items: Vec<String>,
     /// This account's reactions on their way to Discord, by message and
     /// emoji: another click on one waits for it, as Discord's client does,
     /// so a burst of clicks can't race.
@@ -277,6 +282,7 @@ impl OpenChannel {
             continuations: HashMap::new(),
             sent: HashSet::new(),
             deleted: HashSet::new(),
+            deleted_items: Vec::new(),
             reacting: Arc::default(),
             loading_earlier: false,
             loading_later: false,
@@ -699,7 +705,7 @@ impl OpenChannel {
         if let Live::Deleted { channel, id } = event
             && *channel == self.channel
         {
-            self.deleted.insert(id.parse().unwrap_or_default());
+            self.note_deleted(id);
         }
         // The newest kept behind a window follow it as a closed channel's do.
         if self.latest.is_some() {
@@ -1142,9 +1148,33 @@ impl OpenChannel {
         self.rendered.remove(&order);
     }
 
-    pub fn deleted(&mut self, id: &str) {
+    /// A deletion Discord reported, or this account's own delete
+    /// finishing: remembered against stale pages, and told to the next
+    /// timeline so keep-deleted flags exactly this row.
+    fn note_deleted(&mut self, id: &str) {
         let order = id.parse().unwrap_or_default();
         self.deleted.insert(order);
+        if let Some(nonce) = self
+            .message(order)
+            .and_then(|message| message.nonce.clone())
+            .filter(|nonce| self.sent.contains(nonce))
+        {
+            self.deleted_items.push(format!("n:{nonce}"));
+        }
+        self.deleted_items.push(format!("d:{id}"));
+        // A closed channel nobody reopens shouldn't gather these forever.
+        let over = self.deleted_items.len().saturating_sub(1000);
+        self.deleted_items.drain(..over);
+    }
+
+    /// The items deleted since the last timeline, taken for the next one.
+    pub(super) fn take_deleted_items(&mut self) -> Vec<String> {
+        std::mem::take(&mut self.deleted_items)
+    }
+
+    pub fn deleted(&mut self, id: &str) {
+        let order = id.parse().unwrap_or_default();
+        self.note_deleted(id);
         let latest = self
             .latest
             .as_mut()

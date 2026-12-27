@@ -46,12 +46,13 @@ impl Application {
         &mut self,
         room: &str,
         messages: Vec<Arc<ChatMessage>>,
+        deleted: &[String],
     ) -> Vec<Arc<ChatMessage>> {
         let current: Vec<Arc<ChatMessage>> = self.current_timeline();
         if self.state.xpire_keep_deleted {
             self.record_edits(&current, &messages);
         }
-        let messages = self.keep_deleted(room, messages, &current);
+        let messages = self.keep_deleted(room, messages, &current, deleted);
         let messages = self.apply_edit_history(messages);
         if self.state.xpire_fake_suite {
             self.apply_fakes(room, messages)
@@ -126,6 +127,7 @@ impl Application {
         room: &str,
         messages: Vec<Arc<ChatMessage>>,
         current: &[Arc<ChatMessage>],
+        deleted: &[String],
     ) -> Vec<Arc<ChatMessage>> {
         #[cfg(feature = "plugins")]
         let plugin_keeps = self
@@ -138,7 +140,7 @@ impl Application {
         if !self.state.xpire_keep_deleted && !plugin_keeps {
             return messages;
         }
-        let kept = retention::keep(messages, current);
+        let kept = retention::keep(messages, current, deleted);
         let mut at = std::mem::take(&mut self.state.retained_at);
         let kept = if self.state.xpire_keep_deleted {
             match self.state.xpire_kept.as_mut() {
@@ -429,7 +431,7 @@ mod tests {
         assert_eq!(shown.len(), 2);
         assert!(shown[1].local);
         // A fresh timeline from the backend keeps the fake, once.
-        let again = app.xpire_timeline("room", vec![row("d:1", "hello")]);
+        let again = app.xpire_timeline("room", vec![row("d:1", "hello")], &[]);
         assert_eq!(again.len(), 2);
         app.dispatch(Action::XpireFake(FakeAct::Clear, None));
         assert_eq!(app.state.messages.len(), 1);
@@ -457,11 +459,12 @@ mod tests {
         app.dispatch(Action::XpireKeepDeleted(true));
         app.dispatch(Action::XpireRetentionCap(500));
         // An edit arrives: the old body is history on the new row.
-        let edited = app.xpire_timeline("room", vec![row("d:1", "hello again")]);
+        let edited = app.xpire_timeline("room", vec![row("d:1", "hello again")], &[]);
         assert_eq!(edited[0].previous, vec!["hello".to_owned()]);
         app.state.messages = Arc::new(edited);
-        // Then it is deleted: the row stays, flagged, history and all.
-        let gone = app.xpire_timeline("room", vec![]);
+        // Then the backend says it was deleted: the row stays, flagged,
+        // history and all.
+        let gone = app.xpire_timeline("room", vec![], &["d:1".to_owned()]);
         assert_eq!(gone.len(), 1);
         assert!(gone[0].deleted);
         assert_eq!(gone[0].body, "hello again");
@@ -484,11 +487,16 @@ mod tests {
         // d:2 is deleted, then d:3 is deleted in a later arrival, then an
         // unrelated refresh brings a new row. Neither tombstone may clear
         // itself or be evicted by the other deletion.
-        let first = app.xpire_timeline("room", vec![row("d:1", "one"), row("d:3", "three")]);
+        let first = app.xpire_timeline(
+            "room",
+            vec![row("d:1", "one"), row("d:3", "three")],
+            &["d:2".to_owned()],
+        );
         app.state.messages = Arc::new(first);
-        let second = app.xpire_timeline("room", vec![row("d:1", "one")]);
+        let second = app.xpire_timeline("room", vec![row("d:1", "one")], &["d:3".to_owned()]);
         app.state.messages = Arc::new(second);
-        let refreshed = app.xpire_timeline("room", vec![row("d:1", "one"), row("d:4", "four")]);
+        let refreshed =
+            app.xpire_timeline("room", vec![row("d:1", "one"), row("d:4", "four")], &[]);
         let items: Vec<(&str, bool)> = refreshed
             .iter()
             .map(|message| (message.item.as_str(), message.deleted))
@@ -502,7 +510,22 @@ mod tests {
     #[test]
     fn without_keep_deleted_a_deletion_just_goes() {
         let mut app = app();
-        let gone = app.xpire_timeline("room", vec![]);
+        let gone = app.xpire_timeline("room", vec![], &["d:1".to_owned()]);
         assert!(gone.is_empty());
+    }
+
+    #[test]
+    fn a_live_row_a_later_window_omits_is_not_marked_deleted() {
+        let mut app = app();
+        app.dispatch(Action::XpireKeepDeleted(true));
+        app.state.messages = Arc::new(vec![row("d:1", "one"), row("n:99", "yo")]);
+        // The window moved on and the pending row's echo landed as d:2.
+        // Neither absence is a deletion.
+        let shown = app.xpire_timeline("room", vec![row("d:2", "yo")], &[]);
+        let items: Vec<(&str, bool)> = shown
+            .iter()
+            .map(|message| (message.item.as_str(), message.deleted))
+            .collect();
+        assert_eq!(items, vec![("d:2", false)]);
     }
 }

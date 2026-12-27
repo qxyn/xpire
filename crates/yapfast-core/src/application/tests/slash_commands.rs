@@ -33,6 +33,8 @@ fn in_discord_channel() -> (Application, String) {
     app.apply(Event::Timeline {
         room: room.clone(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     app.apply(Event::Members {
         room: room.clone(),
@@ -269,6 +271,8 @@ fn a_sent_command_shows_until_its_answer_and_a_failed_one_retries() {
     app.apply(Event::Timeline {
         room: room.clone(),
         messages: timeline(vec![message("d:1", true)]),
+
+        deleted: Vec::new(),
     });
     assert_eq!(rows(&app).len(), 1);
     app.apply(Event::Timeline {
@@ -280,6 +284,8 @@ fn a_sent_command_shows_until_its_answer_and_a_failed_one_retries() {
                 ..message("d:2", false)
             },
         ]),
+
+        deleted: Vec::new(),
     });
     assert!(rows(&app).is_empty());
     assert_eq!(app.state.messages.len(), 2);
@@ -335,6 +341,8 @@ fn a_sent_command_keeps_hidden_blocked_messages_to_bring_back() {
             },
             message("d:2", false),
         ]),
+
+        deleted: Vec::new(),
     });
     let items = |app: &Application| -> Vec<String> {
         app.state

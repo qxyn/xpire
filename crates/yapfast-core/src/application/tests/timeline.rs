@@ -292,6 +292,8 @@ fn blocked_messages_can_leave_the_timeline_and_come_back() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("e:$bob", false), blocked]),
+
+        deleted: Vec::new(),
     });
     let items = |app: &Application| -> Vec<String> {
         app.state
@@ -318,6 +320,8 @@ fn pinning_a_message_takes_leave_and_unpins_a_pinned_one() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("e:$bob", false), pinnable, pinned]),
+
+        deleted: Vec::new(),
     });
     assert!(app.dispatch(Action::PinMessage("e:$bob".into())).is_empty());
     assert!(matches!(
@@ -363,6 +367,8 @@ fn suppressing_embeds_asks_the_backend_only_when_allowed() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("d:9", false), allowed]),
+
+        deleted: Vec::new(),
     });
     assert!(
         app.dispatch(Action::SuppressEmbeds("d:9".into()))
@@ -383,6 +389,8 @@ fn only_an_answer_only_this_account_sees_is_dismissed() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("d:4", false), ephemeral]),
+
+        deleted: Vec::new(),
     });
     assert!(
         app.dispatch(Action::DismissEphemeral("d:4".into()))
@@ -408,6 +416,8 @@ fn deletion_needs_confirmation_and_queue_actions_need_a_pending_message() {
             message("e:$other", true),
             pending,
         ]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::RequestDelete("e:$bob".into()));
     assert!(app.state.confirm_delete.is_none());
@@ -472,6 +482,8 @@ fn jumping_shows_a_loaded_message_or_a_window_of_the_messages_around_it() {
         app.apply(Event::Timeline {
             room: "dm".into(),
             messages: timeline(items.iter().map(|item| message(item)).collect()),
+
+            deleted: Vec::new(),
         })
     };
     show(&mut app, &["e:20", "e:30"]);
@@ -604,12 +616,16 @@ fn jumping_into_another_room_opens_it_on_the_message() {
     app.apply(Event::Timeline {
         room: "games".into(),
         messages: timeline(vec![message("e:50", false)]),
+
+        deleted: Vec::new(),
     });
     assert!(!app.state.room_ready);
     app.apply(window("games", chat::Direction::Around, false));
     app.apply(Event::Timeline {
         room: "games".into(),
         messages: timeline(vec![message("e:1", false), message("e:2", false)]),
+
+        deleted: Vec::new(),
     });
     assert!(app.state.room_ready && app.state.detached);
     assert_eq!(app.state.jump, Some(("e:1".into(), 0)));
@@ -639,6 +655,8 @@ fn stale_timeline_and_history_events_do_not_replace_the_selected_room() {
             time: "now".into(),
             ..Default::default()
         }]),
+
+        deleted: Vec::new(),
     });
     assert!(Arc::ptr_eq(&messages, &app.state.messages));
     app.dispatch(Action::Navigate(Navigation::Server("friends".into())));
@@ -646,6 +664,8 @@ fn stale_timeline_and_history_events_do_not_replace_the_selected_room() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(!app.state.room_ready);
     app.apply(more("dm"));
@@ -697,6 +717,8 @@ fn history_loads_a_page_at_a_time_until_the_first_message() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(!app.state.history_start);
     assert!(earlier(&mut app));
@@ -713,6 +735,8 @@ fn a_timeline_that_drops_its_oldest_messages_has_history_to_load_again() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("d:1"), message("d:2")]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::Earlier);
     app.apply(start("dm"));
@@ -720,11 +744,15 @@ fn a_timeline_that_drops_its_oldest_messages_has_history_to_load_again() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("d:1"), message("d:2"), message("d:3")]),
+
+        deleted: Vec::new(),
     });
     assert!(app.state.history_start);
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("d:9")]),
+
+        deleted: Vec::new(),
     });
     assert!(!app.state.history_start);
 }
@@ -757,6 +785,8 @@ fn a_reactions_tooltip_and_window_ask_for_who_reacted() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![reacted]),
+
+        deleted: Vec::new(),
     });
     let person = |id: &str, me| Reactor {
         id: id.into(),

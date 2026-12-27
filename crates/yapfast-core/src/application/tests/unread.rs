@@ -213,6 +213,8 @@ fn the_new_divider_waits_for_the_newest_page_when_kept_messages_show_first() {
         app.apply(Event::Timeline {
             room: general.into(),
             messages: timeline(discord_messages(95..=106, &[])),
+
+            deleted: Vec::new(),
         });
         app
     };
@@ -220,6 +222,8 @@ fn the_new_divider_waits_for_the_newest_page_when_kept_messages_show_first() {
         app.apply(Event::Timeline {
             room: general.into(),
             messages: timeline(discord_messages(ids, &[])),
+
+            deleted: Vec::new(),
         })
     };
     // What was kept holds unread messages, and shows at once, but newer ones
@@ -270,6 +274,8 @@ fn the_new_divider_waits_for_the_newest_page_when_kept_messages_show_first() {
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(90..=115, &[])),
+
+        deleted: Vec::new(),
     });
     assert_eq!(app.state.first_unread.as_deref(), Some("d:104"));
 }
@@ -286,6 +292,8 @@ fn mark_as_read_on_the_unread_banner_reads_the_channel_and_takes_the_banner_away
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(95..=110, &[104])),
+
+        deleted: Vec::new(),
     });
     assert!(!app.state.caught_up, "the banner shows");
     assert!(matches!(
@@ -318,6 +326,8 @@ fn the_new_divider_marks_the_first_unread_message_until_the_channel_is_left() {
     let effects = app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(95..=110, &[104])),
+
+        deleted: Vec::new(),
     });
     assert!(
         effects.is_empty(),
@@ -349,6 +359,8 @@ fn the_new_divider_marks_the_first_unread_message_until_the_channel_is_left() {
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(95..=111, &[104])),
+
+        deleted: Vec::new(),
     });
     assert_eq!(app.state.first_unread.as_deref(), Some("d:105"));
     assert_eq!(app.state.unread_jump, 1);
@@ -367,6 +379,8 @@ fn the_new_divider_marks_the_first_unread_message_until_the_channel_is_left() {
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(95..=111, &[104])),
+
+        deleted: Vec::new(),
     });
     assert_eq!(app.state.first_unread, None);
     assert!(app.dispatch(Action::JumpToUnread).is_empty());
@@ -389,6 +403,8 @@ fn mark_unread_reads_up_to_the_message_before_and_holds_until_the_channel_is_lef
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(messages),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::Reading(true));
     assert!(app.marks_unread("d:107"));
@@ -450,6 +466,8 @@ fn mark_unread_in_a_muted_channel_only_lowers_group_pings() {
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(messages),
+
+        deleted: Vec::new(),
     });
     change_marks(&mut app, |server, marks| {
         marks.channel_mut(server, "21").unwrap().muted = true;
@@ -490,6 +508,8 @@ fn a_channel_whose_new_messages_dont_show_reads_once_its_newest_came() {
     let effects = app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(95..=103, &[])),
+
+        deleted: Vec::new(),
     });
     assert!(!reads(&effects));
     assert!(!reads(&app.apply(latest(chat::History::Failed))));
@@ -499,6 +519,8 @@ fn a_channel_whose_new_messages_dont_show_reads_once_its_newest_came() {
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(95..=103, &[])),
+
+        deleted: Vec::new(),
     });
     let effects = app.apply(latest(chat::History::Loaded {
         start: false,
@@ -520,6 +542,8 @@ fn a_channel_whose_new_messages_dont_show_reads_once_its_newest_came() {
     app.apply(Event::Timeline {
         room: general.into(),
         messages: timeline(discord_messages(95..=106, &[])),
+
+        deleted: Vec::new(),
     });
     let effects = app.apply(latest(chat::History::Loaded {
         start: false,
@@ -545,6 +569,8 @@ fn opening_a_channel_shows_the_messages_around_its_last_read_one() {
         app.apply(Event::Timeline {
             room: general.into(),
             messages: timeline(discord_messages(ids, &[])),
+
+            deleted: Vec::new(),
         })
     };
     let mut app = connected();
@@ -640,12 +666,16 @@ fn a_matrix_room_divider_follows_its_read_receipt_once_loaded() {
     let effects = app.apply(Event::Timeline {
         room: "general".into(),
         messages: timeline(messages(&["e:3", "e:4"])),
+
+        deleted: Vec::new(),
     });
     assert!(effects.is_empty());
     assert_eq!(app.state.first_unread, None);
     app.apply(Event::Timeline {
         room: "general".into(),
         messages: timeline(messages(&["e:1", "e:2", "e:3", "e:4"])),
+
+        deleted: Vec::new(),
     });
     assert_eq!(app.state.first_unread.as_deref(), Some("e:3"));
     assert_eq!(app.state.unread_jump, 1);
@@ -696,6 +726,8 @@ fn replies_to_this_account_are_highlighted_while_new_and_mentions_always() {
         app.apply(Event::Timeline {
             room: general.into(),
             messages: calling(&items, &replies, &mentions),
+
+            deleted: Vec::new(),
         });
     };
     let mut app = connected();
@@ -730,6 +762,8 @@ fn replies_to_this_account_are_highlighted_while_new_and_mentions_always() {
     app.apply(Event::Timeline {
         room: general.into(),
         messages: calling(&["d:110", "d:111", "d:112"], &replies, &mentions),
+
+        deleted: Vec::new(),
     });
     assert_eq!(highlighted(&app, false), ["d:112"]);
 }
@@ -753,6 +787,8 @@ fn a_matrix_rooms_new_replies_follow_its_receipt_or_its_newest_message() {
         app.apply(Event::Timeline {
             room: "dm".into(),
             messages: calling(items, &["e:1", "e:3", "e:5"], &[]),
+
+            deleted: Vec::new(),
         });
     };
     // Its receipt is on the second message: the third is new.
@@ -819,6 +855,8 @@ fn the_thread_beside_highlights_new_replies_from_its_own_read_point() {
         app.apply(Event::Timeline {
             room: "discord:10:30".into(),
             messages: calling(items, &["d:5", "d:7", "d:9"], &["d:4"]),
+
+            deleted: Vec::new(),
         });
     };
     let mut app = connected();

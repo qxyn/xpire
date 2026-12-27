@@ -61,6 +61,8 @@ fn connected() -> Application {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     app
 }

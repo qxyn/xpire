@@ -472,6 +472,8 @@ fn a_profile_card_messages_its_person_in_their_dm() {
         app.apply(Event::Timeline {
             room: room.into(),
             messages: timeline(vec![]),
+
+            deleted: Vec::new(),
         })
     };
 

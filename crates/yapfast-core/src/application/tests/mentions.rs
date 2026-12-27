@@ -26,6 +26,8 @@ fn clicked_mentions_show_people_and_roles() {
             ],
             ..message("e:$bob", false)
         }]),
+
+        deleted: Vec::new(),
     });
     // Riley isn't listed, but the mention names them.
     app.dispatch(Action::ShowProfile {
@@ -184,6 +186,8 @@ fn discord_mentions_search_the_server_and_name_roles() {
     app.apply(Event::Timeline {
         room: room.clone(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     app.apply(Event::Members {
         room: room.clone(),

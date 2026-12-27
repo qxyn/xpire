@@ -814,10 +814,10 @@ and the sidebar (`plugin_slots::row_marks`) reads them as it draws a row.
 
 ## Keeping a deleted row, and hiding one
 
-A plugin that declares `messages.retain` keeps a deleted row on screen. When a
-backend's timeline no longer holds a message the timeline had, the parent keeps
-the row it had, in place, flagged `deleted`, with its text and without its
-reactions or its actions
+A plugin that declares `messages.retain` keeps a deleted row on screen. When
+the backend reports a message deleted — absence from a timeline proves
+nothing, since windows move — the parent keeps the row it had, in place,
+flagged `deleted`, with its text and without its reactions or its actions
 ([`retention.rs`](../../crates/yapfast-core/src/retention.rs)).
 The merge is one pass over the messages already in memory, and nothing at all
 while no plugin declares the capability. A plugin stores what a message said from

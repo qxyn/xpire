@@ -322,7 +322,7 @@ activities: the session asks a filter the application installs
 (`yapfast-discord/src/presence_filter.rs`), which runs the chain and answers
 within 150 ms. `media.get`
 reads the picture store — what a conversation has already shown — and never
-fetches anything. `messages.retain` keeps a row the backend dropped, flagged
+fetches anything. `messages.retain` keeps a row the backend reported deleted, flagged
 deleted, and the `decorate` reply's `hide` and `hide_media` keep a row or its
 media out of view, both through their capability.
 `docs/plugins/manifest.md` lists the fields: `menus` and `settings` are drawn,

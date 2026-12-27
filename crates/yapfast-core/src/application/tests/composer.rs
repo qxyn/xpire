@@ -58,6 +58,8 @@ fn up_in_an_empty_composer_edits_the_newest_own_message() {
             message("e:$mine", true),
             message("e:$bob", false),
         ]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::EditLast);
     let editing = app.state.edit().expect("editing");
@@ -72,6 +74,8 @@ fn a_reply_mentions_its_author_unless_switched_off() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("e:$bob", false)]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::ReplyPing(true));
     app.dispatch(Action::Reply("e:$bob".into()));
@@ -101,6 +105,8 @@ fn replies_and_saved_drafts_share_one_composer() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("e:$bob", false), message("e:$mine", true)]),
+
+        deleted: Vec::new(),
     });
     app.apply(Event::Draft {
         room: "dm".into(),
@@ -138,6 +144,8 @@ fn editing_app() -> Application {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("e:$bob", false), message("e:$mine", true)]),
+
+        deleted: Vec::new(),
     });
     app
 }
@@ -233,6 +241,8 @@ fn only_one_message_is_edited_at_a_time_in_a_room() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![message("e:$one", true), message("e:$two", true)]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::Edit("e:$one".into()));
     app.dispatch(Action::SetEditText("half".into()));
@@ -300,6 +310,8 @@ fn an_empty_edit_of_a_message_with_files_is_saved_not_deleted() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![with_file]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::Edit("e:$file".into()));
     app.dispatch(Action::SetEditText(String::new()));
@@ -521,6 +533,8 @@ fn attaching_files_respects_attach_files_permission() {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(app.state.can_attach());
     app.dispatch(Action::Stage(vec![image.clone()]));
@@ -530,6 +544,8 @@ fn attaching_files_respects_attach_files_permission() {
     app.apply(Event::Timeline {
         room: "discord:10:22".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(app.state.can_write(), "text messages still allowed");
     assert!(
@@ -653,6 +669,8 @@ fn an_edit_keeps_mentions_of_people_no_longer_suggested() {
     app.apply(Event::Timeline {
         room: room.into(),
         messages: timeline(vec![mine]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::Edit("d:5".into()));
     app.dispatch(Action::SetEditText("hi @Gone and @Gonzo".into()));
@@ -687,6 +705,8 @@ fn an_edit_leaves_a_name_two_mentioned_people_share_as_text() {
     app.apply(Event::Timeline {
         room: room.into(),
         messages: timeline(vec![mine]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::Edit("d:6".into()));
     app.dispatch(Action::SetEditText(

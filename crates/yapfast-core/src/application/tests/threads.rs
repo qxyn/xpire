@@ -38,6 +38,8 @@ fn a_side_thread_only_acknowledges_its_visible_newest_message() {
             message("d:11", false),
             message("d:12", false),
         ]),
+
+        deleted: Vec::new(),
     });
     assert!(app.mark_aside_read().is_empty());
     // The newest message gone, the one before it is the bottom, and reads
@@ -45,6 +47,8 @@ fn a_side_thread_only_acknowledges_its_visible_newest_message() {
     app.apply(Event::Timeline {
         room: room.into(),
         messages: timeline(vec![message("d:10", false), message("d:11", false)]),
+
+        deleted: Vec::new(),
     });
     assert!(app.dispatch(report(true)).iter().any(marks));
 }
@@ -245,6 +249,8 @@ fn discord_threads_show_beside_their_channel() {
             can_reply: true,
             ..Default::default()
         }]),
+
+        deleted: Vec::new(),
     });
     let aside = app.state.aside.as_ref().unwrap();
     assert!(aside.ready && aside.messages.len() == 1);
@@ -614,6 +620,8 @@ fn a_thread_starts_from_discords_new_thread_form() {
             body: "## Plan for the weekend trip to the mountains with everyone\nDetails".into(),
             ..message("d:500", false)
         }]),
+
+        deleted: Vec::new(),
     });
     assert!(app.can_start_threads());
     assert_eq!(app.thread_starts(&general), (true, true));
@@ -660,6 +668,8 @@ fn a_thread_starts_from_discords_new_thread_form() {
     let effects = app.apply(Event::Timeline {
         room: thread.clone(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(effects.iter().any(|effect| matches!(
         effect,
@@ -774,6 +784,8 @@ fn a_thread_starts_from_discords_new_thread_form() {
     let effects = app.apply(Event::Timeline {
         room: maps.clone(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(effects.iter().any(|effect| matches!(
         effect,

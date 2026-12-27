@@ -179,6 +179,8 @@ fn favourite_gifs_show_from_disk_and_stars_wait_for_discords() {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![with_gif]),
+
+        deleted: Vec::new(),
     });
     assert!(app.state.message("e:$1").is_some());
     let backend = |effects: Vec<Effect>| -> Vec<Command> {
@@ -271,6 +273,8 @@ fn the_gif_picker_searches_sends_and_keeps_favorites() {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     assert!(app.state.can_pick_gifs());
     let gif = |name: &str| Gif {
@@ -608,6 +612,8 @@ fn the_sticker_picker_opens_sends_and_lists_the_servers_stickers() {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![]),
+
+        deleted: Vec::new(),
     });
     let backend = |effects: Vec<Effect>| -> Vec<Command> {
         effects
@@ -794,6 +800,8 @@ fn the_sticker_picker_opens_sends_and_lists_the_servers_stickers() {
     app.apply(Event::Timeline {
         room: "discord:10:21".into(),
         messages: timeline(vec![message("d:3", false)]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::Reply("d:3".into()));
     app.dispatch(Action::ReplyPing(false));
@@ -1145,6 +1153,8 @@ fn another_servers_emoji_and_stickers_need_the_channels_leave() {
             }],
             ..message("d:99", false)
         }]),
+
+        deleted: Vec::new(),
     });
     assert!(
         app.dispatch(Action::React {

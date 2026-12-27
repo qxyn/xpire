@@ -49,6 +49,8 @@ fn forwarding_sends_a_message_to_the_conversations_chosen() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![sent]),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::StartForward("e:$bob".into()));
     assert_eq!(app.state.forwarding.as_ref().unwrap().quote, "Hello there");

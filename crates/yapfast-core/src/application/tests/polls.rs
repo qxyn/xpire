@@ -36,6 +36,8 @@ fn a_poll_is_made_in_discords_dialog_where_polls_may_go() {
         app.apply(Event::Timeline {
             room: room.into(),
             messages: timeline(vec![]),
+
+            deleted: Vec::new(),
         });
     };
     open(&mut app, "discord:10:14");
@@ -178,6 +180,8 @@ fn votes_go_to_discord_and_the_window_lists_who_voted() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(vec![asked, closed]),
+
+        deleted: Vec::new(),
     });
     let vote = |app: &mut Application, item: &str, answers: Vec<u64>| {
         app.dispatch(Action::Vote {

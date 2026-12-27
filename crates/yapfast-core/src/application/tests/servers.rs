@@ -419,6 +419,8 @@ fn a_server_search_stays_open_in_its_channels_and_jumps_into_them() {
     app.apply(Event::Timeline {
         room: "discord:10:11".into(),
         messages: vec![message("d:5", false).into()],
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::JumpInRoom {
         room: "discord:10:11".into(),
@@ -452,6 +454,8 @@ fn a_server_search_stays_open_in_its_channels_and_jumps_into_them() {
         app.apply(Event::Timeline {
             room: "discord:10:13".into(),
             messages: timeline(messages),
+
+            deleted: Vec::new(),
         })
     };
     // A window that doesn't reach the last read message stays: the result

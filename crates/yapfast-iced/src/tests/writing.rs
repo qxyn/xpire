@@ -588,6 +588,8 @@ fn with_commands(extra: usize) -> (crate::app::App, tempfile::TempDir) {
     app.client.apply(Event::Timeline {
         room: "discord:10:11".into(),
         messages: Vec::new(),
+
+        deleted: Vec::new(),
     });
     let _ = app.sync();
     let mut commands = vec![

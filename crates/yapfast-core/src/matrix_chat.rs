@@ -2191,7 +2191,13 @@ async fn publish_timeline(
     open.requested
         .retain(|key| wanted.contains(key) || key.starts_with('$'));
     while open.tasks.try_join_next().is_some() {}
-    let _ = events.send(Event::Timeline { room, messages });
+    // A redacted message arrives flagged deleted in place, so there are
+    // no deleted items to report beside the list.
+    let _ = events.send(Event::Timeline {
+        room,
+        messages,
+        deleted: Vec::new(),
+    });
     if unread {
         // Showing a conversation reads it; the receipt stays on this account's devices too.
         let timeline = open.timeline.clone();

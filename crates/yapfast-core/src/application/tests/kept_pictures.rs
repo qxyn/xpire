@@ -54,7 +54,8 @@ fn custom_emoji_are_requested_only_for_nearby_messages_and_stale_views_are_ignor
     assert!(
         asked(app.apply(Event::Timeline {
             room: "dm".into(),
-            messages: timeline(messages)
+            messages: timeline(messages),
+            deleted: Vec::new(),
         }))
         .is_empty()
     );
@@ -122,6 +123,8 @@ fn pictures_off_screen_go_once_many_have_arrived() {
             avatar: Some("ann.png".into()),
             ..message("e:$ann", false)
         }]),
+
+        deleted: Vec::new(),
     });
     let arrive = |app: &mut Application, url: String| {
         app.apply(Event::Picture {
@@ -165,6 +168,8 @@ fn decorations_and_nameplates_stay_while_their_people_show() {
             decoration: Some("ring.png".into()),
             ..message("e:$ann", false)
         }]),
+
+        deleted: Vec::new(),
     });
     app.state.members = Some(Ok(Arc::new(vec![ChatMember {
         bot: false,
@@ -498,6 +503,8 @@ fn server_tag_badges_on_screen_stay_with_the_avatars() {
             }),
             ..message("e:$ann", false)
         }]),
+
+        deleted: Vec::new(),
     });
     for url in std::iter::once(badge.to_owned()).chain((0..KEPT_PICTURES).map(|i| i.to_string())) {
         app.requested_pictures.insert(url.clone());
@@ -523,6 +530,8 @@ fn avatars_stay_only_near_the_rows_on_screen() {
     app.apply(Event::Timeline {
         room: "dm".into(),
         messages: timeline(messages),
+
+        deleted: Vec::new(),
     });
     app.dispatch(Action::VisibleMessages {
         room: "dm".into(),

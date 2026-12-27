@@ -33,6 +33,8 @@ fn videos_play_in_the_open_room_until_it_closes() {
             ],
             ..Default::default()
         }]),
+
+        deleted: Vec::new(),
     });
     let play = |index| Action::PlayVideo {
         item: "e:m".into(),
@@ -118,6 +120,8 @@ fn a_voice_message_plays_and_pauses_one_at_a_time() {
             recorded("2", true),
             recorded("3", false),
         ],
+
+        deleted: Vec::new(),
     });
     let toggle =
         |app: &mut Application, item: &str| app.dispatch(Action::ToggleVoiceMessage(item.into()));
@@ -237,6 +241,8 @@ fn the_viewer_steps_through_a_messages_images() {
             ],
             ..Default::default()
         }]),
+
+        deleted: Vec::new(),
     });
     let viewed = |effects: Vec<Effect>| -> Vec<usize> {
         effects
@@ -318,6 +324,8 @@ fn a_picture_with_an_address_is_copied_to_the_clipboard() {
             attachments: vec![file(None), file(Some("https://cdn.example/cat.png"))],
             ..Default::default()
         }]),
+
+        deleted: Vec::new(),
     });
     let copy = |index| Action::CopyAttachment {
         item: "e:m".into(),
@@ -489,6 +497,8 @@ fn voice_recording_starts_tracks_progress_cancels_and_sends() {
         app.apply(Event::Timeline {
             room: room.into(),
             messages: timeline(vec![]),
+
+            deleted: Vec::new(),
         });
     };
     open(&mut app, "discord:10:14");

@@ -1,17 +1,19 @@
 //! A row that is deleted stays on screen, flagged: for a plugin that asked
 //! for `messages.retain`, and for xpire's own keep-deleted setting.
 //!
-//! A conversation's timeline is what the backend last sent: Discord drops a
-//! deleted message from it and sends the list again, so by the time Yapfast
-//! hears the new list the row is gone. A plugin that asked for `messages.retain`
-//! wants the row to stay, marked deleted, so the person can see that something
-//! was taken away and read what it said from the plugin's own store.
-//!
-//! So this is the one place the application ignores part of what the backend
-//! sent: the rows it already had, and the new list no longer holds, are kept in
-//! place and flagged, for at most `KEPT_ROWS` of them. It costs one set of
-//! borrowed ids for the arriving list and one pass over each, and nothing at all
-//! when no plugin asked for it.
+//! A conversation's timeline is what the backend last sent, and absence from
+//! it proves nothing: windows move as a person scrolls, pages load around a
+//! jumped-to message, the oldest rows are let go, and a sent message's
+//! pending row is replaced by its echo under a new item. Flagging every row
+//! a new list no longer holds marked live messages deleted — every message
+//! the person sent left a red twin of itself. So a row is flagged only when
+//! the backend says it was deleted: the timeline event carries the items
+//! deleted since the last one (a Discord gateway delete, or this account's
+//! own delete finishing), and only those rows are kept, in place, for at
+//! most `KEPT_ROWS` of them. A row already flagged stays flagged on later
+//! arrivals, so a second deletion or a refresh doesn't evict the first
+//! tombstone. It costs one set of borrowed ids for the arriving list and
+//! one pass over each, and nothing at all when nobody asked for it.
 
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
@@ -51,18 +53,21 @@ impl Default for Look {
 /// page of what was taken away.
 const KEPT_ROWS: usize = 200;
 
-/// The arriving timeline with the rows it dropped kept, flagged deleted.
+/// The arriving timeline with the rows the backend says were deleted kept,
+/// flagged deleted. `deleted` is those items, as the timeline event carried
+/// them; a row absent from `arriving` for any other reason simply goes.
 ///
 /// A kept row goes where it was: after the nearest row before it that is still
 /// there, so a deletion leaves a gap in the conversation rather than a message
-/// at the end. Nothing is kept that the arriving list already has, a row that
-/// was already flagged deleted stays flagged in its place on every later
-/// arrival (a second deletion, or any refresh, must not evict the first
-/// tombstone), and a list that dropped more than `KEPT_ROWS` rows keeps the
-/// newest of them.
+/// at the end. Nothing is kept that the arriving list already has — the
+/// backend's live row wins over a tombstone — a row that was already flagged
+/// deleted stays flagged in its place on every later arrival (a second
+/// deletion, or any refresh, must not evict the first tombstone), and more
+/// than `KEPT_ROWS` kept rows keeps the newest of them.
 pub fn keep(
     arriving: Vec<Arc<ChatMessage>>,
     current: &[Arc<ChatMessage>],
+    deleted: &[String],
 ) -> Vec<Arc<ChatMessage>> {
     // The ids only, and borrowed from the rows themselves: a timeline arrives
     // on every message, and a copy of every id would be made and dropped each
@@ -72,11 +77,16 @@ pub fn keep(
         .iter()
         .map(|message| message.item.as_str())
         .collect();
+    let gone: HashSet<&str> = deleted.iter().map(String::as_str).collect();
     // What this arrival is about to keep, so the oldest of a mass delete are the
     // ones let go.
     let mut over = current
         .iter()
-        .filter(|old| !old.local && !present.contains(old.item.as_str()))
+        .filter(|old| {
+            !old.local
+                && !present.contains(old.item.as_str())
+                && (old.deleted || gone.contains(old.item.as_str()))
+        })
         .count()
         .saturating_sub(KEPT_ROWS);
     let mut kept: Vec<Arc<ChatMessage>> = Vec::with_capacity(arriving.len());
@@ -97,6 +107,11 @@ pub fn keep(
             continue;
         }
         if old.local {
+            continue;
+        }
+        // Absent is not deleted. Only the backend's word, or a flag an
+        // earlier arrival already set on that word, keeps a row.
+        if !old.deleted && !gone.contains(old.item.as_str()) {
             continue;
         }
         if over > 0 {
@@ -278,12 +293,29 @@ impl Kept {
     /// earlier run put back, flagged, by their time: only those inside the
     /// window that arrived (at or after its first row), and none the list
     /// already holds. Their deletion times go into `at`.
+    ///
+    /// A saved row the list holds live was never deleted — it was kept by
+    /// the old absence-based merge, or the backend has it again — so it is
+    /// forgotten for good, as is a saved pending row (`n:`/`t:` items),
+    /// which no backend ever deleted: its echo replaced it. That is how
+    /// false tombstones written before the fix clear themselves.
     pub fn restore(
         &mut self,
         room: &str,
         arriving: Vec<Arc<ChatMessage>>,
         at: &mut HashMap<String, u64>,
     ) -> Vec<Arc<ChatMessage>> {
+        let live: HashSet<&str> = arriving
+            .iter()
+            .filter(|message| !message.deleted)
+            .map(|message| message.item.as_str())
+            .collect();
+        let saved = self.room(room);
+        let before = saved.len();
+        saved.retain(|row| !live.contains(row.item.as_str()) && !pending_item(&row.item));
+        if saved.len() != before {
+            self.write(room);
+        }
         let Some(first) = arriving.first().map(|message| message.timestamp) else {
             return arriving;
         };
@@ -345,7 +377,9 @@ impl Kept {
         let known: HashSet<String> = saved.iter().map(|row| row.item.clone()).collect();
         let new: Vec<Saved> = messages
             .iter()
-            .filter(|message| message.deleted && !known.contains(&message.item))
+            .filter(|message| {
+                message.deleted && !pending_item(&message.item) && !known.contains(&message.item)
+            })
             .map(|message| {
                 Saved::of(
                     message,
@@ -382,9 +416,20 @@ pub fn is_kept(message: &ChatMessage) -> bool {
     message.deleted
 }
 
+/// A pending row's item: Discord's `n:<nonce>` while a send is in flight,
+/// Matrix's `t:<transaction>` likewise. It is replaced by the real message
+/// under a new item, so it can never be a deletion worth keeping.
+fn pending_item(item: &str) -> bool {
+    item.starts_with("n:") || item.starts_with("t:")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn gone(items: &[&str]) -> Vec<String> {
+        items.iter().map(|item| item.to_string()).collect()
+    }
 
     fn message(item: &str, deleted: bool) -> Arc<ChatMessage> {
         Arc::new(ChatMessage {
@@ -396,14 +441,14 @@ mod tests {
     }
 
     #[test]
-    fn a_row_the_new_timeline_dropped_stays_where_it_was_and_is_flagged() {
+    fn a_row_the_backend_says_went_stays_where_it_was_and_is_flagged() {
         let current = vec![
             message("1", false),
             message("2", false),
             message("3", false),
         ];
         let arriving = vec![message("1", false), message("3", false)];
-        let kept = keep(arriving, &current);
+        let kept = keep(arriving, &current, &gone(&["2"]));
         let items: Vec<&str> = kept.iter().map(|message| message.item.as_str()).collect();
         assert_eq!(items, vec!["1", "2", "3"]);
         assert!(kept[1].deleted, "the one that went is flagged");
@@ -416,14 +461,14 @@ mod tests {
     fn a_row_at_the_end_stays_at_the_end_and_nothing_is_kept_twice() {
         let current = vec![message("1", false), message("2", false)];
         let arriving = vec![message("1", false)];
-        let kept = keep(arriving, &current);
+        let kept = keep(arriving, &current, &gone(&["2"]));
         assert_eq!(kept.len(), 2);
         assert_eq!(kept[1].item, "2");
         assert!(kept[1].deleted);
 
         // The same list again keeps nothing new: the row is already flagged,
         // and a row that arrives is never replaced by a kept copy.
-        let again = keep(kept.clone(), &kept);
+        let again = keep(kept.clone(), &kept, &[]);
         assert_eq!(again.len(), 2);
     }
 
@@ -445,8 +490,13 @@ mod tests {
                 message("4", false),
             ],
             &current,
+            &gone(&["2"]),
         );
-        let second = keep(vec![message("1", false), message("4", false)], &first);
+        let second = keep(
+            vec![message("1", false), message("4", false)],
+            &first,
+            &gone(&["3"]),
+        );
         let refreshed = keep(
             vec![
                 message("1", false),
@@ -454,6 +504,7 @@ mod tests {
                 message("5", false),
             ],
             &second,
+            &[],
         );
         let items: Vec<(&str, bool)> = refreshed
             .iter()
@@ -475,7 +526,7 @@ mod tests {
     fn a_row_that_comes_back_is_the_backends_own() {
         let current = vec![message("1", false), message("2", true)];
         let arriving = vec![message("1", false), message("2", false)];
-        let kept = keep(arriving, &current);
+        let kept = keep(arriving, &current, &[]);
         assert_eq!(kept.len(), 2);
         assert!(!kept[1].deleted, "the backend's row wins over a kept copy");
     }
@@ -483,7 +534,7 @@ mod tests {
     #[test]
     fn a_whole_conversation_that_went_keeps_its_rows_in_order() {
         let current = vec![message("1", false), message("2", false)];
-        let kept = keep(Vec::new(), &current);
+        let kept = keep(Vec::new(), &current, &gone(&["1", "2"]));
         let items: Vec<&str> = kept.iter().map(|message| message.item.as_str()).collect();
         assert_eq!(items, vec!["1", "2"]);
         assert!(kept.iter().all(|message| message.deleted));
@@ -562,11 +613,95 @@ mod tests {
         let current: Vec<Arc<ChatMessage>> = (0..KEPT_ROWS + 50)
             .map(|row| message(&row.to_string(), false))
             .collect();
-        let kept = keep(Vec::new(), &current);
+        let deleted: Vec<String> = current.iter().map(|row| row.item.clone()).collect();
+        let kept = keep(Vec::new(), &current, &deleted);
         assert_eq!(kept.len(), KEPT_ROWS, "one arrival keeps one page");
         assert!(kept.iter().all(|message| message.deleted));
         // The oldest of them went first, so what a person reads is the newest.
         let oldest_kept = kept.first().map(|message| message.item.as_str());
         assert_eq!(oldest_kept, Some("50"));
+    }
+
+    #[test]
+    fn a_row_missing_from_a_later_window_is_not_deleted() {
+        // The window moved: a page around an older message, the oldest rows
+        // let go, another conversation's list. Nobody deleted anything, so
+        // nothing is flagged and nothing is kept.
+        let current = vec![
+            message("d:1", false),
+            message("d:2", false),
+            message("d:3", false),
+        ];
+        let kept = keep(vec![message("d:3", false)], &current, &[]);
+        let items: Vec<(&str, bool)> = kept
+            .iter()
+            .map(|message| (message.item.as_str(), message.deleted))
+            .collect();
+        assert_eq!(items, vec![("d:3", false)]);
+        let emptied = keep(Vec::new(), &current, &[]);
+        assert!(emptied.is_empty(), "an empty window deletes nothing");
+    }
+
+    #[test]
+    fn a_pending_row_replaced_by_its_echo_is_not_deleted() {
+        // Sending shows `n:<nonce>`; the echo is the same message as
+        // `d:<id>`. The pending row going is not a deletion, and no red
+        // twin stays above the sent message.
+        let current = vec![message("d:1", false), message("n:99", false)];
+        let kept = keep(
+            vec![message("d:1", false), message("d:2", false)],
+            &current,
+            &[],
+        );
+        let items: Vec<(&str, bool)> = kept
+            .iter()
+            .map(|message| (message.item.as_str(), message.deleted))
+            .collect();
+        assert_eq!(items, vec![("d:1", false), ("d:2", false)]);
+    }
+
+    #[test]
+    fn restore_forgets_saved_rows_that_are_live_or_were_pending() {
+        // False tombstones the old absence-based merge wrote down: a live
+        // message and a pending row. Seeing the message live again, and
+        // any arrival at all for the pending row, forgets both for good;
+        // a genuinely deleted row beside them still comes back.
+        let folder = tempfile::tempdir().expect("a folder");
+        let dir = folder.path().join("xpire-retained");
+        {
+            let mut kept = Kept::new(dir.clone());
+            let rows = vec![
+                at("d:1", 10, true),
+                at("n:99", 20, true),
+                at("d:2", 30, true),
+            ];
+            // Written the old way, pending row and all.
+            kept.rooms.insert(
+                "room".to_owned(),
+                rows.iter().map(|row| Saved::of(row, 1)).collect(),
+            );
+            kept.write("room");
+        }
+        let mut kept = Kept::new(dir.clone());
+        let mut at_times = HashMap::new();
+        let back = kept.restore(
+            "room",
+            vec![at("d:1", 10, false), at("d:3", 40, false)],
+            &mut at_times,
+        );
+        let items: Vec<(&str, bool)> = back
+            .iter()
+            .map(|row| (row.item.as_str(), row.deleted))
+            .collect();
+        assert_eq!(
+            items,
+            vec![("d:1", false), ("d:2", true), ("d:3", false)],
+            "live and pending saved rows go, the deleted one stays"
+        );
+        // Forgotten on disk too, not just skipped this once.
+        let mut fresh = Kept::new(dir);
+        let saved = fresh.room("room");
+        assert_eq!(saved.len(), 1);
+        assert_eq!(saved[0].item, "d:2");
     }
 }
