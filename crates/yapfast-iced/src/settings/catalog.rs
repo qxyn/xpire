@@ -512,6 +512,114 @@ catalog! {
         later("Fake messages, edits, typing and a fake DM."),
         later("Fake rows stay on this device and go when xpire closes. Fake typing shows for others. Right-click a message for the fake rows."),
         "fake dm edit typing system message";
+    XpireArchive in Xpire: later("Archive messages xpire sees"),
+        later("Seen messages are kept in a local archive on this device."),
+        later("Only messages in conversations you open. Capped, clearable, never sent anywhere."),
+        "message archive log history";
+    XpireProfileHistory in Xpire: later("Profile history"),
+        later("Profile changes xpire sees are logged on this device."),
+        later("Name, bio, pronouns and avatar changes, when a profile is fetched."),
+        "profile history log";
+    XpireFriendLog in Xpire: later("Friend and server log"),
+        later("Friend and server joins and leaves are logged on this device."),
+        later(""),
+        "friend log server log";
+    XpireVoiceLog in Xpire: later("Voice log"),
+        later("Who joins and leaves voice with you is logged on this device."),
+        later(""),
+        "voice log";
+    XpireAuditWatch in Xpire: later("Audit log watch"),
+        later("Audit entries you load are copied to xpire's local log."),
+        later(""),
+        "audit log watch";
+    XpireAlertRemoved in Xpire: later("Alert when removed"),
+        later("A notice when a server leaves your list."),
+        later("Removed, banned, or the server was deleted. Also logged."),
+        "alert removed kicked banned";
+    XpireObservationCap in Xpire: later("Log and archive cap"),
+        later("The oldest entries go past this many."),
+        later(""),
+        "cap limit storage";
+    XpireCustomActivity in Xpire: later("Custom activity"),
+        later("Show a custom activity on your presence."),
+        later("Others see it, like a game. The text below is its name."),
+        "custom activity rpc presence playing";
+    XpireCustomIdle in Xpire: later("Custom idle time"),
+        later("Show idle after this long without input."),
+        later("0 never shows idle from inactivity."),
+        "idle afk away";
+    XpireDeviceIndicators in Xpire: later("Device indicators"),
+        later("Friends show which clients they are signed in on."),
+        later("Desktop, mobile, web, console or VR, as Discord reports."),
+        "device platform indicators mobile desktop";
+    XpireFakeDeafen in Xpire: later("Fake deafen"),
+        later("Others see you deafened. You still hear them."),
+        later("Your microphone follows your real mute state."),
+        "fake deafen voice";
+    XpireDraftsPersist in Xpire: later("Keep drafts across restarts"),
+        later("Drafts are written on this device and restored."),
+        later("Per conversation. Cleared when sent or emptied."),
+        "drafts persist save";
+    XpireScheduled in Xpire: later("Scheduled messages"),
+        later("Schedule the open room's draft from below."),
+        later("Kept on this device across restarts. Sends when xpire is running."),
+        "scheduled messages later";
+    XpireUndoSend in Xpire: later("Undo send"),
+        later("Sends wait five seconds. Undo from this page."),
+        later("The draft comes back if you undo."),
+        "undo send delay";
+    XpireSlowmodeQueue in Xpire: later("Slowmode queue"),
+        later("A message slowmode holds queues instead of staying a draft."),
+        later("It sends when the wait ends."),
+        "slowmode queue";
+    XpireHiddenThings in Xpire: later("Show hidden things"),
+        later("Extra read-only details: permissions, ids and locked channels."),
+        later("Hidden channels use Discord settings' own switch too."),
+        "hidden things permissions viewer";
+    XpireEmbedFixes in Xpire: later("Fix Spotify and YouTube links"),
+        later("Links you send get the form Discord unfurls reliably."),
+        later("Changes the text others see. Code-quoted links go as written."),
+        "spotify youtube embed fix links";
+    XpireDecor in Xpire: later("Decor decorations"),
+        later("Not active yet: deferred, see PHASE1.md. The switch only records intent."),
+        later("Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."),
+        "decor decorations avatar";
+    XpireUsrbg in Xpire: later("USRBG banners"),
+        later("Not active yet: deferred, see PHASE1.md. The switch only records intent."),
+        later("Fetches from the USRBG service by user id. It sees your address and whose profile you opened."),
+        "usrbg banner background";
+    XpireGifCollections in Xpire: later("GIF collections"),
+        later("Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."),
+        later(""),
+        "gif collections folders favourites";
+    XpireStickyVoice in Xpire: later("Sticky voice"),
+        later("Remember the last voice channel and offer rejoin."),
+        later("Rejoin from this page. xpire never fights a move or disconnect."),
+        "sticky voice rejoin";
+    XpireJoinMuted in Xpire: later("Join voice muted"),
+        later("Voice joins start muted."),
+        later(""),
+        "join muted voice";
+    XpireVoiceStats in Xpire: later("Voice stats"),
+        later("Session voice time and connection stats on this page."),
+        later("Ping and loss live in the call details, as upstream."),
+        "voice stats ping";
+    XpireCharCounter in Xpire: later("Character counter"),
+        later("The composer counts characters against the limit."),
+        later(""),
+        "character counter limit";
+    XpireCopySuite in Xpire: later("Copy suite"),
+        later("Extra copy rows in message and profile menus."),
+        later("Copy emoji markdown, user links, sticker links and bios."),
+        "copy emoji markdown user link sticker bio";
+    XpireAnonFiles in Xpire: later("Anonymous file names"),
+        later("Files you send are renamed to file plus extension."),
+        later("The original name never leaves this device."),
+        "anonymous file names rename upload";
+    XpireSilentMessages in Xpire: later("Silent messages"),
+        later("Every message you send notifies nobody."),
+        later("Like starting each message with @silent."),
+        "silent message no ping";
 }
 
 impl Key {
@@ -859,6 +967,137 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         }
         Key::XpireCleanLinks => back_on(prefs.strip_tracking, Pref::StripTracking),
         Key::XpireFakeSuite => back_off(prefs.xpire_fake_suite, Pref::XpireFakeSuite),
+        Key::XpireArchive
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::ArchiveMessages) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::ArchiveMessages,
+                false,
+            ))
+        }
+        Key::XpireProfileHistory
+            if prefs.xpire2.get(crate::layout::Xpire2Field::ProfileHistory) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::ProfileHistory,
+                false,
+            ))
+        }
+        Key::XpireFriendLog if prefs.xpire2.get(crate::layout::Xpire2Field::FriendLog) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::FriendLog, false))
+        }
+        Key::XpireVoiceLog if prefs.xpire2.get(crate::layout::Xpire2Field::VoiceLog) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::VoiceLog, false))
+        }
+        Key::XpireAuditWatch if prefs.xpire2.get(crate::layout::Xpire2Field::AuditWatch) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::AuditWatch, false))
+        }
+        Key::XpireAlertRemoved if prefs.xpire2.get(crate::layout::Xpire2Field::AlertRemoved) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::AlertRemoved,
+                false,
+            ))
+        }
+        Key::XpireCustomActivity
+            if prefs.xpire2.get(crate::layout::Xpire2Field::CustomActivity) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::CustomActivity,
+                false,
+            ))
+        }
+        Key::XpireCustomIdle if prefs.xpire2.get(crate::layout::Xpire2Field::CustomIdle) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::CustomIdle, false))
+        }
+        Key::XpireDeviceIndicators
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::DeviceIndicators) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::DeviceIndicators,
+                false,
+            ))
+        }
+        Key::XpireFakeDeafen if prefs.xpire2.get(crate::layout::Xpire2Field::FakeDeafen) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::FakeDeafen, false))
+        }
+        Key::XpireDraftsPersist if prefs.xpire2.get(crate::layout::Xpire2Field::DraftsPersist) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::DraftsPersist,
+                false,
+            ))
+        }
+        Key::XpireScheduled if prefs.xpire2.get(crate::layout::Xpire2Field::Scheduled) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::Scheduled, false))
+        }
+        Key::XpireUndoSend if prefs.xpire2.get(crate::layout::Xpire2Field::UndoSend) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::UndoSend, false))
+        }
+        Key::XpireSlowmodeQueue if prefs.xpire2.get(crate::layout::Xpire2Field::SlowmodeQueue) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::SlowmodeQueue,
+                false,
+            ))
+        }
+        Key::XpireHiddenThings
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::ShowHiddenThings) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::ShowHiddenThings,
+                false,
+            ))
+        }
+        Key::XpireEmbedFixes if prefs.xpire2.get(crate::layout::Xpire2Field::EmbedFixes) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::EmbedFixes, false))
+        }
+        Key::XpireDecor if prefs.xpire2.get(crate::layout::Xpire2Field::Decor) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::Decor, false))
+        }
+        Key::XpireUsrbg if prefs.xpire2.get(crate::layout::Xpire2Field::Usrbg) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::Usrbg, false))
+        }
+        Key::XpireGifCollections
+            if prefs.xpire2.get(crate::layout::Xpire2Field::GifCollections) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::GifCollections,
+                false,
+            ))
+        }
+        Key::XpireStickyVoice if prefs.xpire2.get(crate::layout::Xpire2Field::StickyVoice) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::StickyVoice, false))
+        }
+        Key::XpireJoinMuted if prefs.xpire2.get(crate::layout::Xpire2Field::JoinMuted) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::JoinMuted, false))
+        }
+        Key::XpireVoiceStats if prefs.xpire2.get(crate::layout::Xpire2Field::VoiceStats) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::VoiceStats, false))
+        }
+        Key::XpireAnonFiles if prefs.xpire2.get(crate::layout::Xpire2Field::AnonFilenames) => pref(
+            Pref::Xpire2(crate::layout::Xpire2Field::AnonFilenames, false),
+        ),
+        Key::XpireSilentMessages
+            if prefs.xpire2.get(crate::layout::Xpire2Field::SilentMessages) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::SilentMessages,
+                false,
+            ))
+        }
+        Key::XpireCharCounter if !prefs.xpire2.char_counter => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::CharCounter, true))
+        }
+        Key::XpireCopySuite if !prefs.xpire2.copy_suite => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::CopySuite, true))
+        }
+        Key::XpireObservationCap if prefs.xpire2.observation_cap != 2000 => {
+            pref(Pref::Xpire2ObservationCap(2000))
+        }
         Key::SplitLongMessages => back_off(prefs.split_long_messages, Pref::SplitLongMessages),
         Key::PeekChannels => back_off(layout.peek_channels, Pref::PeekChannels),
         Key::ReactionDigits => back_off(layout.reaction_digits, Pref::ReactionDigits),

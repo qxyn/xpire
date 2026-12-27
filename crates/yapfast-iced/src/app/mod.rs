@@ -1041,6 +1041,13 @@ impl App {
                 Task::none()
             }
             Message::Nothing => Task::none(),
+            Message::XpireTick => {
+                self.client
+                    .dispatch(yapfast_core::application::Action::Xpire2Tick(
+                        yapfast_core::clock::now_ms(),
+                    ));
+                self.sync()
+            }
             Message::Bell => {
                 // Under the bell, 6 px down.
                 let at = crate::header_popovers::header_button(self)

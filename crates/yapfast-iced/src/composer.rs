@@ -1116,6 +1116,22 @@ pub fn parts<'a>(ctx: crate::ctx::Ctx<'a>) -> (Element<'a, Message>, Element<'a,
             composer_box(ctx, &look)
         });
     }
+    // xpire's character counter, under the box, only while writing.
+    if ctx.state.xpire2.char_counter {
+        let len = ctx.state.draft().chars().count();
+        if len > 0 {
+            let ink = if len > 2000 {
+                ctx.look.theme.danger_text
+            } else {
+                ctx.look.theme.secondary
+            };
+            compose = compose.push(
+                container(text(format!("{len}/2000")).size(12).color(ink))
+                    .width(Length::Fill)
+                    .align_x(Alignment::End),
+            );
+        }
+    }
     let rest = container(compose.push(Space::new().height(gutter)))
         .padding(Padding::ZERO.left(gutter).right(gutter))
         .into();

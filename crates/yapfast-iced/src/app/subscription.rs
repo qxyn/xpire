@@ -260,6 +260,12 @@ impl App {
                     .map(|_| Message::Privacy(crate::privacy::Event::Scan)),
             );
         }
+        // xpire's scheduled and undo-held sends, once a second while
+        // any wait; nothing runs when none do.
+        if self.client.app.xpire2_waiting() {
+            subscriptions
+                .push(iced::time::every(Duration::from_secs(1)).map(|_| Message::XpireTick));
+        }
         subscriptions.extend(crate::privacy_notice::subscriptions(self));
         // A plugin's toast goes on its own after a while, and comes and goes
         // in the theme's motion.

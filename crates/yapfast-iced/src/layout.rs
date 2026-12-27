@@ -337,6 +337,211 @@ impl KeptSticker {
     }
 }
 
+/// xpire phase 2 switches, kept as one `xpire2` object in layout.json.
+/// Everything off except the character counter and copy suite rows.
+#[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
+#[serde(default)]
+pub struct Xpire2Prefs {
+    pub archive_messages: bool,
+    pub profile_history: bool,
+    pub friend_log: bool,
+    pub voice_log: bool,
+    pub audit_watch: bool,
+    pub alert_removed: bool,
+    pub custom_activity: bool,
+    pub custom_idle: bool,
+    pub device_indicators: bool,
+    pub fake_deafen: bool,
+    pub drafts_persist: bool,
+    pub scheduled: bool,
+    pub undo_send: bool,
+    pub slowmode_queue: bool,
+    pub show_hidden_things: bool,
+    pub embed_fixes: bool,
+    pub decor: bool,
+    pub usrbg: bool,
+    pub gif_collections: bool,
+    pub sticky_voice: bool,
+    pub join_muted: bool,
+    pub voice_stats: bool,
+    pub char_counter: bool,
+    pub copy_suite: bool,
+    pub anon_filenames: bool,
+    pub silent_messages: bool,
+    pub custom_activity_text: String,
+    pub custom_idle_minutes: u64,
+    pub observation_cap: usize,
+    /// GIF collections: collection name to favorite GIF page links.
+    pub gif_collections_map: std::collections::BTreeMap<String, Vec<String>>,
+}
+
+impl Default for Xpire2Prefs {
+    fn default() -> Self {
+        let core = yapfast_core::application::Xpire2::default();
+        Xpire2Prefs {
+            archive_messages: core.archive_messages,
+            profile_history: core.profile_history,
+            friend_log: core.friend_log,
+            voice_log: core.voice_log,
+            audit_watch: core.audit_watch,
+            alert_removed: core.alert_removed,
+            custom_activity: core.custom_activity,
+            custom_idle: core.custom_idle,
+            device_indicators: core.device_indicators,
+            fake_deafen: core.fake_deafen,
+            drafts_persist: core.drafts_persist,
+            scheduled: core.scheduled,
+            undo_send: core.undo_send,
+            slowmode_queue: core.slowmode_queue,
+            show_hidden_things: core.show_hidden_things,
+            embed_fixes: core.embed_fixes,
+            decor: core.decor,
+            usrbg: core.usrbg,
+            gif_collections: core.gif_collections,
+            sticky_voice: core.sticky_voice,
+            join_muted: core.join_muted,
+            voice_stats: core.voice_stats,
+            char_counter: core.char_counter,
+            copy_suite: core.copy_suite,
+            anon_filenames: core.anon_filenames,
+            silent_messages: core.silent_messages,
+            custom_activity_text: String::new(),
+            custom_idle_minutes: 5,
+            observation_cap: 2000,
+            gif_collections_map: Default::default(),
+        }
+    }
+}
+
+/// One phase 2 switch, for Settings rows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Xpire2Field {
+    ArchiveMessages,
+    ProfileHistory,
+    FriendLog,
+    VoiceLog,
+    AuditWatch,
+    AlertRemoved,
+    CustomActivity,
+    CustomIdle,
+    DeviceIndicators,
+    FakeDeafen,
+    DraftsPersist,
+    Scheduled,
+    UndoSend,
+    SlowmodeQueue,
+    ShowHiddenThings,
+    EmbedFixes,
+    Decor,
+    Usrbg,
+    GifCollections,
+    StickyVoice,
+    JoinMuted,
+    VoiceStats,
+    CharCounter,
+    CopySuite,
+    AnonFilenames,
+    SilentMessages,
+}
+
+impl Xpire2Prefs {
+    pub fn get(&self, field: Xpire2Field) -> bool {
+        match field {
+            Xpire2Field::ArchiveMessages => self.archive_messages,
+            Xpire2Field::ProfileHistory => self.profile_history,
+            Xpire2Field::FriendLog => self.friend_log,
+            Xpire2Field::VoiceLog => self.voice_log,
+            Xpire2Field::AuditWatch => self.audit_watch,
+            Xpire2Field::AlertRemoved => self.alert_removed,
+            Xpire2Field::CustomActivity => self.custom_activity,
+            Xpire2Field::CustomIdle => self.custom_idle,
+            Xpire2Field::DeviceIndicators => self.device_indicators,
+            Xpire2Field::FakeDeafen => self.fake_deafen,
+            Xpire2Field::DraftsPersist => self.drafts_persist,
+            Xpire2Field::Scheduled => self.scheduled,
+            Xpire2Field::UndoSend => self.undo_send,
+            Xpire2Field::SlowmodeQueue => self.slowmode_queue,
+            Xpire2Field::ShowHiddenThings => self.show_hidden_things,
+            Xpire2Field::EmbedFixes => self.embed_fixes,
+            Xpire2Field::Decor => self.decor,
+            Xpire2Field::Usrbg => self.usrbg,
+            Xpire2Field::GifCollections => self.gif_collections,
+            Xpire2Field::StickyVoice => self.sticky_voice,
+            Xpire2Field::JoinMuted => self.join_muted,
+            Xpire2Field::VoiceStats => self.voice_stats,
+            Xpire2Field::CharCounter => self.char_counter,
+            Xpire2Field::CopySuite => self.copy_suite,
+            Xpire2Field::AnonFilenames => self.anon_filenames,
+            Xpire2Field::SilentMessages => self.silent_messages,
+        }
+    }
+
+    pub fn set(&mut self, field: Xpire2Field, on: bool) {
+        match field {
+            Xpire2Field::ArchiveMessages => self.archive_messages = on,
+            Xpire2Field::ProfileHistory => self.profile_history = on,
+            Xpire2Field::FriendLog => self.friend_log = on,
+            Xpire2Field::VoiceLog => self.voice_log = on,
+            Xpire2Field::AuditWatch => self.audit_watch = on,
+            Xpire2Field::AlertRemoved => self.alert_removed = on,
+            Xpire2Field::CustomActivity => self.custom_activity = on,
+            Xpire2Field::CustomIdle => self.custom_idle = on,
+            Xpire2Field::DeviceIndicators => self.device_indicators = on,
+            Xpire2Field::FakeDeafen => self.fake_deafen = on,
+            Xpire2Field::DraftsPersist => self.drafts_persist = on,
+            Xpire2Field::Scheduled => self.scheduled = on,
+            Xpire2Field::UndoSend => self.undo_send = on,
+            Xpire2Field::SlowmodeQueue => self.slowmode_queue = on,
+            Xpire2Field::ShowHiddenThings => self.show_hidden_things = on,
+            Xpire2Field::EmbedFixes => self.embed_fixes = on,
+            Xpire2Field::Decor => self.decor = on,
+            Xpire2Field::Usrbg => self.usrbg = on,
+            Xpire2Field::GifCollections => self.gif_collections = on,
+            Xpire2Field::StickyVoice => self.sticky_voice = on,
+            Xpire2Field::JoinMuted => self.join_muted = on,
+            Xpire2Field::VoiceStats => self.voice_stats = on,
+            Xpire2Field::CharCounter => self.char_counter = on,
+            Xpire2Field::CopySuite => self.copy_suite = on,
+            Xpire2Field::AnonFilenames => self.anon_filenames = on,
+            Xpire2Field::SilentMessages => self.silent_messages = on,
+        }
+    }
+
+    pub fn to_core(&self) -> yapfast_core::application::Xpire2 {
+        yapfast_core::application::Xpire2 {
+            archive_messages: self.archive_messages,
+            profile_history: self.profile_history,
+            friend_log: self.friend_log,
+            voice_log: self.voice_log,
+            audit_watch: self.audit_watch,
+            alert_removed: self.alert_removed,
+            custom_activity: self.custom_activity,
+            custom_idle: self.custom_idle,
+            device_indicators: self.device_indicators,
+            fake_deafen: self.fake_deafen,
+            drafts_persist: self.drafts_persist,
+            scheduled: self.scheduled,
+            undo_send: self.undo_send,
+            slowmode_queue: self.slowmode_queue,
+            show_hidden_things: self.show_hidden_things,
+            embed_fixes: self.embed_fixes,
+            decor: self.decor,
+            usrbg: self.usrbg,
+            gif_collections: self.gif_collections,
+            sticky_voice: self.sticky_voice,
+            join_muted: self.join_muted,
+            voice_stats: self.voice_stats,
+            char_counter: self.char_counter,
+            copy_suite: self.copy_suite,
+            anon_filenames: self.anon_filenames,
+            silent_messages: self.silent_messages,
+            custom_activity_text: self.custom_activity_text.clone(),
+            custom_idle_minutes: self.custom_idle_minutes,
+            observation_cap: self.observation_cap,
+        }
+    }
+}
+
 /// Settings' pages besides Voice's, each under its key in `layout.json`:
 /// `None` is the default, which for most switches is on.
 #[derive(Default, serde::Deserialize)]
@@ -387,6 +592,8 @@ pub struct Prefs {
     pub xpire_fake_suite: bool,
     /// xpire: deleted rows kept per conversation on disk; none is 500.
     pub xpire_retention_cap: Option<usize>,
+    /// xpire phase 2 switches.
+    pub xpire2: Xpire2Prefs,
     pub animate: Animate,
     pub animate_gifs: Option<bool>,
     pub animate_stickers: Option<bool>,
@@ -1171,6 +1378,7 @@ impl Layout {
             Action::XpireKeepDeleted(self.prefs.xpire_keep_deleted),
             Action::XpireFakeSuite(self.prefs.xpire_fake_suite),
             Action::XpireRetentionCap(self.prefs.xpire_retention_cap.unwrap_or(500)),
+            Action::Xpire2Settings(self.prefs.xpire2.to_core()),
         ]
     }
 }

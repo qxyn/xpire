@@ -248,6 +248,12 @@ pub enum MenuAct {
     HideDeleted,
     /// xpire's fake suite, on this message, only on this device.
     Fake(yapfast_core::application::FakeAct),
+    /// xpire: clone this custom emoji into the open room's server.
+    XpireCloneEmoji {
+        name: String,
+        id: String,
+        animated: bool,
+    },
     /// A row a plugin added, telling it what was chosen.
     #[cfg(feature = "plugins")]
     Plugin(yapfast_core::plugins::Input),
@@ -796,6 +802,43 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
                 separated: act == FakeAct::Message,
                 ..row(MenuAct::Fake(act), label, Icon::Copy)
             });
+        }
+    }
+    // xpire's copy suite and emoji clone, under a line.
+    if state.xpire2.copy_suite && !message.local {
+        let mut first = true;
+        if let Some(markdown) = xpire_first_custom_emoji(&message.body) {
+            rows.push(MenuRow {
+                separated: first,
+                ..row(MenuAct::CopyTextLink, "Copy emoji markdown", Icon::Copy)
+                    .key(markdown.clone())
+            });
+            first = false;
+            if let Some((name, id, animated)) = xpire_emoji_parts(&markdown) {
+                rows.push(row(
+                    MenuAct::XpireCloneEmoji {
+                        name: name.to_owned(),
+                        id: id.to_owned(),
+                        animated,
+                    },
+                    "Clone emoji to this server",
+                    Icon::Copy,
+                ));
+                rows.push(
+                    row(MenuAct::CopyTextLink, "Copy emoji link", Icon::Chain).key(format!(
+                        "https://cdn.discordapp.com/emojis/{id}.{}?size=128",
+                        if animated { "gif" } else { "png" }
+                    )),
+                );
+            }
+        }
+        if let Some(user) = yapfast_core::discord::sender_user(&message.sender) {
+            rows.push(MenuRow {
+                separated: first,
+                ..row(MenuAct::CopyTextLink, "Copy user link", Icon::Chain)
+                    .key(format!("https://discord.com/users/{user}"))
+            });
+            rows.push(row(MenuAct::CopyTextLink, "Copy user ID", Icon::Id).key(user.to_owned()));
         }
     }
     // The rows plugins add to a message's menu, under a line, after its own.
@@ -1493,6 +1536,12 @@ pub fn act(
         }
         MenuAct::Fake(act) => {
             app.client.dispatch(Action::XpireFake(act, Some(item)));
+            Task::batch([app.sync(), focus])
+        }
+        MenuAct::XpireCloneEmoji { name, id, animated } => {
+            app.client.dispatch(Action::Xpire2Act(
+                yapfast_core::application::Xpire2Act::CloneEmoji { name, id, animated },
+            ));
             Task::batch([app.sync(), focus])
         }
         MenuAct::CopyText => {
@@ -2704,4 +2753,27 @@ fn step(rows: &[MenuRow], from: usize, step: usize) -> Option<usize> {
     (0..count)
         .map(|offset| (from + offset * step) % count)
         .find(|&index| !rows[index].disabled)
+}
+
+/// The first custom emoji markdown in a message body, `<:name:id>` or
+/// `<a:name:id>`, for xpire's copy suite.
+fn xpire_first_custom_emoji(body: &str) -> Option<String> {
+    let start = body.find("<:").or_else(|| body.find("<a:"))?;
+    let rest = &body[start..];
+    let end = rest.find('>')?;
+    let candidate = &rest[..=end];
+    xpire_emoji_parts(candidate).map(|_| candidate.to_owned())
+}
+
+fn xpire_emoji_parts(markdown: &str) -> Option<(&str, &str, bool)> {
+    let inner = markdown.strip_prefix('<')?.strip_suffix('>')?;
+    let (animated, inner) = match inner.strip_prefix("a:") {
+        Some(rest) => (true, rest),
+        None => (false, inner.strip_prefix(':')?),
+    };
+    let (name, id) = inner.rsplit_once(':')?;
+    if name.is_empty() || id.is_empty() || !id.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    Some((name, id, animated))
 }

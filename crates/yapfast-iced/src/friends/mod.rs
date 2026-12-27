@@ -774,6 +774,21 @@ fn friend_row<'a>(
             .color(theme.muted)
             .into(),
     };
+    // xpire's device indicators: where Discord says they are signed in.
+    let sub: Element<'a, Message> =
+        if ctx.state.xpire2.device_indicators && !friend.devices.is_empty() {
+            row![
+                sub,
+                text(format!("· {}", friend.devices))
+                    .size(13)
+                    .color(theme.muted)
+            ]
+            .spacing(4)
+            .align_y(Alignment::Center)
+            .into()
+        } else {
+            sub
+        };
     let sub = ctx.cover(crate::privacy::Detail::Statuses, sub);
     let message = Message::Friends(Event::Message(friend.id.clone()));
     // Discord's buttons have no ground at rest, sit 10 px apart and 2 px

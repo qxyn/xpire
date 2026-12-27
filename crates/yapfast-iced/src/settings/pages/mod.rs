@@ -19,7 +19,7 @@ use crate::{
     ctx::{Cx, Pref as Shown, Request},
     desktop::Autostart,
     fonts::BOLD,
-    layout::{Animate, AnimationKind},
+    layout::{Animate, AnimationKind, Xpire2Field},
 };
 
 mod about;
@@ -115,6 +115,18 @@ pub enum Pref {
     XpireRetentionCap(usize),
     /// A fake-suite button on xpire's page.
     XpireFake(yapfast_core::application::FakeAct),
+    /// An xpire phase 2 switch.
+    Xpire2(Xpire2Field, bool),
+    /// A phase 2 button on xpire's page.
+    Xpire2Act(yapfast_core::application::Xpire2Act),
+    /// xpire's custom activity text, as it's typed.
+    Xpire2ActivityText(String),
+    /// xpire's custom idle minutes, chosen from buttons.
+    Xpire2IdleMinutes(u64),
+    /// xpire's observation cap, chosen from buttons.
+    Xpire2ObservationCap(usize),
+    /// Snapshot favourite GIF urls into a named local collection.
+    XpireGifSnapshot(String, Vec<String>),
     SplitLongMessages(bool),
     Notifications(bool),
     NotificationText(bool),
@@ -437,6 +449,54 @@ impl Settings {
             }
             Pref::XpireFake(act) => {
                 cx.dispatch(Action::XpireFake(act, None));
+            }
+            Pref::Xpire2(field, on) => {
+                prefs.xpire2.set(field, on);
+                let kept = prefs.xpire2.clone();
+                // Two xpire switches drive upstream preferences of
+                // their own, so both places agree.
+                match field {
+                    crate::layout::Xpire2Field::JoinMuted => {
+                        cx.layout.unmute_on_join = Some(!on);
+                        cx.keep("unmute_on_join", !on);
+                    }
+                    crate::layout::Xpire2Field::ShowHiddenThings => {
+                        prefs.show_hidden_channels = on;
+                        cx.keep("show_hidden_channels", on);
+                        cx.dispatch(Action::ShowHiddenChannels(on));
+                    }
+                    _ => {}
+                }
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::Xpire2Act(act) => {
+                cx.dispatch(Action::Xpire2Act(act));
+            }
+            Pref::Xpire2ActivityText(text) => {
+                prefs.xpire2.custom_activity_text = text;
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::Xpire2IdleMinutes(minutes) => {
+                prefs.xpire2.custom_idle_minutes = minutes;
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::Xpire2ObservationCap(cap) => {
+                prefs.xpire2.observation_cap = cap;
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::XpireGifSnapshot(name, urls) => {
+                if !urls.is_empty() {
+                    prefs.xpire2.gif_collections_map.insert(name, urls);
+                    let kept = prefs.xpire2.clone();
+                    cx.keep("xpire2", &kept);
+                }
             }
             Pref::SplitLongMessages(on) => {
                 prefs.split_long_messages = on;

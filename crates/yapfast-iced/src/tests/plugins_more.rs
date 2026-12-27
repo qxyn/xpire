@@ -159,6 +159,7 @@ fn a_plugin_orders_renames_and_hides_friends() {
             activities: Default::default(),
             since: None,
             style: None,
+            devices: String::new(),
         })
         .collect();
     let friends: Vec<String> = people.iter().map(|friend| friend.id.clone()).collect();
