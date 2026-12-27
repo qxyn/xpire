@@ -472,7 +472,7 @@ msgid "Activity joining"
 msgstr "شرکت در فعالیت"
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Activity name"
+msgid "Activity type"
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -2527,10 +2527,6 @@ msgstr "فعلی: {}"
 msgid "Custom"
 msgstr "شخصی"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Custom activity"
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Custom games"
 msgstr "بازی‌های سفارشی"
@@ -2546,6 +2542,10 @@ msgstr "لینک دعوت شخصی"
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/keybinds.rs
 msgid "Custom keybinds"
 msgstr "کلیدهای شخصی"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Custom rich presence"
+msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/boosts.rs
 msgid "Custom role icons"
@@ -3452,7 +3452,7 @@ msgid "Fake deafen"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Fake messages, edits, typing and a fake DM."
+msgid "Fake messages, edits and typing."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -5812,7 +5812,7 @@ msgid "Not a colour"
 msgstr "رنگ معتبر نیست"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Not active yet: deferred, see PHASE1.md. The switch only records intent."
+msgid "Not active yet. The switch only records intent."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
@@ -6200,7 +6200,7 @@ msgid "Other sounds are sent when they're 18 dB louder still. The bar is your mi
 msgstr "صداهای دیگران زمانی ارسال می‌شوند که 18 دیبی بیشتر باشند. بار نمایش دهنده میکروفون شماست، پس از فیلتر کردن و در سطح صدا، به صورتی که xpire آن را می‌شناسد."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Others see it, like a game. The text below is its name."
+msgid "Others see it, like a game. Fill in what you want shown below."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -6424,10 +6424,6 @@ msgstr "در حال اجرا"
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Playing back your beautiful voice"
 msgstr "بازگرداندن صدای زیبا شما"
-
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Playing something"
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Plays to everyone in a voice channel or DM call as you join it."
@@ -6757,6 +6753,10 @@ msgstr "در حال خواندن..."
 msgid "Ready to start a call?"
 msgstr "آماده شدن برای شروع تماس؟"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Ready. Turn it on above to show it."
+msgstr ""
+
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Reason (optional)"
 msgstr "دلیل (اختیاری)"
@@ -7068,6 +7068,10 @@ msgstr "لغو ممنوعیت"
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Revoking..."
 msgstr "لغو می‌شود..."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Rich presence check"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "RNNoise"
@@ -7638,7 +7642,7 @@ msgid "Show"
 msgstr "نمایش"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Show a custom activity on your presence."
+msgid "Show a custom rich presence on your profile."
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -8993,6 +8997,10 @@ msgstr "منقضی شده برای {}"
 msgid "Timeout Members"
 msgstr "محدود کردن عضو‌ها"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Timestamps"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "TITLE"
 msgstr "عنوان"
@@ -9924,10 +9932,6 @@ msgstr "این پیش‌نمایش قطع شده است تا منابع شما �
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "what happened to all the beans"
 msgstr "چه اتفاقی به این خود بیانی افتاده؟"
-
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "What others see after Playing."
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "What people in the server are playing, above its member list."

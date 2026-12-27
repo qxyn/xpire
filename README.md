@@ -7,7 +7,7 @@
 <p align="center">
   <b>xpire</b> is a personal fork of <a href="https://github.com/yapfast/yapfast">Yapfast</a>
   (GPL-3.0), carrying doiksub/lustx-patches features as native toggles.
-  See <a href="PHASE1.md">PHASE1.md</a>. Upstream's README follows.
+  Upstream's README follows.
 </p>
 
 <p align="center">

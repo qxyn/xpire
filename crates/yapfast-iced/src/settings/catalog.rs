@@ -509,9 +509,9 @@ catalog! {
         later("Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."),
         "clean links clear urls tracking utm";
     XpireFakeSuite in Xpire: later("Fake suite"),
-        later("Fake messages, edits, typing and a fake DM."),
+        later("Fake messages, edits and typing."),
         later("Fake rows stay on this device and go when xpire closes. Fake typing shows for others. Right-click a message for the fake rows."),
-        "fake dm edit typing system message";
+        "fake edit typing system message";
     XpireArchive in Xpire: later("Archive messages xpire sees"),
         later("Seen messages are kept in a local archive on this device."),
         later("Only messages in conversations you open. Capped, clearable, never sent anywhere."),
@@ -540,9 +540,9 @@ catalog! {
         later("The oldest entries go past this many."),
         later("Applies to the log and the archive, each."),
         "cap limit storage";
-    XpireCustomActivity in Xpire: later("Custom activity"),
-        later("Show a custom activity on your presence."),
-        later("Others see it, like a game. The text below is its name."),
+    XpireCustomActivity in Xpire: later("Custom rich presence"),
+        later("Show a custom rich presence on your profile."),
+        later("Others see it, like a game. Fill in what you want shown below."),
         "custom activity rpc presence playing";
     XpireCustomIdle in Xpire: later("Custom idle time"),
         later("Show idle after this long without input."),
@@ -581,11 +581,11 @@ catalog! {
         later("Changes the text others see. Code-quoted links go as written."),
         "spotify youtube embed fix links";
     XpireDecor in Xpire: later("Decor decorations"),
-        later("Not active yet: deferred, see PHASE1.md. The switch only records intent."),
+        later("Not active yet. The switch only records intent."),
         later("Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."),
         "decor decorations avatar";
     XpireUsrbg in Xpire: later("USRBG banners"),
-        later("Not active yet: deferred, see PHASE1.md. The switch only records intent."),
+        later("Not active yet. The switch only records intent."),
         later("Fetches from the USRBG service by user id. It sees your address and whose profile you opened."),
         "usrbg banner background";
     XpireGifCollections in Xpire: later("GIF collections"),

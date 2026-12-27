@@ -176,7 +176,7 @@ pub enum Message {
     ThemeTransitionDone(std::time::Instant),
     /// Nothing to do: a click a backdrop takes.
     Nothing,
-    /// xpire phase 2's second: scheduled and undo-held sends come due.
+    /// xpire's second: scheduled and undo-held sends come due.
     XpireTick,
     /// The header's bell: the open channel's notification choices.
     Bell,

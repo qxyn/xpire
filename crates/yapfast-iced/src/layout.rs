@@ -337,7 +337,7 @@ impl KeptSticker {
     }
 }
 
-/// xpire phase 2 switches, kept as one `xpire2` object in layout.json.
+/// xpire switches, kept as one `xpire2` object in layout.json.
 /// Everything off except the character counter and copy suite rows.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
 #[serde(default)]
@@ -369,6 +369,7 @@ pub struct Xpire2Prefs {
     pub anon_filenames: bool,
     pub silent_messages: bool,
     pub custom_activity_text: String,
+    pub rpc: yapfast_core::chat::RpcConfig,
     pub custom_idle_minutes: u64,
     pub observation_cap: usize,
     /// GIF collections: collection name to favorite GIF page links.
@@ -406,6 +407,7 @@ impl Default for Xpire2Prefs {
             anon_filenames: core.anon_filenames,
             silent_messages: core.silent_messages,
             custom_activity_text: String::new(),
+            rpc: Default::default(),
             custom_idle_minutes: 5,
             observation_cap: 2000,
             gif_collections_map: Default::default(),
@@ -413,7 +415,7 @@ impl Default for Xpire2Prefs {
     }
 }
 
-/// One phase 2 switch, for Settings rows.
+/// One xpire switch, for Settings rows.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Xpire2Field {
     ArchiveMessages,
@@ -535,7 +537,13 @@ impl Xpire2Prefs {
             copy_suite: self.copy_suite,
             anon_filenames: self.anon_filenames,
             silent_messages: self.silent_messages,
-            custom_activity_text: self.custom_activity_text.clone(),
+            rpc: {
+                let mut rpc = self.rpc.clone();
+                if rpc.name.trim().is_empty() {
+                    rpc.name = self.custom_activity_text.clone();
+                }
+                rpc
+            },
             custom_idle_minutes: self.custom_idle_minutes,
             observation_cap: self.observation_cap,
         }
@@ -592,7 +600,7 @@ pub struct Prefs {
     pub xpire_fake_suite: bool,
     /// xpire: deleted rows kept per conversation on disk; none is 500.
     pub xpire_retention_cap: Option<usize>,
-    /// xpire phase 2 switches.
+    /// xpire switches.
     pub xpire2: Xpire2Prefs,
     pub animate: Animate,
     pub animate_gifs: Option<bool>,

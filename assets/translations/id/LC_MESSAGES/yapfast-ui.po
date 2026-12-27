@@ -470,7 +470,7 @@ msgid "Activity joining"
 msgstr "Mengikuti aktivitas"
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Activity name"
+msgid "Activity type"
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -2525,10 +2525,6 @@ msgstr "Saat ini: {}"
 msgid "Custom"
 msgstr "Kustom"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Custom activity"
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Custom games"
 msgstr "Game kustom"
@@ -2544,6 +2540,10 @@ msgstr "Tautan undangan khusus"
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/keybinds.rs
 msgid "Custom keybinds"
 msgstr "Tombol kustom"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Custom rich presence"
+msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/boosts.rs
 msgid "Custom role icons"
@@ -3448,7 +3448,7 @@ msgid "Fake deafen"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Fake messages, edits, typing and a fake DM."
+msgid "Fake messages, edits and typing."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -5808,7 +5808,7 @@ msgid "Not a colour"
 msgstr "Bukan warna"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Not active yet: deferred, see PHASE1.md. The switch only records intent."
+msgid "Not active yet. The switch only records intent."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
@@ -6196,7 +6196,7 @@ msgid "Other sounds are sent when they're 18 dB louder still. The bar is your mi
 msgstr "Suara lain dikirim saat 18 dB lebih keras. Garis ini adalah mikrofon Anda setelah pengurangan kebisingan dan pada volume, seperti yang diperhatikan xpire untuk menentukan."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Others see it, like a game. The text below is its name."
+msgid "Others see it, like a game. Fill in what you want shown below."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -6419,10 +6419,6 @@ msgstr "Sedang bermain"
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Playing back your beautiful voice"
 msgstr "Memutar kembali suara indah Anda"
-
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Playing something"
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Plays to everyone in a voice channel or DM call as you join it."
@@ -6752,6 +6748,10 @@ msgstr "Sedang dibaca..."
 msgid "Ready to start a call?"
 msgstr "Siap mulai panggilan?"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Ready. Turn it on above to show it."
+msgstr ""
+
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Reason (optional)"
 msgstr "Alasan (opsional)"
@@ -7063,6 +7063,10 @@ msgstr "Batalkan pemblokiran"
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Revoking..."
 msgstr "Dibatalkan..."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Rich presence check"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "RNNoise"
@@ -7633,7 +7637,7 @@ msgid "Show"
 msgstr "Tampilkan"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Show a custom activity on your presence."
+msgid "Show a custom rich presence on your profile."
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -8988,6 +8992,10 @@ msgstr "Telat untuk {}"
 msgid "Timeout Members"
 msgstr "Batasi Anggota"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Timestamps"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "TITLE"
 msgstr "JUDUL"
@@ -9919,10 +9927,6 @@ msgstr "Kita telah mematikan tampilan ini untuk menghemat sumber daya Anda."
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "what happened to all the beans"
 msgstr "Apa yang terjadi dengan semua kacang-kacang itu"
-
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "What others see after Playing."
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "What people in the server are playing, above its member list."

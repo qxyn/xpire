@@ -456,12 +456,24 @@ pub(super) fn command(
         }
         return None;
     }
-    if let Command::Discord(DiscordCommand::XpireActivity(text)) = command {
+    if let Command::Discord(DiscordCommand::XpireActivity(rpc)) = command {
         if let Ok(discord) = discord {
-            let activity = text.map(|name| yapfast_discord::plugin_activity::PluginActivity {
-                kind: 0,
-                name,
-                ..Default::default()
+            let activity = rpc.map(|rpc| yapfast_discord::plugin_activity::PluginActivity {
+                kind: rpc.kind,
+                name: rpc.name,
+                details: rpc.details,
+                state: rpc.state,
+                start_ms: rpc.start_ms,
+                end_ms: rpc.end_ms,
+                application_id: rpc.application_id,
+                large_image: rpc.large_image,
+                large_text: rpc.large_text,
+                small_image: rpc.small_image,
+                small_text: rpc.small_text,
+                buttons: rpc.buttons,
+                url: rpc.stream_url,
+                party_id: rpc.party_id,
+                party_size: rpc.party_size,
             });
             let change = discord.set_plugin_activity("xpire", activity);
             tokio::spawn(async move {

@@ -28,15 +28,9 @@ pub enum FakeAct {
     /// when silent typing withholds the real one. One notice per press;
     /// Discord shows it for about ten seconds.
     Typing,
-    /// A fake DM in the DM list; again to take it away.
-    Dm,
-    /// Every fake row, edit, reaction and the fake DM go.
+    /// Every fake row and edit goes.
     Clear,
 }
-
-/// The room id of the fake DM. No network names a room like this, so
-/// nothing addressed to it can reach a backend.
-pub const FAKE_DM_ROOM: &str = "xpire:fake-dm";
 
 impl Application {
     /// The arriving timeline for the selected room with xpire's local
@@ -233,18 +227,7 @@ impl Application {
             FakeAct::Clear => {
                 self.state.xpire_fakes.clear();
                 self.state.xpire_fake_edits.clear();
-                self.state.xpire_fake_dm = false;
-                self.drop_fake_dm();
                 self.refresh_timeline()
-            }
-            FakeAct::Dm => {
-                self.state.xpire_fake_dm = !self.state.xpire_fake_dm;
-                if self.state.xpire_fake_dm {
-                    self.show_fake_dm();
-                } else {
-                    self.drop_fake_dm();
-                }
-                vec![]
             }
             FakeAct::Typing => {
                 let Some(room) = self.state.selected.clone() else {
@@ -346,30 +329,6 @@ impl Application {
         vec![]
     }
 
-    /// The fake DM joins the DM list, copied from a real DM's shape so
-    /// the list draws it like any other.
-    pub(super) fn show_fake_dm(&mut self) {
-        if self.state.rooms.iter().any(|room| room.id == FAKE_DM_ROOM) {
-            return;
-        }
-        let Some(template) = self.state.rooms.iter().find(|room| room.direct).cloned() else {
-            return;
-        };
-        let mut fake = (*template).clone();
-        fake.id = FAKE_DM_ROOM.to_owned();
-        fake.name = "xpire (fake)".to_owned();
-        fake.person = None;
-        fake.recipients.clear();
-        fake.unread = 0;
-        fake.mentions = 0;
-        fake.empty = false;
-        fake.preview = None;
-        fake.people.clear();
-        fake.ringing.clear();
-        self.state.rooms.push(Arc::new(fake));
-        self.state.list_changes += 1;
-    }
-
     /// One kept deleted row goes for good: off screen, out of xpire's
     /// store, and out of the edit history.
     pub(super) fn xpire_hide_deleted(&mut self, item: &str) -> Vec<Effect> {
@@ -389,14 +348,6 @@ impl Application {
             .collect();
         self.state.messages = Arc::new(shown);
         vec![]
-    }
-
-    fn drop_fake_dm(&mut self) {
-        let before = self.state.rooms.len();
-        self.state.rooms.retain(|room| room.id != FAKE_DM_ROOM);
-        if self.state.rooms.len() != before {
-            self.state.list_changes += 1;
-        }
     }
 }
 

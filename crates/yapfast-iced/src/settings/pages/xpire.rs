@@ -1,7 +1,6 @@
 //! xpire: the fork's own features, ported from doiksub and lustx-patches.
-//! Phase 1 local-only except fake typing. Phase 2 adds the medium
-//! systems; anything that logs or changes what others see is off
-//! until asked here.
+//! Local-only except fake typing; anything that logs or changes what
+//! others see is off until asked here.
 
 use iced::Element;
 use iced::widget::{column, text};
@@ -69,7 +68,7 @@ impl<'a> Page<'a> {
                 )
                 .view(look)
         };
-        // One phase 2 switch row.
+        // One xpire switch row.
         macro_rules! flip2 {
             ($key:expr, $field:expr) => {{
                 let on = prefs.xpire2.get($field);
@@ -117,13 +116,71 @@ impl<'a> Page<'a> {
             .small()
             .into()
         }));
-        let activity_field = form::field(
-            theme,
-            "settings-xpire-activity",
-            tr("Playing something"),
-            &prefs.xpire2.custom_activity_text,
-        )
-        .on_input(|text| pref(Pref::Xpire2ActivityText(text)));
+        let rpc = &prefs.xpire2.rpc;
+        let rpc_field = |label: &'static str,
+                         hint: &'static str,
+                         id: &'static str,
+                         placeholder: &'static str,
+                         field: yapfast_core::chat::RpcField| {
+            form::setting(tr(label))
+                .hint(tr(hint))
+                .below(
+                    form::field(theme, id, tr(placeholder), rpc.get(field))
+                        .on_input(move |text| pref(Pref::XpireRpcText(field, text))),
+                )
+                .view(look)
+        };
+        let kind_buttons = form::buttons(
+            [
+                (0u8, "Playing"),
+                (1, "Streaming"),
+                (2, "Listening"),
+                (3, "Watching"),
+                (4, "Custom"),
+                (5, "Competing"),
+            ]
+            .into_iter()
+            .map(|(choice, label)| {
+                let kind = if choice == rpc.kind {
+                    controls::Kind::Primary
+                } else {
+                    controls::Kind::Ghost
+                };
+                controls::action(
+                    theme,
+                    tr(label),
+                    kind,
+                    Some(pref(Pref::XpireRpcKind(choice))),
+                )
+                .small()
+                .into()
+            }),
+        );
+        let timestamp_buttons = form::buttons(
+            [
+                (0u8, "No timestamps"),
+                (1, "Elapsed"),
+                (2, "Remaining"),
+                (3, "Custom times"),
+            ]
+            .into_iter()
+            .map(|(choice, label)| {
+                let kind = if choice == rpc.timestamp_mode {
+                    controls::Kind::Primary
+                } else {
+                    controls::Kind::Ghost
+                };
+                controls::action(
+                    theme,
+                    tr(label),
+                    kind,
+                    Some(pref(Pref::XpireRpcTimestamps(choice))),
+                )
+                .small()
+                .into()
+            }),
+        );
+        let rpc_error = rpc.validation_error().map(|error| tr(error).to_owned());
         let mut log_lines = column![].spacing(4);
         for line in state.xpire_log_recent.iter().rev().take(15) {
             log_lines = log_lines.push(
@@ -207,11 +264,6 @@ impl<'a> Page<'a> {
                 FakeAct::Typing,
             ))
             .push(fake_button(
-                "Fake DM in the list",
-                "Only on this device.",
-                FakeAct::Dm,
-            ))
-            .push(fake_button(
                 "Clear every fake",
                 "Only on this device.",
                 FakeAct::Clear,
@@ -257,9 +309,161 @@ impl<'a> Page<'a> {
                 Xpire2Field::CustomActivity
             ))
             .push(
-                form::setting(tr("Activity name"))
-                    .hint(tr("What others see after Playing."))
-                    .below(activity_field)
+                form::setting(tr("Activity type"))
+                    .below(kind_buttons)
+                    .view(look),
+            )
+            .push(rpc_field(
+                "Name",
+                "The activity's name, like a game's title.",
+                "settings-xpire-rpc-name",
+                "Playing something",
+                yapfast_core::chat::RpcField::Name,
+            ))
+            .push(rpc_field(
+                "Details",
+                "The first line under the name.",
+                "settings-xpire-rpc-details",
+                "Details",
+                yapfast_core::chat::RpcField::Details,
+            ))
+            .push(rpc_field(
+                "State",
+                "The second line under the name. A custom status's text goes here.",
+                "settings-xpire-rpc-state",
+                "State",
+                yapfast_core::chat::RpcField::State,
+            ))
+            .push(rpc_field(
+                "Application id",
+                "Numbers only. Needed for pictures, and names the app others see.",
+                "settings-xpire-rpc-app",
+                "Application id",
+                yapfast_core::chat::RpcField::ApplicationId,
+            ))
+            .push(rpc_field(
+                "Stream link",
+                "Twitch or YouTube, for streaming.",
+                "settings-xpire-rpc-stream",
+                "https://twitch.tv/you",
+                yapfast_core::chat::RpcField::StreamUrl,
+            ))
+            .push(rpc_field(
+                "Large image",
+                "An image link, asset name, or asset id from the application.",
+                "settings-xpire-rpc-large",
+                "Large image",
+                yapfast_core::chat::RpcField::LargeImage,
+            ))
+            .push(rpc_field(
+                "Large image text",
+                "Shown when someone hovers the large image.",
+                "settings-xpire-rpc-large-text",
+                "Large image text",
+                yapfast_core::chat::RpcField::LargeText,
+            ))
+            .push(rpc_field(
+                "Small image",
+                "An image link, asset name, or asset id from the application.",
+                "settings-xpire-rpc-small",
+                "Small image",
+                yapfast_core::chat::RpcField::SmallImage,
+            ))
+            .push(rpc_field(
+                "Small image text",
+                "Shown when someone hovers the small image.",
+                "settings-xpire-rpc-small-text",
+                "Small image text",
+                yapfast_core::chat::RpcField::SmallText,
+            ))
+            .push(rpc_field(
+                "Button 1 label",
+                "Up to 32 characters.",
+                "settings-xpire-rpc-b1",
+                "Button label",
+                yapfast_core::chat::RpcField::Button1Label,
+            ))
+            .push(rpc_field(
+                "Button 1 link",
+                "Where the first button goes.",
+                "settings-xpire-rpc-b1-url",
+                "https://example.com",
+                yapfast_core::chat::RpcField::Button1Url,
+            ))
+            .push(rpc_field(
+                "Button 2 label",
+                "Up to 32 characters.",
+                "settings-xpire-rpc-b2",
+                "Button label",
+                yapfast_core::chat::RpcField::Button2Label,
+            ))
+            .push(rpc_field(
+                "Button 2 link",
+                "Where the second button goes.",
+                "settings-xpire-rpc-b2-url",
+                "https://example.com",
+                yapfast_core::chat::RpcField::Button2Url,
+            ))
+            .push(rpc_field(
+                "Party id",
+                "Any text identifying the party.",
+                "settings-xpire-rpc-party",
+                "Party id",
+                yapfast_core::chat::RpcField::PartyId,
+            ))
+            .push(rpc_field(
+                "Party size now",
+                "How many are in the party.",
+                "settings-xpire-rpc-party-now",
+                "1",
+                yapfast_core::chat::RpcField::PartyCurrent,
+            ))
+            .push(rpc_field(
+                "Party size most",
+                "How many the party holds.",
+                "settings-xpire-rpc-party-most",
+                "4",
+                yapfast_core::chat::RpcField::PartyMax,
+            ))
+            .push(
+                form::setting(tr("Timestamps"))
+                    .below(timestamp_buttons)
+                    .view(look),
+            )
+            .push(rpc_field(
+                "Started minutes ago",
+                "For elapsed or remaining time. 0 starts when applied.",
+                "settings-xpire-rpc-ago",
+                "0",
+                yapfast_core::chat::RpcField::StartMinutesAgo,
+            ))
+            .push(rpc_field(
+                "Remaining minutes",
+                "For remaining time, from when it is applied.",
+                "settings-xpire-rpc-duration",
+                "60",
+                yapfast_core::chat::RpcField::DurationMinutes,
+            ))
+            .push(rpc_field(
+                "Start time",
+                "Custom start, in Unix seconds.",
+                "settings-xpire-rpc-start",
+                "Unix seconds",
+                yapfast_core::chat::RpcField::StartUnix,
+            ))
+            .push(rpc_field(
+                "End time",
+                "Custom end, in Unix seconds.",
+                "settings-xpire-rpc-end",
+                "Unix seconds",
+                yapfast_core::chat::RpcField::EndUnix,
+            ))
+            .push(
+                form::setting(tr("Rich presence check"))
+                    .hint(match &rpc_error {
+                        Some(error) => error.clone(),
+                        None => tr("Ready. Turn it on above to show it.").to_owned(),
+                    })
                     .view(look),
             )
             .push(flip2!(Key::XpireCustomIdle, Xpire2Field::CustomIdle))

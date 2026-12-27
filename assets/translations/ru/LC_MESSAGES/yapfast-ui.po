@@ -474,7 +474,7 @@ msgid "Activity joining"
 msgstr "Присоединение к активности"
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Activity name"
+msgid "Activity type"
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -2529,10 +2529,6 @@ msgstr "Текущий: {}"
 msgid "Custom"
 msgstr "Пользовательские"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Custom activity"
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Custom games"
 msgstr "Пользовательские игры"
@@ -2548,6 +2544,10 @@ msgstr "Пользовательская ссылка-приглашение"
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/keybinds.rs
 msgid "Custom keybinds"
 msgstr "Пользовательские горячие клавиши"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Custom rich presence"
+msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/boosts.rs
 msgid "Custom role icons"
@@ -3456,7 +3456,7 @@ msgid "Fake deafen"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Fake messages, edits, typing and a fake DM."
+msgid "Fake messages, edits and typing."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -5816,7 +5816,7 @@ msgid "Not a colour"
 msgstr "Не цвет"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Not active yet: deferred, see PHASE1.md. The switch only records intent."
+msgid "Not active yet. The switch only records intent."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
@@ -6204,7 +6204,7 @@ msgid "Other sounds are sent when they're 18 dB louder still. The bar is your mi
 msgstr "Другие звуки отправляются, когда они на 18 дБ громче. Бар – ваш микрофон после подавления шума и на его громкости, как это слышит xpire, чтобы принять решение."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Others see it, like a game. The text below is its name."
+msgid "Others see it, like a game. Fill in what you want shown below."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -6429,10 +6429,6 @@ msgstr "Играет в"
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Playing back your beautiful voice"
 msgstr "Воспроизводим ваш прекрасный голос"
-
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Playing something"
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Plays to everyone in a voice channel or DM call as you join it."
@@ -6762,6 +6758,10 @@ msgstr "Считывается..."
 msgid "Ready to start a call?"
 msgstr "Готовы начать звонок?"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Ready. Turn it on above to show it."
+msgstr ""
+
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Reason (optional)"
 msgstr "Причина (опционально)"
@@ -7073,6 +7073,10 @@ msgstr "Разбанить"
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Revoking..."
 msgstr "Отмена..."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Rich presence check"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "RNNoise"
@@ -7643,7 +7647,7 @@ msgid "Show"
 msgstr "Открыть"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Show a custom activity on your presence."
+msgid "Show a custom rich presence on your profile."
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -8998,6 +9002,10 @@ msgstr "Вышло из-за {}"
 msgid "Timeout Members"
 msgstr "Отправить участников подумать о своём поведении"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Timestamps"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "TITLE"
 msgstr "Заголовок"
@@ -9929,10 +9937,6 @@ msgstr "Мы приостановили предпросмотр для экон
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "what happened to all the beans"
 msgstr "куда делись все бобы"
-
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "What others see after Playing."
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "What people in the server are playing, above its member list."

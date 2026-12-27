@@ -1,4 +1,4 @@
-//! xpire phase 2: the medium systems, as native toggles.
+//! xpire's extra systems, as native toggles.
 //!
 //! Everything that logs, records or observes is off until asked, lives
 //! only on this device under xpire's data folder, is capped, and can be
@@ -6,7 +6,7 @@
 
 use std::path::PathBuf;
 
-/// Phase 2 switches. Defaults: everything off except the harmless
+/// xpire switches. Defaults: everything off except the harmless
 /// display helpers (character counter, copy suite rows).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Xpire2 {
@@ -21,7 +21,7 @@ pub struct Xpire2 {
     pub observation_cap: usize,
     // Presence.
     pub custom_activity: bool,
-    pub custom_activity_text: String,
+    pub rpc: crate::chat::RpcConfig,
     pub custom_idle: bool,
     /// Minutes without input before xpire shows idle; 0 never.
     pub custom_idle_minutes: u64,
@@ -60,7 +60,7 @@ impl Default for Xpire2 {
             alert_removed: false,
             observation_cap: 2000,
             custom_activity: false,
-            custom_activity_text: String::new(),
+            rpc: crate::chat::RpcConfig::default(),
             custom_idle: false,
             custom_idle_minutes: 5,
             device_indicators: false,
@@ -471,6 +471,75 @@ mod tests {
     }
 
     #[test]
+    fn xpire_rpc_full_field_set_validates() {
+        let rpc = crate::chat::RpcConfig {
+            kind: 2,
+            application_id: "123456789012345678".into(),
+            name: "Song".into(),
+            details: "Album".into(),
+            state: "Artist".into(),
+            large_image: "cover".into(),
+            large_text: "Cover".into(),
+            small_image: "https://example.com/s.png".into(),
+            small_text: "Small".into(),
+            button1_label: "Site".into(),
+            button1_url: "https://example.com".into(),
+            button2_label: "Two".into(),
+            button2_url: "https://example.org".into(),
+            party_id: "party".into(),
+            party_current: "2".into(),
+            party_max: "5".into(),
+            timestamp_mode: 1,
+            start_minutes_ago: "30".into(),
+            ..Default::default()
+        };
+        let shown = rpc.validate(10_000_000, 10_000_000).unwrap();
+        assert_eq!(shown.kind, 2);
+        assert_eq!(shown.buttons.len(), 2);
+        assert_eq!(shown.party_size, Some((2, 5)));
+        assert_eq!(shown.start_ms, Some(10_000_000 - 30 * 60_000));
+        assert_eq!(shown.large_image.as_deref(), Some("cover"));
+    }
+
+    #[test]
+    fn xpire_rpc_rejects_bad_fields() {
+        let base = crate::chat::RpcConfig {
+            name: "Game".into(),
+            ..Default::default()
+        };
+        assert!(base.validate(0, 0).is_ok());
+        let mut bad = base.clone();
+        bad.application_id = "123".into();
+        assert!(bad.validate(0, 0).is_err());
+        bad = base.clone();
+        bad.large_image = "cover".into();
+        assert!(bad.validate(0, 0).is_err(), "pictures need an app id");
+        bad = base.clone();
+        bad.button1_label = "Site".into();
+        assert!(bad.validate(0, 0).is_err());
+        bad = base.clone();
+        bad.kind = 1;
+        assert!(bad.validate(0, 0).is_err(), "streaming needs a stream link");
+        bad.stream_url = "https://twitch.tv/you".into();
+        assert!(bad.validate(0, 0).is_ok());
+        bad = base.clone();
+        bad.timestamp_mode = 3;
+        bad.start_unix = "200".into();
+        bad.end_unix = "100".into();
+        assert!(bad.validate(0, 0).is_err());
+        bad.end_unix = "300".into();
+        let shown = bad.validate(0, 0).unwrap();
+        assert_eq!(shown.start_ms, Some(200_000));
+        assert_eq!(shown.end_ms, Some(300_000));
+        bad = base;
+        bad.kind = 4;
+        bad.name = String::new();
+        assert!(bad.validate(0, 0).is_err());
+        bad.state = "vibing".into();
+        assert_eq!(bad.validate(0, 0).unwrap().name, "Custom Status");
+    }
+
+    #[test]
     fn anonymous_names_keep_only_the_extension() {
         assert_eq!(anonymous_name("IMG_4021.PNG"), "file.png");
         assert_eq!(anonymous_name("my taxes 2026.pdf"), "file.pdf");
@@ -580,15 +649,23 @@ impl Application {
         let mut effects = Vec::new();
         // Custom activity and fake deafen change what others see, so
         // they are told at once when they change.
-        if now.custom_activity != was.custom_activity
-            || now.custom_activity_text != was.custom_activity_text
-        {
+        if now.custom_activity != was.custom_activity || now.rpc != was.rpc {
+            let shown = if now.custom_activity {
+                let since = *self
+                    .state
+                    .xpire_rpc_since
+                    .get_or_insert_with(crate::clock::now_ms);
+                now.rpc.validate(crate::clock::now_ms(), since).ok()
+            } else {
+                self.state.xpire_rpc_since = None;
+                None
+            };
+            if shown.is_none() && now.custom_activity {
+                // Invalid for now; elapsed time starts when it applies.
+                self.state.xpire_rpc_since = None;
+            }
             effects.push(Effect::Backend(Command::Discord(
-                crate::chat::DiscordCommand::XpireActivity(
-                    now.custom_activity
-                        .then(|| now.custom_activity_text.clone())
-                        .filter(|text| !text.trim().is_empty()),
-                ),
+                crate::chat::DiscordCommand::XpireActivity(shown),
             )));
         }
         if now.fake_deafen != was.fake_deafen {

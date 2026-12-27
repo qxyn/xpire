@@ -2,7 +2,7 @@ name: xpire build
 
 on:
   push:
-    branches: [main, xpire-phase1]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -68,18 +68,18 @@ jobs:
 
       - name: package tarball
         run: |
-          mkdir -p dist/xpire-phase1
-          cp target/fast/xpire target/fast/yapfast-plugins dist/xpire-phase1/
-          strip dist/xpire-phase1/xpire dist/xpire-phase1/yapfast-plugins
-          cp PHASE1.md LICENSE README.md dist/xpire-phase1/
+          mkdir -p dist/xpire
+          cp target/fast/xpire target/fast/yapfast-plugins dist/xpire/
+          strip dist/xpire/xpire dist/xpire/yapfast-plugins
+          cp LICENSE README.md dist/xpire/
           cp packaging/linux/io.github.qxyn.xpire.desktop \
-             packaging/linux/io.github.qxyn.xpire.svg dist/xpire-phase1/
-          dist/xpire-phase1/xpire --version
-          tar -czf dist/xpire-phase1-linux-x86_64.tar.gz -C dist xpire-phase1
-          sha256sum dist/xpire-phase1-linux-x86_64.tar.gz
+             packaging/linux/io.github.qxyn.xpire.svg dist/xpire/
+          dist/xpire/xpire --version
+          tar -czf dist/xpire-linux-x86_64.tar.gz -C dist xpire
+          sha256sum dist/xpire-linux-x86_64.tar.gz
 
       - uses: actions/upload-artifact@v4
         with:
-          name: xpire-phase1-linux-x86_64
-          path: dist/xpire-phase1-linux-x86_64.tar.gz
+          name: xpire-linux-x86_64
+          path: dist/xpire-linux-x86_64.tar.gz
           if-no-files-found: error

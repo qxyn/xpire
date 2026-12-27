@@ -128,7 +128,7 @@ pub use threads::{
     NewThread, THREAD_NAME_LIMIT, ThreadFrom, ThreadList, ThreadSearch, ThreadSections,
     default_thread_name,
 };
-pub use xpire::{FAKE_DM_ROOM, FakeAct};
+pub use xpire::FakeAct;
 pub use xpire2::{Act as Xpire2Act, Archived, Observed, Scheduled, Xpire2};
 
 use calls::call_sounds;
@@ -836,12 +836,12 @@ pub struct AppState {
     /// Earlier bodies by item, as edits replaced them while
     /// keep-deleted was on.
     pub xpire_edit_history: HashMap<String, Vec<String>>,
-    /// The fake DM is in the DM list.
-    pub xpire_fake_dm: bool,
     /// Counts fake rows made, for their local ids.
     pub xpire_fake_next: u64,
-    /// xpire phase 2 switches.
+    /// xpire's extra switches.
     pub xpire2: Xpire2,
+    /// When xpire's custom rich presence was first applied.
+    pub xpire_rpc_since: Option<u64>,
     /// xpire's observation store, once the window says where data lives.
     pub xpire_observed: Option<xpire2::ObservedStore>,
     /// xpire's scheduled and slowmode-held messages.
@@ -3200,11 +3200,11 @@ pub enum Action {
     XpireFake(FakeAct, Option<String>),
     /// xpire: forget one kept deleted message for good.
     XpireHideDeleted(String),
-    /// xpire phase 2: the whole switch set, as Settings keeps it.
+    /// xpire: the whole switch set, as Settings keeps it.
     Xpire2Settings(Xpire2),
-    /// xpire phase 2: a button on the xpire page.
+    /// xpire: a button on the xpire page.
     Xpire2Act(xpire2::Act),
-    /// xpire phase 2: the one-second tick, while anything waits.
+    /// xpire: the one-second tick, while anything waits.
     Xpire2Tick(u64),
     /// Allow a single Discord draft to send multiple messages.
     SplitLongMessages(bool),
@@ -5919,9 +5919,6 @@ impl Application {
             }
             Action::XpireFakeSuite(on) => {
                 self.state.xpire_fake_suite = on;
-                if !on {
-                    self.state.xpire_fake_dm = false;
-                }
                 self.xpire_fake(FakeAct::Clear, None)
             }
             Action::XpireRetentionCap(cap) => {

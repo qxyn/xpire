@@ -115,12 +115,16 @@ pub enum Pref {
     XpireRetentionCap(usize),
     /// A fake-suite button on xpire's page.
     XpireFake(yapfast_core::application::FakeAct),
-    /// An xpire phase 2 switch.
+    /// An xpire switch.
     Xpire2(Xpire2Field, bool),
-    /// A phase 2 button on xpire's page.
+    /// A button on xpire's page.
     Xpire2Act(yapfast_core::application::Xpire2Act),
-    /// xpire's custom activity text, as it's typed.
-    Xpire2ActivityText(String),
+    /// One custom rich presence text field, as it's typed.
+    XpireRpcText(yapfast_core::chat::RpcField, String),
+    /// Custom rich presence activity type, chosen from buttons.
+    XpireRpcKind(u8),
+    /// Custom rich presence timestamp mode, chosen from buttons.
+    XpireRpcTimestamps(u8),
     /// xpire's custom idle minutes, chosen from buttons.
     Xpire2IdleMinutes(u64),
     /// xpire's observation cap, chosen from buttons.
@@ -473,8 +477,20 @@ impl Settings {
             Pref::Xpire2Act(act) => {
                 cx.dispatch(Action::Xpire2Act(act));
             }
-            Pref::Xpire2ActivityText(text) => {
-                prefs.xpire2.custom_activity_text = text;
+            Pref::XpireRpcText(field, text) => {
+                prefs.xpire2.rpc.set(field, text);
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::XpireRpcKind(kind) => {
+                prefs.xpire2.rpc.kind = kind;
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::XpireRpcTimestamps(mode) => {
+                prefs.xpire2.rpc.timestamp_mode = mode;
                 let kept = prefs.xpire2.clone();
                 cx.keep("xpire2", &kept);
                 cx.dispatch(Action::Xpire2Settings(kept.to_core()));

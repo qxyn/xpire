@@ -3488,6 +3488,290 @@ pub struct ArrangedEntry {
     pub servers: Vec<String>,
 }
 
+/// xpire's custom rich presence, as Settings keeps it: every field a
+/// text box, empty for absent. `kind` is Discord's activity type
+/// (0 playing, 1 streaming, 2 listening, 3 watching, 4 custom,
+/// 5 competing); `timestamp_mode` is 0 none, 1 elapsed, 2 remaining,
+/// 3 custom start/end.
+#[derive(Clone, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(default)]
+pub struct RpcConfig {
+    pub kind: u8,
+    pub application_id: String,
+    pub name: String,
+    pub details: String,
+    pub state: String,
+    pub stream_url: String,
+    pub large_image: String,
+    pub large_text: String,
+    pub small_image: String,
+    pub small_text: String,
+    pub button1_label: String,
+    pub button1_url: String,
+    pub button2_label: String,
+    pub button2_url: String,
+    pub party_id: String,
+    pub party_current: String,
+    pub party_max: String,
+    pub timestamp_mode: u8,
+    /// Elapsed/remaining: minutes before applying it started.
+    pub start_minutes_ago: String,
+    /// Custom start, Unix seconds.
+    pub start_unix: String,
+    /// Custom end, Unix seconds.
+    pub end_unix: String,
+    /// Remaining mode: minutes from when it is applied.
+    pub duration_minutes: String,
+}
+
+/// One text field of [`RpcConfig`], for Settings rows.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RpcField {
+    ApplicationId,
+    Name,
+    Details,
+    State,
+    StreamUrl,
+    LargeImage,
+    LargeText,
+    SmallImage,
+    SmallText,
+    Button1Label,
+    Button1Url,
+    Button2Label,
+    Button2Url,
+    PartyId,
+    PartyCurrent,
+    PartyMax,
+    StartUnix,
+    EndUnix,
+    DurationMinutes,
+    StartMinutesAgo,
+}
+
+impl RpcConfig {
+    pub fn set(&mut self, field: RpcField, text: String) {
+        match field {
+            RpcField::ApplicationId => self.application_id = text,
+            RpcField::Name => self.name = text,
+            RpcField::Details => self.details = text,
+            RpcField::State => self.state = text,
+            RpcField::StreamUrl => self.stream_url = text,
+            RpcField::LargeImage => self.large_image = text,
+            RpcField::LargeText => self.large_text = text,
+            RpcField::SmallImage => self.small_image = text,
+            RpcField::SmallText => self.small_text = text,
+            RpcField::Button1Label => self.button1_label = text,
+            RpcField::Button1Url => self.button1_url = text,
+            RpcField::Button2Label => self.button2_label = text,
+            RpcField::Button2Url => self.button2_url = text,
+            RpcField::PartyId => self.party_id = text,
+            RpcField::PartyCurrent => self.party_current = text,
+            RpcField::PartyMax => self.party_max = text,
+            RpcField::StartUnix => self.start_unix = text,
+            RpcField::EndUnix => self.end_unix = text,
+            RpcField::DurationMinutes => self.duration_minutes = text,
+            RpcField::StartMinutesAgo => self.start_minutes_ago = text,
+        }
+    }
+
+    pub fn get(&self, field: RpcField) -> &str {
+        match field {
+            RpcField::ApplicationId => &self.application_id,
+            RpcField::Name => &self.name,
+            RpcField::Details => &self.details,
+            RpcField::State => &self.state,
+            RpcField::StreamUrl => &self.stream_url,
+            RpcField::LargeImage => &self.large_image,
+            RpcField::LargeText => &self.large_text,
+            RpcField::SmallImage => &self.small_image,
+            RpcField::SmallText => &self.small_text,
+            RpcField::Button1Label => &self.button1_label,
+            RpcField::Button1Url => &self.button1_url,
+            RpcField::Button2Label => &self.button2_label,
+            RpcField::Button2Url => &self.button2_url,
+            RpcField::PartyId => &self.party_id,
+            RpcField::PartyCurrent => &self.party_current,
+            RpcField::PartyMax => &self.party_max,
+            RpcField::StartUnix => &self.start_unix,
+            RpcField::EndUnix => &self.end_unix,
+            RpcField::DurationMinutes => &self.duration_minutes,
+            RpcField::StartMinutesAgo => &self.start_minutes_ago,
+        }
+    }
+
+    /// Why this cannot be shown yet, in words Settings can show.
+    pub fn validation_error(&self) -> Option<&'static str> {
+        self.validate(0, 0).err()
+    }
+
+    /// The presence to send, checked against Discord's limits.
+    /// `since_ms` is when it was first applied, for elapsed and
+    /// remaining timestamps.
+    pub fn validate(&self, _now_ms: u64, since_ms: u64) -> Result<ValidatedRpc, &'static str> {
+        fn text(value: &str, most: usize) -> Result<Option<String>, &'static str> {
+            let value = value.trim();
+            if value.chars().count() > most {
+                return Err("A field is too long.");
+            }
+            Ok((!value.is_empty()).then(|| value.to_owned()))
+        }
+        fn url(value: &str) -> Result<Option<String>, &'static str> {
+            let value = text(value, 512)?;
+            match &value {
+                Some(url)
+                    if !(url.starts_with("https://") || url.starts_with("http://"))
+                        || url.contains(char::is_whitespace) =>
+                {
+                    Err("Links must start with https:// or http://.")
+                }
+                _ => Ok(value),
+            }
+        }
+        if self.kind > 5 {
+            return Err("Unknown activity type.");
+        }
+        let mut name = text(&self.name, 128)?;
+        let state = text(&self.state, 128)?;
+        if self.kind == 4 {
+            // A custom status carries its words in state.
+            if state.is_none() {
+                return Err("A custom status needs its text in State.");
+            }
+            name.get_or_insert_with(|| "Custom Status".to_owned());
+        }
+        let name = name.ok_or("The activity needs a name.")?;
+        let application_id = text(&self.application_id, 20)?;
+        if application_id.as_deref().is_some_and(|id| {
+            !(17..=20).contains(&id.len()) || !id.bytes().all(|byte| byte.is_ascii_digit())
+        }) {
+            return Err("The application id is 17 to 20 numbers.");
+        }
+        let stream_url = url(&self.stream_url)?;
+        if self.kind == 1 {
+            match &stream_url {
+                Some(url)
+                    if url.contains("twitch.tv")
+                        || url.contains("youtube.com")
+                        || url.contains("youtu.be") => {}
+                _ => return Err("Streaming needs a Twitch or YouTube link."),
+            }
+        }
+        let large_image = text(&self.large_image, 512)?;
+        let small_image = text(&self.small_image, 512)?;
+        if (large_image.is_some() || small_image.is_some()) && application_id.is_none() {
+            return Err("Pictures need an application id.");
+        }
+        let mut buttons = Vec::new();
+        for (label, link) in [
+            (&self.button1_label, &self.button1_url),
+            (&self.button2_label, &self.button2_url),
+        ] {
+            match (text(label, 32)?, url(link)?) {
+                (Some(label), Some(link)) => buttons.push((label, link)),
+                (None, None) => {}
+                _ => return Err("A button needs both a label and a link."),
+            }
+        }
+        let party_size = match (text(&self.party_current, 10)?, text(&self.party_max, 10)?) {
+            (None, None) => None,
+            (Some(now), Some(most)) => {
+                let now: u32 = now.parse().map_err(|_| "Party size is numbers only.")?;
+                let most: u32 = most.parse().map_err(|_| "Party size is numbers only.")?;
+                if most == 0 || now > most {
+                    return Err("Party size must fit its maximum.");
+                }
+                Some((now, most))
+            }
+            _ => return Err("Party size needs both numbers."),
+        };
+        let unix_ms = |value: &str| -> Result<Option<u64>, &'static str> {
+            match text(value, 20)? {
+                None => Ok(None),
+                Some(value) => value
+                    .parse::<u64>()
+                    .ok()
+                    .filter(|seconds| *seconds > 0)
+                    .and_then(|seconds| seconds.checked_mul(1000))
+                    .map(Some)
+                    .ok_or("Timestamps are Unix seconds."),
+            }
+        };
+        let ago_ms = match text(&self.start_minutes_ago, 10)? {
+            None => 0,
+            Some(value) => value
+                .parse::<u64>()
+                .ok()
+                .filter(|minutes| *minutes <= 10_080)
+                .map(|minutes| minutes * 60_000)
+                .ok_or("Started minutes ago is 0 to 10080.")?,
+        };
+        let began_ms = since_ms.saturating_sub(ago_ms);
+        let (start_ms, end_ms) = match self.timestamp_mode {
+            0 => (None, None),
+            1 => (Some(began_ms), None),
+            2 => {
+                let minutes: u64 = text(&self.duration_minutes, 10)?
+                    .and_then(|value| value.parse().ok())
+                    .filter(|minutes| (1..=10_080).contains(minutes))
+                    .ok_or("Remaining needs minutes, 1 to 10080.")?;
+                (Some(began_ms), Some(began_ms + minutes * 60_000))
+            }
+            3 => {
+                let start = unix_ms(&self.start_unix)?;
+                let end = unix_ms(&self.end_unix)?;
+                if start.is_none() && end.is_none() {
+                    return Err("Custom timestamps need a start or an end.");
+                }
+                if let (Some(start), Some(end)) = (start, end)
+                    && end <= start
+                {
+                    return Err("The end must be after the start.");
+                }
+                (start, end)
+            }
+            _ => return Err("Unknown timestamp mode."),
+        };
+        Ok(ValidatedRpc {
+            kind: self.kind,
+            application_id,
+            name,
+            details: text(&self.details, 128)?,
+            state,
+            stream_url: (self.kind == 1).then_some(stream_url).flatten(),
+            large_image,
+            large_text: text(&self.large_text, 128)?,
+            small_image,
+            small_text: text(&self.small_text, 128)?,
+            buttons,
+            party_id: text(&self.party_id, 128)?,
+            party_size,
+            start_ms,
+            end_ms,
+        })
+    }
+}
+
+/// [`RpcConfig`] checked and ready for the gateway.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ValidatedRpc {
+    pub kind: u8,
+    pub application_id: Option<String>,
+    pub name: String,
+    pub details: Option<String>,
+    pub state: Option<String>,
+    pub stream_url: Option<String>,
+    pub large_image: Option<String>,
+    pub large_text: Option<String>,
+    pub small_image: Option<String>,
+    pub small_text: Option<String>,
+    pub buttons: Vec<(String, String)>,
+    pub party_id: Option<String>,
+    pub party_size: Option<(u32, u32)>,
+    pub start_ms: Option<u64>,
+    pub end_ms: Option<u64>,
+}
+
 /// Commands only the linked Discord account carries out.
 #[derive(Clone)]
 pub enum DiscordCommand {
@@ -4175,8 +4459,8 @@ pub enum DiscordCommand {
         show_idle: bool,
         idle_after_ms: Option<u64>,
     },
-    /// xpire: a custom activity on this account's presence, or none.
-    XpireActivity(Option<String>),
+    /// xpire: a custom rich presence on this account, or none.
+    XpireActivity(Option<ValidatedRpc>),
     /// xpire: clone a custom emoji into a server this account can add
     /// emoji to. `server` is the xpire room/server place id.
     XpireCloneEmoji {
