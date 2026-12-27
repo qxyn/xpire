@@ -1125,7 +1125,7 @@ fn permission_tone(cap: Capability) -> Tone {
 
 /// The review's line for a plugin whose manifest says `on_failure: "block"`.
 pub const HOLDS_MESSAGES: &str =
-    "If this plugin fails or takes too long to check a message, Yapfast won't send it.";
+    "If this plugin fails or takes too long to check a message, xpire won't send it.";
 
 /// Capabilities, destinations and the warning for message access with network access.
 pub fn permission_lines(capabilities: &[String], hosts: &[String]) -> Vec<Line> {
@@ -1589,7 +1589,7 @@ impl Fixture {
                     &format!("org.example.sample-{index}"),
                     &format!("Sample {index}"),
                     "A sample plugin, to fill the list.",
-                    "Yapfast",
+                    "xpire",
                     ["Chat", "Appearance", "Utilities"][index % 3],
                     &["storage"],
                     &[],
@@ -2356,7 +2356,7 @@ mod tests {
         let (text, tone) = capability("keys.read");
         assert_eq!(
             text,
-            "Sees which keys you press anywhere in Yapfast (not what you type into other apps)"
+            "Sees which keys you press anywhere in xpire (not what you type into other apps)"
         );
         assert_eq!(tone, Tone::Danger);
         let review = Review {

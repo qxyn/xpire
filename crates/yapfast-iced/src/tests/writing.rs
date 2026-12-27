@@ -731,11 +731,11 @@ fn a_refused_login_says_to_link_again() {
     super::change(&mut app, |state| {
         state.discord_online = false;
         state.discord_stopped = Some(DiscordStopped {
-            reason: "Restart Yapfast to try again.".into(),
+            reason: "Restart xpire to try again.".into(),
             relink: false,
         });
     });
-    assert!(shows(&app, "Restart Yapfast to try again."));
+    assert!(shows(&app, "Restart xpire to try again."));
     assert!(!shows(&app, "Link again"));
     super::change(&mut app, |state| {
         state.discord_stopped = Some(DiscordStopped {
@@ -746,7 +746,7 @@ fn a_refused_login_says_to_link_again() {
     assert!(shows(&app, refused));
     assert!(!shows(
         &app,
-        "Discord is disconnected. Yapfast is reconnecting."
+        "Discord is disconnected. xpire is reconnecting."
     ));
     app.client.apply(Event::DiscordAccounts {
         accounts: vec![yapfast_core::chat::DiscordAccount {

@@ -260,7 +260,7 @@ impl<'a> Page<'a> {
         } else {
             (
                 "Turn all plugins off",
-                "To see whether a problem comes from one. Yapfast remembers which were on.",
+                "To see whether a problem comes from one. xpire remembers which were on.",
                 "Turn all off",
                 (on > 0).then_some(PluginEvent::TurnAllOff),
             )

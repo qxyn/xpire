@@ -200,8 +200,9 @@ pub fn decode(data: &[u8]) -> Result<Vec<i16>> {
             Ok(Some(samples)) => samples,
             // A WAV coded in a way only the media stack reads (ADPCM, GSM
             // ...), as a browser reads it through FFmpeg.
-            Ok(None) => other(data)
-                .context("this WAV file's sound is coded in a way Yapfast doesn't read")?,
+            Ok(None) => {
+                other(data).context("this WAV file's sound is coded in a way xpire doesn't read")?
+            }
             Err(error) => return Err(error),
         }
     } else {
@@ -569,7 +570,7 @@ fn speech(text: String, voice: &Voice) -> Result<std::process::Child> {
 
 #[cfg(not(any(target_os = "linux", target_os = "macos", target_os = "windows")))]
 fn speech(_text: String, _voice: &Voice) -> Result<std::process::Child> {
-    bail!("this system has no speech Yapfast knows how to ask")
+    bail!("this system has no speech xpire knows how to ask")
 }
 
 /// A sound's samples, cut where [`LONGEST_SECONDS`] ends.

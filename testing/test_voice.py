@@ -18,9 +18,9 @@ modules = []
 tone = None
 try:
     for args in (
-        ["module-null-sink", "sink_name=yapfast_test_input", "sink_properties=device.description=Yapfast_test_input", "rate=48000"],
-        ["module-remap-source", "master=yapfast_test_input.monitor", "source_name=yapfast_test_microphone", "source_properties=device.description=Yapfast_test_microphone"],
-        ["module-null-sink", "sink_name=yapfast_test_output", "sink_properties=device.description=Yapfast_test_speakers", "rate=48000"],
+        ["module-null-sink", "sink_name=yapfast_test_input", "sink_properties=device.description=xpire_test_input", "rate=48000"],
+        ["module-remap-source", "master=yapfast_test_input.monitor", "source_name=yapfast_test_microphone", "source_properties=device.description=xpire_test_microphone"],
+        ["module-null-sink", "sink_name=yapfast_test_output", "sink_properties=device.description=xpire_test_speakers", "rate=48000"],
     ):
         modules.append(subprocess.check_output(["pactl", "load-module", *args], text=True).strip())
     with tempfile.TemporaryDirectory(prefix="yapfast-voice-") as directory:

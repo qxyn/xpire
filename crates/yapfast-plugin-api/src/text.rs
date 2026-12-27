@@ -134,7 +134,7 @@ pub fn reserved(name: &str) -> bool {
         .filter(|c| c.is_alphanumeric())
         .flat_map(char::to_lowercase)
         .collect();
-    letters.contains("yapfast")
+    letters.contains("xpire") || letters.contains("yapfast")
 }
 
 #[cfg(test)]
@@ -183,7 +183,7 @@ mod tests {
 
     #[test]
     fn a_name_that_spells_yapfast_is_reserved() {
-        for name in ["Yapfast", "yapfast security", "Yap-Fast Update", "YAP FAST"] {
+        for name in ["xpire", "xpire security", "Yapfast", "yapfast security", "Yap-Fast Update", "YAP FAST"] {
             assert!(reserved(name), "{name} isn't reserved");
         }
         for name in ["Word Filter", "Fast Yap", "Yap"] {

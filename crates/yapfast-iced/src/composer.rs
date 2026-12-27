@@ -987,7 +987,7 @@ pub fn composer_look(ctx: crate::ctx::Ctx<'_>) -> Look {
     } else if let Some(timed_out) = &timed_out {
         timed_out.as_str()
     } else if discord && !state.discord_online && state.discord_stopped.is_none() {
-        tr("Discord is disconnected. Yapfast is reconnecting.")
+        tr("Discord is disconnected. xpire is reconnecting.")
     } else if discord {
         ""
     } else if !state.trusted {

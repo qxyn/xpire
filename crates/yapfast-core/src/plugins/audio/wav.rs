@@ -10,7 +10,7 @@ use anyhow::{Result, anyhow, bail};
 use super::LONGEST_SECONDS;
 use crate::audio_io::RATE;
 
-const BAD: &str = "this isn't a WAV file Yapfast can read";
+const BAD: &str = "this isn't a WAV file xpire can read";
 
 /// How a sample is stored.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

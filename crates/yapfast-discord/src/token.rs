@@ -143,12 +143,12 @@ impl std::fmt::Display for KeyringTrouble {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::Missing => {
-                "Yapfast keeps your login in the system keyring, and none is running. \
+                "xpire keeps your login in the system keyring, and none is running. \
                  Link your account again to keep it in a file, or install a keyring \
-                 and restart Yapfast."
+                 and restart xpire."
             }
             Self::Locked => {
-                "The system keyring is locked, so Yapfast can't reach your login. \
+                "The system keyring is locked, so xpire can't reach your login. \
                  Unlock it and try again."
             }
         })
@@ -226,7 +226,7 @@ pub fn keep_in_file() -> Result<()> {
     let _guard = GUARD
         .lock()
         .unwrap_or_else(|poisoned| poisoned.into_inner());
-    let file = InFile(crate::cache::logins_file().context("Yapfast has no data folder")?);
+    let file = InFile(crate::cache::logins_file().context("xpire has no data folder")?);
     if file.0.exists() {
         return Ok(());
     }
@@ -287,7 +287,7 @@ impl InFile {
     /// Writes `items` in its place whole: a new file, readable by its owner
     /// only as a temporary file is made, moved over the old one.
     fn replace(&self, items: &HashMap<String, String>) -> Result<()> {
-        let folder = self.0.parent().context("Yapfast has no data folder")?;
+        let folder = self.0.parent().context("xpire has no data folder")?;
         let mut file = tempfile::NamedTempFile::new_in(folder)
             .context("could not make the file your login is kept in")?;
         file.write_all(&serde_json::to_vec(items)?)

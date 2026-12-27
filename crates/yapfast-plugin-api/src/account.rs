@@ -600,7 +600,7 @@ impl OAuthDecl {
         }
         match self.provider.as_str() {
             "spotify" if self.authorize.is_some() || self.token.is_some() || self.redirect.is_some() => Err(
-                "Yapfast knows Spotify's addresses, so `spotify` takes no `authorize`, `token` or `redirect`"
+                "xpire knows Spotify's addresses, so `spotify` takes no `authorize`, `token` or `redirect`"
                     .to_owned(),
             ),
             "spotify" => Ok(()),

@@ -176,7 +176,7 @@ impl Store {
         if version > u64::from(LOCK_VERSION) {
             anyhow::bail!(
                 "{} is a version {version} lock file and this build reads version {LOCK_VERSION}; \
-                 update Yapfast rather than forgetting what is installed",
+                 update xpire rather than forgetting what is installed",
                 path.display(),
             );
         }

@@ -62,7 +62,7 @@ pub use player::Player;
 /// one playing a watched stream, and Discord's own client and those built
 /// on it.
 fn is_discord_client(name: &str) -> bool {
-    if name == "Yapfast" {
+    if name == "xpire" {
         return true;
     }
     let name = name.to_lowercase();
@@ -517,14 +517,14 @@ mod tests {
         let others = inputs.lock().unwrap().len();
         stop.store(true, Ordering::Relaxed);
         capture.join().unwrap();
-        assert_eq!(ours, 0, "Yapfast's own playback was captured");
+        assert_eq!(ours, 0, "xpire's own playback was captured");
         eprintln!("monitored {others} other applications' streams");
     }
 
     #[test]
     fn leaves_out_other_discord_clients() {
         for client in [
-            "Yapfast",
+            "xpire",
             "Discord",
             "DiscordCanary",
             ".Discord-wrapped",

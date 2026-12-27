@@ -983,7 +983,7 @@ impl Application {
             Ok(true) => {}
             Err(error) => {
                 self.state.notice = Some(format!(
-                    "Where {plugin} runs changed, and couldn't be written down, so it lasts until Yapfast closes: {error:#}"
+                    "Where {plugin} runs changed, and couldn't be written down, so it lasts until xpire closes: {error:#}"
                 ));
             }
         }

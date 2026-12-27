@@ -379,7 +379,7 @@ fn page(captcha: &Captcha, relayed: Option<&str>) -> String {
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width">
-<title>Discord Captcha — Yapfast</title>
+<title>Discord Captcha — xpire</title>
 <style>
   body {{ margin: 0; min-height: 100vh; display: flex; flex-direction: column;
     align-items: center; justify-content: center; gap: 16px;
@@ -399,14 +399,14 @@ fn page(captcha: &Captcha, relayed: Option<&str>) -> String {
     if (rqdata) hcaptcha.setData(id, {{ rqdata }});
   }}
   async function solved(solution) {{
-    note.textContent = "Sending it to Yapfast...";
+    note.textContent = "Sending it to xpire...";
     try {{
       const answer = await fetch(location.pathname, {{ method: "POST", body: solution }});
       note.textContent = answer.ok
-        ? "Done. You can close this page and go back to Yapfast."
-        : "Yapfast didn't take it. Try again in Yapfast.";
+        ? "Done. You can close this page and go back to xpire."
+        : "xpire didn't take it. Try again in xpire.";
     }} catch {{
-      note.textContent = "Yapfast stopped waiting. Try again in Yapfast.";
+      note.textContent = "xpire stopped waiting. Try again in xpire.";
     }}
   }}
 </script>

@@ -1741,11 +1741,11 @@ impl<'a> Page<'a> {
         let stopped = match &view.helper {
             Helper::Missing => Some((
                 "Plugins can't run here",
-                "The yapfast-plugins helper isn't beside Yapfast. Installing Yapfast again puts it \
+                "The yapfast-plugins helper isn't beside xpire. Installing xpire again puts it \
                  back.",
             )),
             Helper::Crashed => Some((
-                "Plugins are off until Yapfast restarts",
+                "Plugins are off until xpire restarts",
                 "The helper that runs them crashed three times in a minute.",
             )),
             Helper::Running { .. } | Helper::Stopped => None,

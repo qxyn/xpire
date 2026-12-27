@@ -32,7 +32,7 @@ pub fn view<'a>(later: bool, ctx: Ctx<'a>) -> Option<Element<'a, Message>> {
     let theme = ctx.look.theme;
     let mut body: Vec<Element<'a, Message>> = vec![
         ctx.look
-            .dialog_head("Yapfast didn't close properly", Message::PluginCrashLater),
+            .dialog_head("xpire didn't close properly", Message::PluginCrashLater),
         text(crash.sentence())
             .size(theme.type_size("body", 15.0))
             .font(theme.font("body", crate::fonts::REGULAR))

@@ -271,7 +271,7 @@ impl<'a> Page<'a> {
     ) -> Option<Element<'a, Message>> {
         let (title, words) = if let Some(why) = plugin.status.trouble() {
             let words = if suspended(plugin) {
-                "Yapfast is fine, and leaves it off until you restart it. Its log below may say \
+                "xpire is fine, and leaves it off until you restart it. Its log below may say \
                  more."
             } else {
                 "It runs again the next time something it waits for happens."
@@ -304,7 +304,7 @@ impl<'a> Page<'a> {
                 theme.danger,
                 "Its settings couldn't be used",
                 Some(format!(
-                    "Yapfast refused the plugin's manifest: {why}. The plugin's author can fix it."
+                    "xpire refused the plugin's manifest: {why}. The plugin's author can fix it."
                 )),
                 Vec::new(),
             )];
@@ -900,12 +900,12 @@ impl<'a> Page<'a> {
                 format!("{}: not applied, as {}.", refused.what, refused.why),
             ));
         }
-        form::section("Changes to Yapfast's look")
+        form::section("Changes to xpire's look")
             .push(
                 form::setting("Use its look")
                     .hint(
                         "Sign-in, dialogs that ask for your consent and this page always keep \
-                         Yapfast's own.",
+                         xpire's own.",
                     )
                     .switch(
                         theme,

@@ -143,7 +143,7 @@ pub const BUILT_INS: &[BuiltIn] = &[
         names: &[(V, "ClearURLs"), (E, "ClearURLs")],
         what: "Remove tracking from links you send",
         place: "Settings > Messages",
-        partly: "Yapfast's own list of trackers, not ClearURLs' rules",
+        partly: "xpire's own list of trackers, not ClearURLs' rules",
         turn: Some(|| vec![Event::Pref(Pref::StripTracking(true))]),
         on: |layout| layout.prefs.strip_tracking.unwrap_or(true),
     },
@@ -318,7 +318,7 @@ pub const BUILT_INS: &[BuiltIn] = &[
     BuiltIn {
         names: &[(B, "DoNotTrack")],
         what: "No analytics or crash reports are sent",
-        place: "all of Yapfast",
+        place: "all of xpire",
         partly: "",
         turn: None,
         on: always,
@@ -643,7 +643,7 @@ impl<'a> Page<'a> {
             form::group([
                 form::heading(theme, "BRING PLUGINS FROM ANOTHER CLIENT"),
                 text(
-                    "Yapfast can read which plugins you use in Vencord, Equicord, Vesktop, Equibop \
+                    "xpire can read which plugins you use in Vencord, Equicord, Vesktop, Equibop \
                      or BetterDiscord, and turn on its own versions of them, with their settings \
                      where they mean the same thing.",
                 )
@@ -652,7 +652,7 @@ impl<'a> Page<'a> {
                 .into(),
                 form::note(
                     theme,
-                    "When you press Look for clients, Yapfast reads those clients' plugin \
+                    "When you press Look for clients, xpire reads those clients' plugin \
                      lists and plugin settings, and only those. It only reads: nothing in their \
                      folders is changed, nothing leaves this computer, and nothing it read is \
                      kept once you leave this tab.",
@@ -855,7 +855,7 @@ impl<'a> Page<'a> {
         parts.push(form::note(
             theme,
             format!(
-                "Of the {} plugins on in {}: {} are in the marketplace, {} are built into Yapfast \
+                "Of the {} plugins on in {}: {} are in the marketplace, {} are built into xpire \
                  and {} aren't available yet. Ticked ones come over.",
                 ports_on.len() + built_ins.len() + missing_on.len(),
                 client.client,
@@ -874,7 +874,7 @@ impl<'a> Page<'a> {
             let installed = view.plugin(&listing.id);
             let mut sub = format!("{} in {}", row.their.name, client.client);
             match installed {
-                Some(plugin) if plugin.enabled => sub.push_str(" \u{b7} on in Yapfast already"),
+                Some(plugin) if plugin.enabled => sub.push_str(" \u{b7} on in xpire already"),
                 Some(_) => sub.push_str(" \u{b7} installed, off"),
                 None => {}
             }
@@ -936,7 +936,7 @@ impl<'a> Page<'a> {
                             .font(BOLD)
                             .color(theme.text),
                         text(format!(
-                            "Yapfast has this built in: {} ({})",
+                            "xpire has this built in: {} ({})",
                             built_in.what, built_in.place
                         ))
                         .size(12)
@@ -1088,8 +1088,8 @@ impl<'a> Page<'a> {
                 Some(bring_message(BringEvent::Settings(!settings_too))),
             )
             .description(
-                "Settings that mean the same thing in Yapfast come over. Anything that \
-                 doesn't is listed after, and the rest keep Yapfast's defaults.",
+                "Settings that mean the same thing in xpire come over. Anything that \
+                 doesn't is listed after, and the rest keep xpire's defaults.",
             )
             .view(look),
         ));
@@ -1233,7 +1233,7 @@ impl<'a> Page<'a> {
                     "Installed and turned on".to_owned()
                 };
                 let settings = match brought.applied.len() {
-                    0 => "its settings are Yapfast's defaults".to_owned(),
+                    0 => "its settings are xpire's defaults".to_owned(),
                     1 => "1 setting came over".to_owned(),
                     n => format!("{n} settings came over"),
                 };
@@ -1293,7 +1293,7 @@ impl<'a> Page<'a> {
             .collect();
         rows.extend(state.built_ins_done.iter().map(|what| {
             column![
-                text("Built into Yapfast")
+                text("Built into xpire")
                     .size(15)
                     .font(BOLD)
                     .color(theme.text),

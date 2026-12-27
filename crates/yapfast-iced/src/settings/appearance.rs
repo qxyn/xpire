@@ -622,7 +622,7 @@ impl Settings {
                 let file = rfd::AsyncFileDialog::new()
                     .set_title(tr("Export theme"))
                     .set_file_name(file_name)
-                    .add_filter(tr("Yapfast theme"), &["json"])
+                    .add_filter(tr("xpire theme"), &["json"])
                     .save_file()
                     .await?;
                 let result = std::fs::write(file.path(), text).map_err(|error| error.to_string());
@@ -780,7 +780,7 @@ fn import_dialog() -> iced::Task<Message> {
         async {
             rfd::AsyncFileDialog::new()
                 .set_title(tr("Import theme"))
-                .add_filter(tr("Yapfast theme"), &["json"])
+                .add_filter(tr("xpire theme"), &["json"])
                 .pick_file()
                 .await
                 .map(|file| file.path().to_owned())

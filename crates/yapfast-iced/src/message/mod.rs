@@ -2344,7 +2344,7 @@ fn delivery_line<'a>(
             false,
         ),
         chat::Delivery::Waiting => (
-            tr("Not sent yet. Yapfast sends it when the connection returns.").into(),
+            tr("Not sent yet. xpire sends it when the connection returns.").into(),
             false,
             true,
         ),

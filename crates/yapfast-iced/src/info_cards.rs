@@ -480,7 +480,7 @@ impl<'a> View<'a> {
         let note = match &role.members {
             None => Some(tr("Loading...")),
             Some(members) if members.is_empty() => {
-                Some(tr("Yapfast hasn't seen anyone with this role yet."))
+                Some(tr("xpire hasn't seen anyone with this role yet."))
             }
             Some(_) => None,
         };

@@ -1889,7 +1889,7 @@ impl<B: Backend + 'static> Shared<B> {
 
     fn report(&self, report: &FromHelper) {
         if let Err(error) = self.outbox.report(report) {
-            warn!(%error, "a report never reached Yapfast");
+            warn!(%error, "a report never reached xpire");
         }
     }
 
@@ -1902,7 +1902,7 @@ impl<B: Backend + 'static> Shared<B> {
         match self.outbox.reply(id, report) {
             Ok(()) => true,
             Err(error) => {
-                warn!(%error, "an answer never reached Yapfast");
+                warn!(%error, "an answer never reached xpire");
                 false
             }
         }

@@ -320,7 +320,7 @@ pub fn cache_note() -> Option<String> {
 fn prepare_folders(store: &Path, cache: &Path) {
     let note = match windows::prepare_folders(store, cache) {
         Ok(outcome) => format!(
-            "{}; store and cache have Yapfast's own DACL",
+            "{}; store and cache have xpire's own DACL",
             outcome.describe()
         ),
         Err(reason) => {
@@ -790,7 +790,7 @@ fn plain(
     let mut child = match build(true).spawn() {
         Ok(child) => child,
         Err(error) => {
-            tracing::warn!(%error, "the plugin helper could not break away from Yapfast's job; starting it inside it");
+            tracing::warn!(%error, "the plugin helper could not break away from xpire's job; starting it inside it");
             build(false)
                 .spawn()
                 .with_context(|| format!("could not start {}", program.display()))?
@@ -904,7 +904,7 @@ pub fn program() -> Result<PathBuf> {
 /// answered path names a file that no longer exists.
 fn running_dir() -> Result<PathBuf> {
     let exe = if cfg!(target_os = "linux") {
-        let exe = std::fs::read_link("/proc/self/exe").context("could not find Yapfast")?;
+        let exe = std::fs::read_link("/proc/self/exe").context("could not find xpire")?;
         // A deleted binary is reported as `/path/to/yapfast (deleted)`.
         match exe
             .to_str()
@@ -914,11 +914,11 @@ fn running_dir() -> Result<PathBuf> {
             None => exe,
         }
     } else {
-        std::env::current_exe().context("could not find Yapfast")?
+        std::env::current_exe().context("could not find xpire")?
     };
     exe.parent()
         .map(Path::to_path_buf)
-        .context("Yapfast has no directory to look for the plugin helper in")
+        .context("xpire has no directory to look for the plugin helper in")
 }
 
 /// What to do after the helper ended without being asked to.

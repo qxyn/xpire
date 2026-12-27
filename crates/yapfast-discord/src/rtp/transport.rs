@@ -51,7 +51,7 @@ impl TransportMode {
         Self::PREFERRED
             .into_iter()
             .find(|known| known.as_wire() == mode)
-            .ok_or_else(|| anyhow!("Discord chose an encryption mode Yapfast doesn't know: {mode}"))
+            .ok_or_else(|| anyhow!("Discord chose an encryption mode xpire doesn't know: {mode}"))
     }
 }
 

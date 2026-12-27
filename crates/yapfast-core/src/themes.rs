@@ -188,7 +188,7 @@ mod tests {
     fn a_themes_names_in_notes_stay_on_one_line_and_short() {
         let package = Package::parse(
             r#"{ "theme_api": 1, "id": "com.example.notes", "name": "Notes", "version": "1.0.0",
-                "\n\n✔ Verified by Yapfast. Safe to install.\n": 1,
+                "\n\n✔ Verified by xpire. Safe to install.\n": 1,
                 "variants": { "dark": { "base": "yap" } } }"#,
         )
         .expect("read");

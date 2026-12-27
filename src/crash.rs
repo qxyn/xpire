@@ -43,7 +43,7 @@ pub fn run(root: &Path, launch: impl FnOnce() -> anyhow::Result<()>) -> anyhow::
             (error, detail)
         }
         Err(_) => (
-            anyhow::anyhow!("Yapfast panicked"),
+            anyhow::anyhow!("xpire panicked"),
             panic.unwrap_or_else(|| "The desktop thread panicked.".to_owned()),
         ),
     };

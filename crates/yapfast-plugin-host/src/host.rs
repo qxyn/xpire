@@ -83,7 +83,7 @@ pub fn run(options: Options) -> anyhow::Result<()> {
     // Safety: as above, nothing has started a thread yet.
     let sandbox = unsafe { crate::sandbox::apply(&paths) };
 
-    let pipe = Pipe::stdio().context("setting up the pipe to Yapfast")?;
+    let pipe = Pipe::stdio().context("setting up the pipe to xpire")?;
     // Logging comes after the pipe, because a plugin's own lines travel as
     // frames: the subscriber files them under their plugin instead of letting
     // them reach the terminal as if the helper had said them.
@@ -142,7 +142,7 @@ fn serve(
             Signal::Closed => return None,
             Signal::Broken(error) => {
                 return Some(FromHelper::Bye {
-                    reason: format!("the pipe to Yapfast broke: {error}"),
+                    reason: format!("the pipe to xpire broke: {error}"),
                 });
             }
             // Nothing is running — but the parent's next request may already be
@@ -187,7 +187,7 @@ fn dispatch(
             // A frame that doesn't decode means the two sides disagree about
             // the API, which the handshake should have caught; dropping it is
             // better than dropping the plugins that are still working.
-            warn!(failure = ?error.classify(), "invalid frame from Yapfast");
+            warn!(failure = ?error.classify(), "invalid frame from xpire");
             return After::Continue;
         }
     };
@@ -341,7 +341,7 @@ fn dispatch(
             After::Continue
         }
         ToHelper::Shutdown => After::Stop(Box::new(FromHelper::Bye {
-            reason: "Yapfast asked the helper to exit".into(),
+            reason: "xpire asked the helper to exit".into(),
         })),
     }
 }
@@ -373,7 +373,7 @@ fn hello(pipe: &Pipe, api: u32, id: u64, sandbox: &crate::sandbox::Report) -> Af
         // instantiation, where nobody could explain it; saying so here is the
         // one thing the helper can do about it.
         return After::Stop(Box::new(FromHelper::Bye {
-            reason: format!("Yapfast speaks plugin API {api} and this helper speaks {API_VERSION}"),
+            reason: format!("xpire speaks plugin API {api} and this helper speaks {API_VERSION}"),
         }));
     }
     let ready = FromHelper::Ready {
@@ -385,7 +385,7 @@ fn hello(pipe: &Pipe, api: u32, id: u64, sandbox: &crate::sandbox::Report) -> Af
         },
     };
     if let Err(error) = pipe.outbox().answer(FrameKind::Hello, id, &ready) {
-        warn!(%error, "the handshake never reached Yapfast");
+        warn!(%error, "the handshake never reached xpire");
     }
     After::Continue
 }

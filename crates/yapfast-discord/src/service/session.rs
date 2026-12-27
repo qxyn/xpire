@@ -186,13 +186,13 @@ pub(super) async fn run(
                 continue;
             }
             break (
-                "Discord refused the Gateway configuration. Check for a Yapfast update.",
+                "Discord refused the Gateway configuration. Check for a xpire update.",
                 false,
             );
         }
         if error.is::<TooManyIdentifies>() {
             break (
-                "Discord keeps ending the connection, so Yapfast stopped reconnecting. Restart Yapfast to try again.",
+                "Discord keeps ending the connection, so xpire stopped reconnecting. Restart xpire to try again.",
                 false,
             );
         }

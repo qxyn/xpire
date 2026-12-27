@@ -282,7 +282,7 @@ fn a_guest_held_past_its_deadline_by_a_host_call_is_not_faulted() {
         !reports
             .iter()
             .any(|report| matches!(report, FromHelper::Fault { .. })),
-        "a guest held by Yapfast is not faulted for it: {reports:?}"
+        "a guest held by xpire is not faulted for it: {reports:?}"
     );
     assert!(
         !harness.saw_log("cancel:com.example.a"),

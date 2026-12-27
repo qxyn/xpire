@@ -113,7 +113,7 @@ impl<'a> Page<'a> {
                 self.cx.look.glyph(Icon::Plugins, 36, theme.muted),
                 text("No plugins yet").size(18).font(BOLD).color(theme.text),
                 text(
-                    "Plugins add to what Yapfast shows and does. You see what each one can do \
+                    "Plugins add to what xpire shows and does. You see what each one can do \
                      before you install it."
                 )
                 .size(14)

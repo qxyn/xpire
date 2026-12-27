@@ -31,6 +31,22 @@ checks pointed at `qxyn/xpire` releases (which don't exist) so xpire
 can never update itself into upstream Yapfast. Crate names inside
 stay `yapfast-*`; only the package/binary renamed.
 
+Phase 1.5 (2026-12-27): full visual rebrand. Every user-facing
+"Yapfast" string is now "xpire" — UI text, translations (all 18
+catalogs, brand swapped in msgid and msgstr so translations
+survived), theme family and default theme name, login/about/
+settings, notifications, tray id, autostart entry, update and
+crash dialogs, Linux metainfo/desktop (io.github.qxyn.xpire),
+Windows installer display names, and the .ico regenerated from
+the red-x icon. About links point at github.com/qxyn/xpire;
+the upstream website/Discord links are gone. Deliberately left:
+internal crate/helper names (`yapfast-*`, `yapfast-plugins`),
+code comments and docs, README/LICENSE attribution, the
+`Software\Yapfast` registry backup key and `yapfast:` link
+scheme (compat), the plugin marketplace registry and keyring
+guide URLs (functional upstream resources), and the Windows
+AppId GUID. `--version` no longer says "(Yapfast base)".
+
 ## Upstream's plugin system (new since the audit)
 
 QuickJS plugins in a separate helper process (`yapfast-plugins`,
@@ -93,7 +109,7 @@ and permission prompts. Decide per feature in phase 2.
   Direct runtime libs: glib/gobject/gio, libstdc++, libpulse,
   libpulse-simple, libc/libm. X11/Wayland/xkbcommon/ALSA load
   dynamically at runtime.
-- `./xpire --version` prints `xpire v0.5.1 (Yapfast base)` and
+- `./xpire --version` prints `xpire v0.5.1` and
   `--help` usage says xpire.
 - Targeted unit tests pass: `cargo test --locked --profile fast
   -p yapfast-core --lib -- xpire links retention` — 38 passed,

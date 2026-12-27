@@ -59,7 +59,7 @@ use super::permissions::{Denial, check};
 /// One fixed line for all plugins, and never Discord's client: a server that
 /// sees this knows a plugin in Yapfast asked, and a plugin can't borrow the
 /// browser identity Yapfast's own Discord traffic uses.
-pub const USER_AGENT: &str = "Yapfast-Plugin/1";
+pub const USER_AGENT: &str = "xpire-Plugin/1";
 
 /// Redirect hops one request may follow.
 ///
@@ -674,7 +674,7 @@ impl Slots {
         }
         if in_flight.total >= limits::MAX_HTTP_IN_FLIGHT_TOTAL {
             return Err(Denial::new(
-                "Yapfast is already handling as many plugin requests as it allows at once",
+                "xpire is already handling as many plugin requests as it allows at once",
             ));
         }
         in_flight.total += 1;
@@ -1000,7 +1000,7 @@ impl NetworkGate {
         }
         if is_discord_host(host) {
             return Err(Denial::new(format!(
-                "`{host}` is Discord's own host; a plugin reaches Discord through Yapfast's \
+                "`{host}` is Discord's own host; a plugin reaches Discord through xpire's \
                  actions and `media.get`, never directly"
             )));
         }
@@ -1017,7 +1017,7 @@ impl NetworkGate {
                 .any(|pattern| pattern.matches(host));
         if !declared {
             let pattern = HostPattern::parse(host).map_err(|_| {
-                Denial::new(format!("`{host}` isn't a host Yapfast can ask you about"))
+                Denial::new(format!("`{host}` isn't a host xpire can ask you about"))
             })?;
             match self.grants.ask(plugin, &pattern) {
                 Ask::Allowed => {}

@@ -6,7 +6,7 @@ pkgname=yapfast
 # The release to build, by its tag; scripts/set-version keeps it at Cargo.toml's version.
 pkgver=0.5.1
 pkgrel=1
-_id=io.github.yapfast.Yapfast
+_id=io.github.qxyn.xpire
 # The prebuilt native parts nix/native.nix pins.
 _webrtc=webrtc-51ef663
 pkgdesc='Native Discord client that stays light on memory'

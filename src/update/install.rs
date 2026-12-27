@@ -196,14 +196,14 @@ pub fn target_for(
                 .to_path_buf();
             let folder = current.parent().ok_or(tr("The AppImage has no folder."))?;
             if !writable(folder) {
-                return Err(tr("Yapfast can't write to the AppImage's folder.").into());
+                return Err(tr("xpire can't write to the AppImage's folder.").into());
             }
             Ok(Target::AppImage { asset, current })
         }
         _ => {
-            let folder = program.parent().ok_or(tr("Yapfast has no folder."))?;
+            let folder = program.parent().ok_or(tr("xpire has no folder."))?;
             if !writable(folder) {
-                return Err(tr("Yapfast can't write to its own folder.").into());
+                return Err(tr("xpire can't write to its own folder.").into());
             }
             Ok(Target::Installer {
                 asset,
@@ -588,7 +588,7 @@ mod tests {
     fn aborting_an_update_cleans_only_its_own_staging_file() {
         let folder = tempfile::tempdir().unwrap();
         let target = Target::AppImage {
-            asset: asset("Yapfast.AppImage"),
+            asset: asset("xpire.AppImage"),
             current: folder.path().join("current.AppImage"),
         };
         let first = target.staging().unwrap();
@@ -604,7 +604,7 @@ mod tests {
     fn a_new_update_removes_only_files_left_long_ago() {
         let folder = tempfile::tempdir().unwrap();
         let target = Target::AppImage {
-            asset: asset("Yapfast.AppImage"),
+            asset: asset("xpire.AppImage"),
             current: folder.path().join("current.AppImage"),
         };
         let left = folder.path().join(format!("{STAGING_PREFIX}crashed.part"));
@@ -675,12 +675,12 @@ mod tests {
             page: String::new(),
             notes: String::new(),
             assets: vec![
-                asset("Yapfast-0.4.1-x86_64.AppImage"),
-                asset("Yapfast-0.4.1-x86_64.AppImage.zsync"),
-                asset("Yapfast-0.4.1-aarch64.AppImage"),
-                asset("Yapfast-0.4.1-windows-arm64.zip"),
-                asset("Yapfast-0.4.1-windows-x64-setup.exe"),
-                asset("Yapfast-0.4.1-windows-x64.zip"),
+                asset("xpire-0.4.1-x86_64.AppImage"),
+                asset("xpire-0.4.1-x86_64.AppImage.zsync"),
+                asset("xpire-0.4.1-aarch64.AppImage"),
+                asset("xpire-0.4.1-windows-arm64.zip"),
+                asset("xpire-0.4.1-windows-x64-setup.exe"),
+                asset("xpire-0.4.1-windows-x64.zip"),
                 asset("SHA256SUMS.txt"),
                 asset("SHA256SUMS.txt.minisig"),
             ],
@@ -690,7 +690,7 @@ mod tests {
     #[test]
     fn only_the_installs_that_own_their_files_are_updated() {
         let folder = tempfile::tempdir().unwrap();
-        let app = folder.path().join("Yapfast.AppImage");
+        let app = folder.path().join("xpire.AppImage");
         let program = folder.path().join("yapfast.exe");
         let release = release();
         let reason = |source| {
@@ -705,7 +705,7 @@ mod tests {
         let target = target_for(&release, Source::AppImage, &program, Some(&app), "").unwrap();
         assert_eq!(
             target.asset().name,
-            format!("Yapfast-0.4.1-{}.AppImage", std::env::consts::ARCH)
+            format!("xpire-0.4.1-{}.AppImage", std::env::consts::ARCH)
         );
         assert_eq!(target.staging_dir(), folder.path());
         assert!(
@@ -723,7 +723,7 @@ mod tests {
         }
         std::fs::write(folder.path().join("unins000.exe"), b"").unwrap();
         let target = target_for(&release, Source::Installer, &program, None, "").unwrap();
-        assert_eq!(target.asset().name, "Yapfast-0.4.1-windows-x64-setup.exe");
+        assert_eq!(target.asset().name, "xpire-0.4.1-windows-x64-setup.exe");
         assert_eq!(
             target.staging_dir(),
             std::env::temp_dir().join("yapfast-update")
@@ -734,14 +734,14 @@ mod tests {
     #[test]
     fn each_flavour_installs_its_own_file_whatever_the_order() {
         let folder = tempfile::tempdir().unwrap();
-        let app = folder.path().join("Yapfast.AppImage");
+        let app = folder.path().join("xpire.AppImage");
         let program = folder.path().join("yapfast.exe");
         std::fs::write(folder.path().join("unins000.exe"), b"").unwrap();
         let names = [
-            "Yapfast-0.4.1-full-preview-x86_64.AppImage",
-            "Yapfast-0.4.1-x86_64.AppImage",
-            "Yapfast-0.4.1-full-preview-windows-x64-setup.exe",
-            "Yapfast-0.4.1-windows-x64-setup.exe",
+            "xpire-0.4.1-full-preview-x86_64.AppImage",
+            "xpire-0.4.1-x86_64.AppImage",
+            "xpire-0.4.1-full-preview-windows-x64-setup.exe",
+            "xpire-0.4.1-windows-x64-setup.exe",
             "SHA256SUMS.txt",
             "SHA256SUMS.txt.minisig",
         ];
@@ -757,19 +757,19 @@ mod tests {
             };
             assert_eq!(
                 file(Source::AppImage, "").unwrap(),
-                "Yapfast-0.4.1-x86_64.AppImage"
+                "xpire-0.4.1-x86_64.AppImage"
             );
             assert_eq!(
                 file(Source::AppImage, "-full-preview").unwrap(),
-                "Yapfast-0.4.1-full-preview-x86_64.AppImage"
+                "xpire-0.4.1-full-preview-x86_64.AppImage"
             );
             assert_eq!(
                 file(Source::Installer, "").unwrap(),
-                "Yapfast-0.4.1-windows-x64-setup.exe"
+                "xpire-0.4.1-windows-x64-setup.exe"
             );
             assert_eq!(
                 file(Source::Installer, "-full-preview").unwrap(),
-                "Yapfast-0.4.1-full-preview-windows-x64-setup.exe"
+                "xpire-0.4.1-full-preview-windows-x64-setup.exe"
             );
         }
         // The release alone, as every release before the previews.
@@ -791,7 +791,7 @@ mod tests {
     #[test]
     fn a_release_without_its_file_sums_or_signature_is_not_installed() {
         let folder = tempfile::tempdir().unwrap();
-        let app = folder.path().join("Yapfast.AppImage");
+        let app = folder.path().join("xpire.AppImage");
         let program = folder.path().join("yapfast.exe");
         std::fs::write(folder.path().join("unins000.exe"), b"").unwrap();
         let mut release = release();
@@ -825,13 +825,13 @@ mod tests {
     fn sums_are_read_as_sha256sum_writes_them() {
         let hash = "a".repeat(64);
         let text = format!(
-            "{hash}  Yapfast-1.AppImage\n{hash} *binary.exe\nnot a sum line\n{} short\n{} nothex.bin\n",
+            "{hash}  xpire-1.AppImage\n{hash} *binary.exe\nnot a sum line\n{} short\n{} nothex.bin\n",
             "b".repeat(8),
             "z".repeat(64),
         );
         let sums = parse_sums(&text);
         assert_eq!(sums.len(), 2);
-        assert_eq!(sums["Yapfast-1.AppImage"], hash);
+        assert_eq!(sums["xpire-1.AppImage"], hash);
         assert_eq!(sums["binary.exe"], hash);
     }
 
@@ -839,14 +839,14 @@ mod tests {
     fn the_windows_command_quotes_every_path_and_refuses_odd_ones() {
         let line = windows_command(
             Path::new(r"C:\Temp\yapfast-update\Setup.exe"),
-            Path::new(r"C:\Users\Jörg Müller\AppData\Local\Programs\Yapfast\yapfast.exe"),
+            Path::new(r"C:\Users\Jörg Müller\AppData\Local\Programs\xpire\yapfast.exe"),
             &[],
             Path::new(r"C:\Temp\yapfast-update\Setup.log"),
         )
         .unwrap();
         assert_eq!(
             line,
-            "start \"\" /wait \"C:\\Temp\\yapfast-update\\Setup.exe\" /SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /MERGETASKS=\"!startonsignin\" /LOG=\"C:\\Temp\\yapfast-update\\Setup.log\" & start \"\" \"C:\\Users\\Jörg Müller\\AppData\\Local\\Programs\\Yapfast\\yapfast.exe\" & del /q \"C:\\Temp\\yapfast-update\\Setup.exe\""
+            "start \"\" /wait \"C:\\Temp\\yapfast-update\\Setup.exe\" /SILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /MERGETASKS=\"!startonsignin\" /LOG=\"C:\\Temp\\yapfast-update\\Setup.log\" & start \"\" \"C:\\Users\\Jörg Müller\\AppData\\Local\\Programs\\xpire\\yapfast.exe\" & del /q \"C:\\Temp\\yapfast-update\\Setup.exe\""
         );
         for odd in [r"C:\100%\yapfast.exe", "C:\\a\"b\\yapfast.exe"] {
             assert_eq!(
@@ -939,7 +939,7 @@ mod tests {
         let runtime = BackgroundRuntime::new().unwrap();
         runtime.block_on(async {
             let new = b"#!/bin/sh\nexit 0\n".to_vec();
-            let name = "Yapfast-0.4.1-windows-x64-setup.exe";
+            let name = "xpire-0.4.1-windows-x64-setup.exe";
             let sums = format!("{}  {name}\n", sha(&new)).into_bytes();
             for (signature, error) in [
                 (Some(b"".to_vec()), "doesn't check out"),
@@ -989,10 +989,10 @@ mod tests {
 
     async fn matching_download(runtime: &BackgroundRuntime) {
         let new = b"#!/bin/sh\nexit 0\n".to_vec();
-        let name = "Yapfast-0.4.1-windows-x64-setup.exe";
+        let name = "xpire-0.4.1-windows-x64-setup.exe";
         let sums = format!("{}  {name}\n", sha(&new)).into_bytes();
         let base = serve(vec![
-            ("Yapfast-0.4.1-windows-x64-setup.exe", new.clone()),
+            ("xpire-0.4.1-windows-x64-setup.exe", new.clone()),
             ("SHA256SUMS.txt", sums),
             ("SHA256SUMS.txt.minisig", signed("installer")),
         ]);
@@ -1032,11 +1032,11 @@ mod tests {
     }
 
     async fn mismatched_download(runtime: &BackgroundRuntime) {
-        let name = "Yapfast-0.4.1-windows-x64-setup.exe";
+        let name = "xpire-0.4.1-windows-x64-setup.exe";
         let sums = format!("{}  {name}\n", sha(b"what was published")).into_bytes();
         let base = serve(vec![
             (
-                "Yapfast-0.4.1-windows-x64-setup.exe",
+                "xpire-0.4.1-windows-x64-setup.exe",
                 b"something else".to_vec(),
             ),
             ("SHA256SUMS.txt", sums),
@@ -1068,7 +1068,7 @@ mod tests {
         assert_eq!(staging_files(&target), before);
         // A release that publishes no sum for the file isn't trusted either.
         let base = serve(vec![
-            ("Yapfast-0.4.1-windows-x64-setup.exe", b"x".to_vec()),
+            ("xpire-0.4.1-windows-x64-setup.exe", b"x".to_vec()),
             ("SHA256SUMS.txt", b"".to_vec()),
             ("SHA256SUMS.txt.minisig", signed("empty")),
         ]);
@@ -1098,9 +1098,9 @@ mod tests {
         if !cfg!(target_arch = "x86_64") {
             return;
         }
-        let name = "Yapfast-0.4.1-x86_64.AppImage";
+        let name = "xpire-0.4.1-x86_64.AppImage";
         let folder = tempfile::tempdir().unwrap();
-        let current = folder.path().join("Yapfast.AppImage");
+        let current = folder.path().join("xpire.AppImage");
         std::fs::write(&current, b"old").unwrap();
         for (script, works, signature) in [
             (&b"#!/bin/sh\nexit 0\n"[..], true, "appimage-works"),
@@ -1108,7 +1108,7 @@ mod tests {
         ] {
             let sums = format!("{}  {name}\n", sha(script)).into_bytes();
             let base = serve(vec![
-                ("Yapfast-0.4.1-x86_64.AppImage", script.to_vec()),
+                ("xpire-0.4.1-x86_64.AppImage", script.to_vec()),
                 ("SHA256SUMS.txt", sums),
                 ("SHA256SUMS.txt.minisig", signed(signature)),
             ]);

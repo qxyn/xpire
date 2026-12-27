@@ -438,11 +438,11 @@ mod tests {
     fn log_snapshot_skips_the_cut_line() {
         let root = tempfile::tempdir().unwrap();
         let mut content = "é".repeat(LOG_VIEW_SIZE as usize / 2);
-        content.push_str("\n2026-12-02 INFO Yapfast started\n");
+        content.push_str("\n2026-12-02 INFO xpire started\n");
         std::fs::write(root.path().join(LOG_NAME), content).unwrap();
         assert_eq!(
             recent(root.path()).unwrap(),
-            "2026-12-02 INFO Yapfast started\n"
+            "2026-12-02 INFO xpire started\n"
         );
     }
 

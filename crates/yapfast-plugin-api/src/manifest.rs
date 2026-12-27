@@ -1180,7 +1180,7 @@ impl PluginManifest {
                 return Err(ManifestError::Text {
                     field: "sounds",
                     why: format!(
-                        "`{event}` isn't a sound Yapfast plays; it plays {}",
+                        "`{event}` isn't a sound xpire plays; it plays {}",
                         crate::account::SOUND_EVENTS.join(", ")
                     ),
                 });
@@ -1564,7 +1564,7 @@ impl fmt::Display for ManifestError {
             ManifestError::UnsupportedApi { asked: 1, .. } => f.write_str(OLD_API),
             ManifestError::UnsupportedApi { asked, ours } => write!(
                 f,
-                "this plugin is for plugin API {asked}; this Yapfast speaks {ours}"
+                "this plugin is for plugin API {asked}; this xpire speaks {ours}"
             ),
             ManifestError::Path { field } => {
                 write!(f, "`{field}` must be a path inside the plugin's directory")
@@ -1581,7 +1581,10 @@ impl fmt::Display for ManifestError {
             ),
             ManifestError::Quota => f.write_str("a limit asks for more than consent may allow"),
             ManifestError::Unpaired { field, capability } => {
-                write!(f, "`{field}` goes with `{capability}`, which isn't declared")
+                write!(
+                    f,
+                    "`{field}` goes with `{capability}`, which isn't declared"
+                )
             }
             ManifestError::PortWithoutCapability => {
                 f.write_str("`local-port` needs the `network.local` capability")
@@ -1613,7 +1616,7 @@ impl fmt::Display for ManifestError {
             ManifestError::DependsOnItself => f.write_str("a plugin can't depend on itself"),
             ManifestError::Text { field, why } => write!(f, "`{field}` {why}"),
             ManifestError::ReservedName => f.write_str(
-                "a plugin's name can't say Yapfast, so nothing a plugin shows reads as Yapfast's own",
+                "a plugin's name can't say xpire, so nothing a plugin shows reads as xpire's own",
             ),
         }
     }
@@ -1685,8 +1688,8 @@ mod tests {
         };
         assert!(named("Word Filter").is_ok());
         for name in [
-            "Yapfast",
-            "Yapfast Security",
+            "xpire",
+            "xpire Security",
             "Word\u{202E}retliF",
             "Word\u{200B}Filter",
             "",
@@ -2209,7 +2212,7 @@ mod tests {
                 r#""sounds":{"login":"ding"}"#
             )
             .is_err(),
-            "an event Yapfast has no sound for"
+            "an event xpire has no sound for"
         );
         assert!(
             with(

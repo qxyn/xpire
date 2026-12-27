@@ -582,9 +582,8 @@ impl Controller {
                     ),
                     Err(_) => {
                         states.send_modify(|state| {
-                            state.error = Some(
-                                "Could not start voice. Restart Yapfast and try again.".into(),
-                            );
+                            state.error =
+                                Some("Could not start voice. Restart xpire and try again.".into());
                         });
                     }
                 }
@@ -749,9 +748,7 @@ async fn join(
     return crate::matrix_voice::call(&calls.session, id, state, commands, snapshots, remembered)
         .await;
     #[cfg(not(feature = "matrix"))]
-    Err(anyhow::anyhow!(
-        "This build of Yapfast has no Matrix voice."
-    ))
+    Err(anyhow::anyhow!("This build of xpire has no Matrix voice."))
 }
 
 /// The file in Yapfast's data folder that remembers the chosen devices.

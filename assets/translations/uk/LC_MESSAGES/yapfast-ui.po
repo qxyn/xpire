@@ -101,6 +101,10 @@ msgstr[2] " Кількість некоректних кольорів, замі
 msgid "(edited)"
 msgstr "(редаговано)"
 
+#: crates/yapfast-iced/src/message/mod.rs
+msgid "(fake, only on this device)"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "+  Add Connection"
 msgstr "+ Додати з’єднання"
@@ -312,6 +316,10 @@ msgstr "Карта, прихована при вимкненому перегл�
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "A copy of {}, with its settings and permissions, in the same category."
 msgstr "Копія {}, з її налаштуваннями та дозволами, у тій самій категорії"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A deleted message stays, flagged, with what it said before its edits."
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/profile/editor/page.rs
 msgid "A display name can be up to {} characters."
@@ -541,6 +549,10 @@ msgstr "Додати учасників"
 msgid "Add members"
 msgstr "Додати учасників"
 
+#: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
+msgid "Add nickname"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Add note"
 msgstr "Додати нотатку"
@@ -598,8 +610,8 @@ msgid "Add:"
 msgstr "Додати:"
 
 #: crates/yapfast-iced/src/profile/full.rs
-msgid "Adding more from Yapfast is coming soon."
-msgstr "Додавання більше з Yapfast прийде скоро."
+msgid "Adding more from xpire is coming soon."
+msgstr "Додавання більше з xpire прийде скоро."
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Adding..."
@@ -638,8 +650,8 @@ msgid "Advanced Permissions"
 msgstr "Додаткові дозволи"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "After 10 minutes without using Yapfast, as in Discord."
-msgstr "Після 10 хвилин без використання Yapfast, як у Discord."
+msgid "After 10 minutes without using xpire, as in Discord."
+msgstr "Після 10 хвилин без використання xpire, як у Discord."
 
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Age-Restricted Channel"
@@ -1426,8 +1438,8 @@ msgid "Automatically move members to this channel and mute them when they have b
 msgstr "Автоматично переміщати учасників до цього каналу й вимикати мікрофон, якщо вони неактивні протягом періоду, довшого за ліміт тайм-ауту неактивності. Це не впливає на браузери."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Automatically open Yapfast when your computer starts up"
-msgstr "Автоматично відкривати Yapfast при запуску комп'ютера"
+msgid "Automatically open xpire when your computer starts up"
+msgstr "Автоматично відкривати xpire при запуску комп'ютера"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "AutoMod Block Message"
@@ -1765,6 +1777,10 @@ msgstr "Змінити стиль відображуваного імені"
 msgid "Change friend nickname"
 msgstr "Змінити нік друга"
 
+#: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
+msgid "Change local nickname"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Change Nickname"
 msgstr "Змінити нікнейм"
@@ -1834,8 +1850,8 @@ msgid "CHANNELS"
 msgstr "Канали"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Channels you read in Yapfast show as read in the Discord apps too."
-msgstr "Канали, які ви читаєте у Yapfast, відображаються як прочитані в Discord-додатках."
+msgid "Channels you read in xpire show as read in the Discord apps too."
+msgstr "Канали, які ви читаєте у xpire, відображаються як прочитані в Discord-додатках."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Chat message display"
@@ -1961,6 +1977,10 @@ msgstr "Вибрати, що ділити"
 msgid "Chosen device"
 msgstr "Вибраний пристрій"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clean links you send"
+msgstr ""
+
 #: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/settings/pages/advanced.rs
 msgid "Clear"
 msgstr "Очистити"
@@ -2010,8 +2030,8 @@ msgid "Click to see what's new."
 msgstr "Клікніть, щоб побачити оновлення."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Clicks, hovers, menus and send. Only while Yapfast is in front, never in Do Not Disturb."
-msgstr "Кліки, підказки, меню та відправка. Тільки коли Yapfast у фокусі, ніколи у режимі \"Не розривати\""
+msgid "Clicks, hovers, menus and send. Only while xpire is in front, never in Do Not Disturb."
+msgstr "Кліки, підказки, меню та відправка. Тільки коли xpire у фокусі, ніколи у режимі \"Не розривати\""
 
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/image_viewer.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/profile/editor/mod.rs crates/yapfast-iced/src/profile/name_style.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/sidebar/boosts.rs crates/yapfast-iced/src/thread.rs crates/yapfast-iced-kit/src/dialog.rs
 msgid "Close"
@@ -2050,8 +2070,8 @@ msgid "Close {}"
 msgstr "Закрити {}"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Closing the window keeps Yapfast running in the system tray, with any call."
-msgstr "Закриття вікна залишає Yapfast працювати у системному панелі, з будь-яким дзвінком"
+msgid "Closing the window keeps xpire running in the system tray, with any call."
+msgstr "Закриття вікна залишає xpire працювати у системному панелі, з будь-яким дзвінком"
 
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Collapse"
@@ -2625,6 +2645,10 @@ msgstr "Видалити питання для персоналізації"
 msgid "Delete Emoji"
 msgstr "Видалити емодзі"
 
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "Delete folder"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Integration"
 msgstr "Видалити інтеграцію"
@@ -2704,6 +2728,10 @@ msgstr "Видалити вебхук"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Delete {}"
 msgstr "Видалити {}"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Deleted messages kept per conversation"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Deleting..."
@@ -2786,16 +2814,16 @@ msgid "Discord asks for a captcha first. Solve it in your browser."
 msgstr "Discord першим запитує каптчу. Розв'яжіть її у браузері."
 
 #: crates/yapfast-iced/src/mfa.rs
-msgid "Discord asks for a passkey or security key, which Yapfast can't use. Confirm in Discord's app, then try again."
-msgstr "Discord вимагає пароль або ключ безпеки, якого Yapfast використовувати не може. Підтвердіть у додатку Discord, потім спробуйте ще раз."
+msgid "Discord asks for a passkey or security key, which xpire can't use. Confirm in Discord's app, then try again."
+msgstr "Discord вимагає пароль або ключ безпеки, якого xpire використовувати не може. Підтвердіть у додатку Discord, потім спробуйте ще раз."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Discord doesn't allow apps like Yapfast on personal accounts. Linking puts your account at some risk of being suspended."
-msgstr "Discord не дозволяє використовувати такі застосунки, як Yapfast, з особистими обліковими записами. Якщо прив’язати обліковий запис, його дію можуть призупинити."
+msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
+msgstr "Discord не дозволяє використовувати такі застосунки, як xpire, з особистими обліковими записами. Якщо прив’язати обліковий запис, його дію можуть призупинити."
 
 #: crates/yapfast-iced/src/composer.rs
-msgid "Discord is disconnected. Yapfast is reconnecting."
-msgstr "Discord відключений. Yapfast перепід’є."
+msgid "Discord is disconnected. xpire is reconnecting."
+msgstr "Discord відключений. xpire перепід’є."
 
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Discord is sending a code to your phone."
@@ -2826,8 +2854,8 @@ msgid "Discord voice and its level aren't available on this system yet."
 msgstr "Відео та рівень голосу Discord недоступні на цьому системі ще."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Discord wants to check you're a person before it links your account. Yapfast opened the check in your browser; linking finishes once it's solved."
-msgstr "Discord хоче перевірити, що ви людина, перед тим, як пов'язати вашу аккаунт. Yapfast відкрив перевірку у вашому браузері; зв'язування завершиться, коли вона буде вирішена."
+msgid "Discord wants to check you're a person before it links your account. xpire opened the check in your browser; linking finishes once it's solved."
+msgstr "Discord хоче перевірити, що ви людина, перед тим, як пов'язати вашу аккаунт. xpire відкрив перевірку у вашому браузері; зв'язування завершиться, коли вона буде вирішена."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Discord's own app sends the channel's bitrate, 64 kbps unless the server changes it, and at most 384 kbps on a server with three boosts, which is as far as this goes."
@@ -2876,6 +2904,10 @@ msgstr "Показувати учасників ролей окремо від �
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Display {} as your status"
 msgstr "Відображати {} як свій статус"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Do it"
+msgstr ""
 
 #: crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/status.rs
 msgid "Do Not Disturb"
@@ -2926,8 +2958,8 @@ msgid "Drag a handle or use the buttons to change which plugin runs first. Plugi
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/font.rs
-msgid "Draw all of Yapfast in your own font. Code and emoji keep their fonts."
-msgstr "Використовуйте свій шрифт для всього Yapfast. Код і емодзі залишаються в своїх шрифтах."
+msgid "Draw all of xpire in your own font. Code and emoji keep their fonts."
+msgstr "Використовуйте свій шрифт для всього xpire. Код і емодзі залишаються в своїх шрифтах."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Draw role colour gradients"
@@ -3323,6 +3355,18 @@ msgstr "Експортовано до {}."
 msgid "EXPRESSION"
 msgstr "Вирази"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake messages, edits, typing and a fake DM."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake rows stay on this device and go when xpire closes. Fake typing shows for others. Right-click a message for the fake rows."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake suite"
+msgstr ""
+
 #: crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
 msgid "Favorites"
 msgstr "Обране"
@@ -3435,6 +3479,18 @@ msgstr "Флута"
 msgid "Fold down"
 msgstr "Згорнути"
 
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "FOLDER COLOR"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "FOLDER NAME"
+msgstr ""
+
+#: crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/server_dialogs.rs
+msgid "Folder settings"
+msgstr ""
+
 #: crates/yapfast-iced/src/forum.rs
 msgid "Follow"
 msgstr "Підписатися"
@@ -3464,8 +3520,8 @@ msgid "Font smoothing"
 msgstr "Плавність шрифту"
 
 #: crates/yapfast-iced/src/settings/font.rs
-msgid "Font smoothing changes when Yapfast restarts. Restarting leaves any call."
-msgstr "Налаштування гладкості шрифту змінюються при перезапуску Yapfast. Перезапуск видаляє будь-які виклики."
+msgid "Font smoothing changes when xpire restarts. Restarting leaves any call."
+msgstr "Налаштування гладкості шрифту змінюються при перезапуску xpire. Перезапуск видаляє будь-які виклики."
 
 #: crates/yapfast-iced/src/settings/font.rs
 msgid "Fonts"
@@ -3500,8 +3556,8 @@ msgid "For Discord's messages, pictures, captchas and the connections calls star
 msgstr "Для повідомлень, зображень, каптч та зв'язків в Discord починатиметься з."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "For new messages while Yapfast isn't in front. Clicking one opens the conversation."
-msgstr "Для нових повідомлень, коли Yapfast не відкрито. Клікніть, щоб відкрити чат."
+msgid "For new messages while xpire isn't in front. Clicking one opens the conversation."
+msgstr "Для нових повідомлень, коли xpire не відкрито. Клікніть, щоб відкрити чат."
 
 #: crates/yapfast-iced/src/members.rs
 msgid "for {} d"
@@ -3704,8 +3760,8 @@ msgid "GPU encoding is unavailable for this stream. Using H.264 on the CPU."
 msgstr "Енкодинг GPU недоступний для цього потоку. Використовується H.264 на процесорі."
 
 #: crates/yapfast-iced/src/graphics.rs
-msgid "GPU rendering failed to start, so Yapfast is using software rendering."
-msgstr "Рендеринг GPU не виконався, тому Yapfast використовує програмне рендеринг."
+msgid "GPU rendering failed to start, so xpire is using software rendering."
+msgstr "Рендеринг GPU не виконався, тому xpire використовує програмне рендеринг."
 
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gradient"
@@ -3740,16 +3796,16 @@ msgid "Happening now"
 msgstr "Відбувається зараз"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Hardware acceleration. Off, Yapfast draws on the processor, which uses about half the memory."
-msgstr "Акселерація обладнання. Вимкнено, Yapfast використовує процесор, який використовує приблизно половину пам'яті."
+msgid "Hardware acceleration. Off, xpire draws on the processor, which uses about half the memory."
+msgstr "Акселерація обладнання. Вимкнено, xpire використовує процесор, який використовує приблизно половину пам'яті."
 
 #: crates/yapfast-iced/src/looks.rs crates/yapfast-iced/src/profile/name_style.rs
 msgid "Headbang"
 msgstr "Головний удар"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "Heavy animations stay still, the rest run at up to 30 frames a second and pause while Yapfast isn't focused."
-msgstr "Вагомі анімації залишаються статичними, решта працюють зі швидкістю до 30 кадрів на секунду і призупиняються, коли Yapfast не фокусується."
+msgid "Heavy animations stay still, the rest run at up to 30 frames a second and pause while xpire isn't focused."
+msgstr "Вагомі анімації залишаються статичними, решта працюють зі швидкістю до 30 кадрів на секунду і призупиняються, коли xpire не фокусується."
 
 #: crates/yapfast-iced/src/header.rs crates/yapfast-iced/src/window_bar.rs
 msgid "Help"
@@ -3840,8 +3896,8 @@ msgid "How far the mouse wheel or touchpad moves lists and message fields."
 msgstr "Ступінь переміщення миші або дотику відображає список та поля повідомлень."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "How letter edges are smoothed. Changes take effect after restarting Yapfast."
-msgstr "Як гладкість країв літер. Зміни вступають в дію після перезапуску Yapfast."
+msgid "How letter edges are smoothed. Changes take effect after restarting xpire."
+msgstr "Як гладкість країв літер. Зміни вступають в дію після перезапуску xpire."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "How long your microphone keeps sending after you let go of the key."
@@ -3868,8 +3924,8 @@ msgid "How loud the theme's interface sounds play."
 msgstr "Якість звуків інтерфейсу теми"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "How much data your voice takes. Yapfast sends 128 kbps unless changed."
-msgstr "Скільки даних витрачає ваш голос. Yapfast відправляє 128 kbps, якщо не змінено"
+msgid "How much data your voice takes. xpire sends 128 kbps unless changed."
+msgstr "Скільки даних витрачає ваш голос. xpire відправляє 128 kbps, якщо не змінено"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "How much of an installed theme runs: every animation, the light ones, or none."
@@ -3888,8 +3944,8 @@ msgid "How much of your desktop shows through the window's background. Text, men
 msgstr "Скільки вашого десктопу відображається за фоном вікна. Текст, меню та вікната відображаються як тверді. 0% – твердий фон."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "How much Yapfast writes to its log."
-msgstr "Яку кількість даних записує Yapfast у лог"
+msgid "How much xpire writes to its log."
+msgstr "Яку кількість даних записує xpire у лог"
 
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "I acknowledge that by transferring ownership of this server to {}, it officially belongs to them."
@@ -4128,8 +4184,8 @@ msgid "It holds whatever Performance is set to."
 msgstr "Містить те, що встановлено в Performance."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, Yapfast encodes on the processor."
-msgstr "Використовує майже ніякі ресурси процесора і виглядає краще на низьких біт-рейтах. Без включення або виключення, Yapfast кодує на процесорі."
+msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, xpire encodes on the processor."
+msgstr "Використовує майже ніякі ресурси процесора і виглядає краще на низьких біт-рейтах. Без включення або виключення, xpire кодує на процесорі."
 
 #: crates/yapfast-iced/src/active_now.rs
 msgid "It's quiet for now..."
@@ -4198,6 +4254,10 @@ msgstr "Приєднатися до виклику"
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Join thread"
 msgstr "Приєднатися до гілки"
+
+#: crates/yapfast-iced/src/header.rs
+msgid "Join Video Call"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/activity.rs
 msgid "Join Voice"
@@ -4274,6 +4334,10 @@ msgstr "Зберігати"
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
 msgid "Keep Current Permissions"
 msgstr "Зберегти поточні дозволи"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keep deleted messages"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Keep Editing"
@@ -4388,8 +4452,8 @@ msgid "Leaving voice..."
 msgstr "Вихід з голосового зв'язку..."
 
 #: crates/yapfast-iced/src/dialogs.rs
-msgid "Leaving Yapfast"
-msgstr "Вихід з Yapfast"
+msgid "Leaving xpire"
+msgstr "Вихід з xpire"
 
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Less"
@@ -4456,8 +4520,8 @@ msgid "Link again"
 msgstr "Повторити посилання"
 
 #: crates/yapfast-iced/src/settings/pages/discord.rs
-msgid "Link your Discord account to see its servers and DMs in Yapfast, and join its calls. The login stays on this computer."
-msgstr "Під'єднайте Discord-аккаунт, щоб бачити сервери та особисті повідомлення в Yapfast, та участь у зв'язках. Увійдено залишається на цьому комп'ютері."
+msgid "Link your Discord account to see its servers and DMs in xpire, and join its calls. The login stays on this computer."
+msgstr "Під'єднайте Discord-аккаунт, щоб бачити сервери та особисті повідомлення в xpire, та участь у зв'язках. Увійдено залишається на цьому комп'ютері."
 
 #: crates/yapfast-iced/src/accounts.rs crates/yapfast-iced/src/signin.rs
 msgid "Link your Discord account with your phone."
@@ -4474,6 +4538,10 @@ msgstr "Під’єднання {}. Натисніть «Увійти» на т�
 #: crates/yapfast-iced/src/settings/pages/about.rs
 msgid "Links"
 msgstr "Посилання"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."
+msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "List View"
@@ -4775,6 +4843,18 @@ msgstr "Визначити {} як скритий вміст"
 msgid "Marketplace"
 msgstr "Ринок"
 
+#: crates/yapfast-iced/src/forum.rs
+msgid "Match All"
+msgstr ""
+
+#: crates/yapfast-iced/src/forum.rs
+msgid "Match Some"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Match the application icon to the theme"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "MATRIX ID"
 msgstr "ID MATRIX"
@@ -4940,8 +5020,8 @@ msgid "Messages will not be filtered for sensitive image-based media."
 msgstr "Повідомлення не будуть фільтруватися на наявність небажаних зображень."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Messages, names, channels and what you type use Yapfast's own font in every theme."
-msgstr "Повідомлення, імена, канали та те, що ви пишете, використовують власний шрифт Yapfast у кожній темі"
+msgid "Messages, names, channels and what you type use xpire's own font in every theme."
+msgstr "Повідомлення, імена, канали та те, що ви пишете, використовують власний шрифт xpire у кожній темі"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Mic test"
@@ -5107,7 +5187,7 @@ msgstr "Вимкнути сповіщення для сервера"
 msgid "Mute Soundboard"
 msgstr "Вимкнути звукову панель"
 
-#: crates/yapfast-iced/src/place_menus.rs
+#: crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Mute Stream"
 msgstr "Вимкнути стрім"
 
@@ -5160,8 +5240,8 @@ msgid "NAME"
 msgstr "Ім'я"
 
 #: crates/yapfast-iced/src/settings/pages/games.rs
-msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first."
-msgstr "Назвіть гру назвою виконуваного файлу, ім'ям файлу або повним шляхом (Браузинг шукає один), та що показувати після гри. Це відбувається перед грами, які відомі Yapfast, але річна присутність гри відбувається першим."
+msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games xpire knows, but a game's Rich Presence comes first."
+msgstr "Назвіть гру назвою виконуваного файлу, ім'ям файлу або повним шляхом (Браузинг шукає один), та що показувати після гри. Це відбувається перед грами, які відомі xpire, але річна присутність гри відбувається першим."
 
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Nameplate"
@@ -5496,8 +5576,8 @@ msgid "No System Messages"
 msgstr "Немає системних повідомлень"
 
 #: crates/yapfast-iced/src/settings/pages/window.rs
-msgid "No system tray is running, so closing the window quits Yapfast."
-msgstr "Системний панель не запущений, тому закриття вікна вийде з Yapfast."
+msgid "No system tray is running, so closing the window quits xpire."
+msgstr "Системний панель не запущений, тому закриття вікна вийде з xpire."
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "No themes yet"
@@ -5510,6 +5590,10 @@ msgstr "Ні подальших подій"
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Nobody else is in the call yet."
 msgstr "Інших у дзвінку ще немає"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Nobody sees \"typing...\" while you write. You still see theirs."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "NOISE SUPPRESSION"
@@ -5527,7 +5611,7 @@ msgstr "Вимкнено."
 msgid "Noise suppression strength"
 msgstr "Ступінь зглушування шуму"
 
-#: crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/sounds.rs
+#: crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/sounds.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "None"
 msgstr "Пусто"
 
@@ -5560,8 +5644,8 @@ msgid "Not sending"
 msgstr "Не відправляється"
 
 #: crates/yapfast-iced/src/message/mod.rs
-msgid "Not sent yet. Yapfast sends it when the connection returns."
-msgstr "Не відправлено. Yapfast відправить його, коли з'явиться з'єднання."
+msgid "Not sent yet. xpire sends it when the connection returns."
+msgstr "Не відправлено. xpire відправить його, коли з'явиться з'єднання."
 
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Not sent."
@@ -5779,6 +5863,10 @@ msgstr "В мережі"
 msgid "Only @mentions"
 msgstr "Лише @згадування"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Only messages xpire has seen can be kept. Kept rows are written on this device, in xpire's own folder, and shown again after a restart. Hide one from its menu to forget it for good."
+msgstr ""
+
 #: crates/yapfast-iced/src/thread.rs
 msgid "Only people you invite and moderators can see"
 msgstr "Можуть бачити тільки запрошені тобою люди та модератори"
@@ -5808,6 +5896,10 @@ msgid "Only you see the nickname you give a friend. Leave it empty to remove it.
 msgstr "Лише ви бачите нікнім'я, яке ви додали другу. Оставте порожнім, щоб видалити його."
 
 #: crates/yapfast-iced/src/person_menu.rs
+msgid "Only you see this nickname. Leave it empty to remove it."
+msgstr ""
+
+#: crates/yapfast-iced/src/person_menu.rs
 msgid "Only you see your note, in Discord too."
 msgstr "Лише ви бачите вашу нотатку, навіть у Discord."
 
@@ -5828,8 +5920,8 @@ msgid "Open chat"
 msgstr "Відкрити чат"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Open Discord links in Yapfast"
-msgstr "Відкрити посилання Discord у Yapfast"
+msgid "Open Discord links in xpire"
+msgstr "Відкрити посилання Discord у xpire"
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Open GIF picker"
@@ -5884,8 +5976,8 @@ msgid "Open Voice"
 msgstr "Відкрити голосовий канал"
 
 #: src/tray.rs
-msgid "Open Yapfast"
-msgstr "Відкрити Yapfast"
+msgid "Open xpire"
+msgstr "Відкрити xpire"
 
 #: crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "Optional emoji"
@@ -5900,8 +5992,8 @@ msgid "Other people's profiles"
 msgstr "Профілі інших користувачів"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Other sounds are sent when they're 18 dB louder still. The bar is your microphone after noise suppression and at its volume, as Yapfast hears it to decide."
-msgstr "Інші звуки відправляються, якщо вони на 18 дБ гучніші. Бар відображає ваш мікрофон після підтискування та на його об'ємі, як його чує Yapfast, щоб вирішити."
+msgid "Other sounds are sent when they're 18 dB louder still. The bar is your microphone after noise suppression and at its volume, as xpire hears it to decide."
+msgstr "Інші звуки відправляються, якщо вони на 18 дБ гучніші. Бар відображає ваш мікрофон після підтискування та на його об'ємі, як його чує xpire, щоб вирішити."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Others still show here when they type."
@@ -6023,8 +6115,8 @@ msgstr[1] "Увімкнено дозволів: {n}"
 msgstr[2] "Увімкнено дозволів: {n}"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "Pick a colour or a picture and Yapfast works out the rest, keeping text readable. Then shape it: message style, corners, fonts, glass. It's saved with your themes, and Export makes it a package you can share."
-msgstr "Виберіть колір або зображення, і Yapfast вирішить решту, зберігаючи текст читабельним. Потім виберіть форму: стиль повідомлення, кути, шрифти, скло. Він зберігається разом з вашими темами, а Export створює пакет, який ви можете поділитися."
+msgid "Pick a colour or a picture and xpire works out the rest, keeping text readable. Then shape it: message style, corners, fonts, glass. It's saved with your themes, and Export makes it a package you can share."
+msgstr "Виберіть колір або зображення, і xpire вирішить решту, зберігаючи текст читабельним. Потім виберіть форму: стиль повідомлення, кути, шрифти, скло. Він зберігається разом з вашими темами, а Export створює пакет, який ви можете поділитися."
 
 #: crates/yapfast-iced/src/picker/emoji.rs
 msgid "Pick an emoji for your message."
@@ -6686,7 +6778,7 @@ msgstr "Скинути аватар"
 msgid "Reset Banner"
 msgstr "Скинути банер"
 
-#: crates/yapfast-iced/src/settings/font.rs
+#: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/settings/font.rs
 msgid "Reset to default"
 msgstr "За замовчуванням"
 
@@ -6699,8 +6791,8 @@ msgid "RESOLVING INVITE"
 msgstr "Запрошення обробляється"
 
 #: src/tray.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/advanced.rs
-msgid "Restart Yapfast"
-msgstr "Перезапустити Yapfast"
+msgid "Restart xpire"
+msgstr "Перезапустити xpire"
 
 #: src/desktop.rs
 msgid "Restarting…"
@@ -6719,8 +6811,8 @@ msgid "Retry saved session"
 msgstr "Перезавантажити збережену сесію"
 
 #: crates/yapfast-iced/src/call/popout.rs
-msgid "Return to Yapfast"
-msgstr "Повернутися до Yapfast"
+msgid "Return to xpire"
+msgstr "Повернутися до xpire"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Revert"
@@ -7174,6 +7266,10 @@ msgstr "Сервер: вимкнути звук"
 msgid "Server Discovery"
 msgstr "Знайомство з серверами"
 
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "Server Folder"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "SERVER INVITE BACKGROUND"
 msgstr "Тло запрошення до сервера"
@@ -7463,8 +7559,8 @@ msgid "Sign in"
 msgstr "Увійти"
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Sign in to Yapfast"
-msgstr "Увійти до Yapfast"
+msgid "Sign in to xpire"
+msgstr "Увійти до xpire"
 
 #: crates/yapfast-iced/src/signin.rs
 msgid "Sign in with your Matrix password. Single sign-on isn't available yet."
@@ -7475,16 +7571,20 @@ msgid "Sign out"
 msgstr "Вийти"
 
 #: crates/yapfast-iced/src/settings/pages/account.rs
-msgid "Sign out of Yapfast"
-msgstr "Вийти з Yapfast"
+msgid "Sign out of xpire"
+msgstr "Вийти з xpire"
 
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "SIGNALS"
 msgstr "Сигнали"
 
 #: crates/yapfast-iced/src/settings/pages/discord.rs
-msgid "Signs Yapfast out of Discord on this computer."
+msgid "Signs xpire out of Discord on this computer."
 msgstr "Вихід з Discord на цьому комп'ютері"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Silent typing"
+msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Skip"
@@ -7539,8 +7639,8 @@ msgid "Some networks that block calls let them through after a few small packets
 msgstr "Деякі мережі, які блокують дзвінки, дозволяють їм пройти після кількох малих пакетів."
 
 #: crates/yapfast-iced/src/settings/pages/games.rs
-msgid "Some programs Yapfast takes for games aren't. Name one by its executable, a file name or a full path (Browse finds one), or by the name shown after Playing, and it isn't shown as the game you play."
-msgstr "Деякі програми, які Yapfast вважає грами, не є такими. Назвіть одну за ім'ям виконуваного файлу, ім'ям файлу або повним шляхом (Browse знаходить таке), або за назвою, що відображається після Playing, і вона не відображається як гра, яку ви граєте."
+msgid "Some programs xpire takes for games aren't. Name one by its executable, a file name or a full path (Browse finds one), or by the name shown after Playing, and it isn't shown as the game you play."
+msgstr "Деякі програми, які xpire вважає грами, не є такими. Назвіть одну за ім'ям виконуваного файлу, ім'ям файлу або повним шляхом (Browse знаходить таке), або за назвою, що відображається після Playing, і вона не відображається як гра, яку ви граєте."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Some routers or internet service providers may misbehave when this is set. Takes effect when you rejoin the call."
@@ -7719,12 +7819,12 @@ msgid "Start watching multiple streams"
 msgstr "Почати дивитися декілька трансляцій"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Start Yapfast in the background, out of your way."
-msgstr "Запустити Yapfast у фоні, віддалено від вашого екрана"
+msgid "Start xpire in the background, out of your way."
+msgstr "Запустити xpire у фоні, віддалено від вашого екрана"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Start Yapfast minimized"
-msgstr "Запустити Yapfast у мінімалному режимі"
+msgid "Start xpire minimized"
+msgstr "Запустити xpire у мінімалному режимі"
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Started by "
@@ -7743,8 +7843,8 @@ msgid "Starting the conversation..."
 msgstr "Початок діалогу..."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Starting Yapfast while it runs opens another Yapfast, with its own window and tray icon."
-msgstr "Підключення Yapfast, коли він вже запущений, відкриває інший Yapfast з власним вікном та іконкою у панелі задач."
+msgid "Starting xpire while it runs opens another xpire, with its own window and tray icon."
+msgstr "Підключення xpire, коли він вже запущений, відкриває інший xpire з власним вікном та іконкою у панелі задач."
 
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Starting your camera..."
@@ -7871,8 +7971,8 @@ msgid "Such as avatars and profile banners."
 msgstr "Наприклад, аватари та банери профілів."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Such as their own noise suppression. Off, Yapfast skips them, as they can muffle your voice on top of Yapfast's. Turn it on if your microphone sounds worse without them, as some laptop microphones can."
-msgstr "Наприклад, власне підтискування шуму. Вимкнено – Yapfast пропускає це, бо воно може зменшити якість вашого голосу відносно Yapfast. Увімкніть, якщо ваш мікрофон звучить гірше без цього, оскільки деякі мікрофони ноутбуків можуть так робити."
+msgid "Such as their own noise suppression. Off, xpire skips them, as they can muffle your voice on top of xpire's. Turn it on if your microphone sounds worse without them, as some laptop microphones can."
+msgstr "Наприклад, власне підтискування шуму. Вимкнено – xpire пропускає це, бо воно може зменшити якість вашого голосу відносно xpire. Увімкніть, якщо ваш мікрофон звучить гірше без цього, оскільки деякі мікрофони ноутбуків можуть так робити."
 
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Suppress @everyone and @here"
@@ -7905,6 +8005,10 @@ msgstr "Перейти до каналу мовлення"
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Switch voice channel?"
 msgstr "Перейти в голосовий канал?"
+
+#: crates/yapfast-iced/src/call/dm.rs
+msgid "Switch with your camera on?"
+msgstr ""
 
 #: crates/yapfast-core/src/emoji.rs
 msgid "Symbols"
@@ -7941,6 +8045,10 @@ msgstr "Мова системи"
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "SYSTEM MESSAGES CHANNEL"
 msgstr "Канал системних повідомлень"
+
+#: crates/yapfast-iced/src/forum.rs
+msgid "TAG MATCHING"
+msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "TAGS"
@@ -8095,8 +8203,8 @@ msgid "The frost's light wash over the blur."
 msgstr "Світлість зими пройшла через розмитість."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "The instrument Yapfast's sounds play on."
-msgstr "Інструмент, на якому відтворюються звуки Yapfast."
+msgid "The instrument xpire's sounds play on."
+msgstr "Інструмент, на якому відтворюються звуки xpire."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The keys you hold while you talk."
@@ -8154,6 +8262,10 @@ msgstr "Новий варіант не може запуститися: {}."
 msgid "The new version's start-up check took too long."
 msgstr "Перевірка запуску нової версії зайвий час."
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "The oldest kept rows go past this many."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The order of the day, month and year."
 msgstr "Порядок дня, місяця та року."
@@ -8190,6 +8302,10 @@ msgstr "Суми випуску занадто великі, щоб бути п�
 msgid "The release's sums aren't text."
 msgstr "Суми випуску не є текстом."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The same switch as Messages' typing one, said the other way round."
+msgstr ""
+
 #: crates/yapfast-iced/src/custom_sounds.rs
 msgid "The selected file {}."
 msgstr "Вибрана файл {}"
@@ -8219,8 +8335,8 @@ msgid "The theme's art, colours and layout stay."
 msgstr "Арт, кольори та розміщення теми залишаються."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "The theme's sounds for messages, mentions and calls, in place of Yapfast's."
-msgstr "Звукові ефекти теми для повідомлень, упомінань та дзвінків замість Yapfast."
+msgid "The theme's sounds for messages, mentions and calls, in place of xpire's."
+msgstr "Звукові ефекти теми для повідомлень, упомінань та дзвінків замість xpire."
 
 #: src/update/install.rs
 msgid "The update stopped partway."
@@ -8267,8 +8383,8 @@ msgid "Themes"
 msgstr "Теми"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "Themes restyle Yapfast: its colours, fonts, shapes, art and sounds. A theme is data, never code, and you see what one changes before it's installed."
-msgstr "Теми перетворюють Yapfast: кольори, шрифти, форми, ілюстрації та звуки. Тема – це дані, а не код, і ви бачите, як вона змінюється, до того як встановиться."
+msgid "Themes restyle xpire: its colours, fonts, shapes, art and sounds. A theme is data, never code, and you see what one changes before it's installed."
+msgstr "Теми перетворюють xpire: кольори, шрифти, форми, ілюстрації та звуки. Тема – це дані, а не код, і ви бачите, як вона змінюється, до того як встановиться."
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "THEMES THAT COULDN'T BE OPENED"
@@ -8311,8 +8427,8 @@ msgid "There's no Windows installer for this version yet."
 msgstr "Ще немає інсталятора для Windows для цієї версії."
 
 #: crates/yapfast-iced/src/forward.rs
-msgid "There's nowhere to forward to yet. Yapfast forwards Matrix messages only into encrypted conversations."
-msgstr "Ще немає місця для перенаправлення. Yapfast переносить повідомлення Matrix тільки у зашифровані чати."
+msgid "There's nowhere to forward to yet. xpire forwards Matrix messages only into encrypted conversations."
+msgstr "Ще немає місця для перенаправлення. xpire переносить повідомлення Matrix тільки у зашифровані чати."
 
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "These are accounts from other platforms. Connecting them here can unlock new features on Discord, like the ability to share what you're currently listening to, get paid safely and securely, and more."
@@ -8339,8 +8455,8 @@ msgid "They play when pointed at, as in Discord. Off, they hold still."
 msgstr "Вони відтворюються, коли вказуються, як у Discord. Вимкнено – вони залишаються нерухомими"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "They stay installed, but Yapfast won't use files it can't check."
-msgstr "Вони залишаються встановлені, але Yapfast не використовуватиме файли, які не може перевірити."
+msgid "They stay installed, but xpire won't use files it can't check."
+msgstr "Вони залишаються встановлені, але xpire не використовуватиме файли, які не може перевірити."
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "They'll land in {}."
@@ -8359,8 +8475,8 @@ msgid "This channel doesn't have any pinned messages yet."
 msgstr "У цьому каналі ще немає закріплених повідомлень."
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
-msgid "This channel is unencrypted. Yapfast only joins encrypted voice channels."
-msgstr "Цей канал не зашифрований. Yapfast працює лише з зашифрованими голосовими каналами."
+msgid "This channel is unencrypted. xpire only joins encrypted voice channels."
+msgstr "Цей канал не зашифрований. xpire працює лише з зашифрованими голосовими каналами."
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "This conversation doesn't have any pinned messages yet."
@@ -8375,8 +8491,8 @@ msgid "This device"
 msgstr "Цей пристрій"
 
 #: crates/yapfast-iced/src/bot_modal.rs
-msgid "This form has a part Yapfast can't fill yet. Use it in Discord."
-msgstr "Цей формат містить частину, яку ще не може заповнити Yapfast. Використовуйте його в Discord."
+msgid "This form has a part xpire can't fill yet. Use it in Discord."
+msgstr "Цей формат містить частину, яку ще не може заповнити xpire. Використовуйте його в Discord."
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "This group has no room for more."
@@ -8593,6 +8709,10 @@ msgstr "Забагато символів на {}"
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Toon"
 msgstr "Тон"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Tracking parameters come out of links in messages you send."
+msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Transfer Group Ownership"
@@ -9118,6 +9238,10 @@ msgstr "Використовувати іконку додатку у панел
 msgid "Use the system title bar"
 msgstr "Використовувати системний панель заголовка"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Use the xpire icon for themes without a matching icon."
+msgstr ""
+
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Use Voice Activity"
 msgstr "Використовувати голосову активність"
@@ -9131,8 +9255,8 @@ msgid "Use your existing Matrix account."
 msgstr "Використовуйте ваш існуючий аккаунт Matrix."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Use your Matrix recovery key, or verify Yapfast in another client and check again."
-msgstr "Використовуйте ваш ключ відновлення Matrix або підтвердіть Yapfast у іншому клієнті та перевірте ще раз."
+msgid "Use your Matrix recovery key, or verify xpire in another client and check again."
+msgstr "Використовуйте ваш ключ відновлення Matrix або підтвердіть xpire у іншому клієнті та перевірте ще раз."
 
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Use your password"
@@ -9422,10 +9546,6 @@ msgstr "Ми шукали всюди. Нажаль, жодних результ�
 msgid "Wear headphones, or it echoes."
 msgstr "Використовуйте вушні, інакше відбуватиметься ехо."
 
-#: crates/yapfast-iced/src/settings/pages/about.rs
-msgid "Website"
-msgstr "сайт"
-
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Welcome to"
 msgstr "Вітаємо у"
@@ -9503,8 +9623,8 @@ msgid "Which helps when you write apps that use the Discord API."
 msgstr "Що допомагає, коли ви створюєте додатки, які використовують API Discord."
 
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
-msgid "While Yapfast is focused"
-msgstr "Коли Yapfast у фокусі"
+msgid "While xpire is focused"
+msgstr "Коли xpire у фокусі"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Whispers and shouts still come through as they are."
@@ -9527,8 +9647,8 @@ msgid "With a message's menu open, 1 to 4 add the four reactions at its top."
 msgstr "Коли відкрите меню повідомлення, 1 до 4 додають чотири реакції в його верхній частині."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "With a notification, until you come back to Yapfast."
-msgstr "З нотифікацією, поки ви не повернетесь до Yapfast."
+msgid "With a notification, until you come back to xpire."
+msgstr "З нотифікацією, поки ви не повернетесь до xpire."
 
 #: crates/yapfast-iced/src/active_now.rs
 msgid "with {}"
@@ -9546,113 +9666,117 @@ msgstr "Відповісти"
 msgid "Write your answer..."
 msgstr "Напишіть відповідь..."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "xpire"
+msgstr ""
+
 #: crates/yapfast-iced/src/bot_modal.rs
-msgid "Yapfast can't fill this part yet."
-msgstr "Yapfast ще не може заповнити цю частину."
+msgid "xpire can't fill this part yet."
+msgstr "xpire ще не може заповнити цю частину."
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast can't play your voice back."
-msgstr "Yapfast не може відтворювати ваш голос."
+msgid "xpire can't play your voice back."
+msgstr "xpire не може відтворювати ваш голос."
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast can't read this microphone."
-msgstr "Yapfast не може читати цей мікрофон."
+msgid "xpire can't read this microphone."
+msgstr "xpire не може читати цей мікрофон."
 
 #: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast can't read this microphone. Check that it's connected, or choose another."
-msgstr "Yapfast не може читати цей мікрофон. Перевірте, чи він підключений, або виберіть інший."
+msgid "xpire can't read this microphone. Check that it's connected, or choose another."
+msgstr "xpire не може читати цей мікрофон. Перевірте, чи він підключений, або виберіть інший."
 
 #: crates/yapfast-iced/src/components.rs
-msgid "Yapfast can't show this part of the message yet."
-msgstr "Yapfast ще не може показати цю частину повідомлення."
+msgid "xpire can't show this part of the message yet."
+msgstr "xpire ще не може показати цю частину повідомлення."
 
 #: src/keybinds.rs
-msgid "Yapfast can't watch keys in other apps on this system yet"
-msgstr "Yapfast ще не може спостерігати за клавішами в інших програмах на цьому системі"
+msgid "xpire can't watch keys in other apps on this system yet"
+msgstr "xpire ще не може спостерігати за клавішами в інших програмах на цьому системі"
 
 #: src/update/install.rs
-msgid "Yapfast can't write to its own folder."
-msgstr "Yapfast не може записувати в свою власну папку."
+msgid "xpire can't write to its own folder."
+msgstr "xpire не може записувати в свою власну папку."
 
 #: src/update/install.rs
-msgid "Yapfast can't write to the AppImage's folder."
-msgstr "Yapfast не може записувати у папку AppImage."
+msgid "xpire can't write to the AppImage's folder."
+msgstr "xpire не може записувати у папку AppImage."
 
 #: src/keybinds.rs
-msgid "Yapfast couldn't watch keys in other apps"
-msgstr "Yapfast не вдалося спостерігати за клавішами в інших програмах"
+msgid "xpire couldn't watch keys in other apps"
+msgstr "xpire не вдалося спостерігати за клавішами в інших програмах"
 
 #: crates/yapfast-iced/src/settings/pages/window.rs
-msgid "Yapfast doesn't open when your computer starts."
-msgstr "Yapfast не запускається при запуску комп'ютера"
+msgid "xpire doesn't open when your computer starts."
+msgstr "xpire не запускається при запуску комп'ютера"
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Yapfast forgot this login locally without asking Discord to sign out the original app."
-msgstr "Yapfast видалив ці дані входу з пристрою й не просив Discord завершити сеанс у початковому застосунку."
+msgid "xpire forgot this login locally without asking Discord to sign out the original app."
+msgstr "xpire видалив ці дані входу з пристрою й не просив Discord завершити сеанс у початковому застосунку."
 
 #: src/update/install.rs
-msgid "Yapfast has no folder."
-msgstr "Yapfast не має папки."
+msgid "xpire has no folder."
+msgstr "xpire не має папки."
 
 #: crates/yapfast-iced/src/info_cards.rs
-msgid "Yapfast hasn't seen anyone with this role yet."
-msgstr "Yapfast ще не бачив жодного користувача з цією роллю"
+msgid "xpire hasn't seen anyone with this role yet."
+msgstr "xpire ще не бачив жодного користувача з цією роллю"
 
 #: crates/yapfast-iced/src/settings/pages/account.rs
-msgid "Yapfast is offline"
-msgstr "Yapfast вийшов з мережі"
+msgid "xpire is offline"
+msgstr "xpire вийшов з мережі"
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast isn't detecting any input from your mic."
-msgstr "Yapfast не виявляє жодних даних від вашого мікрофона."
+msgid "xpire isn't detecting any input from your mic."
+msgstr "xpire не виявляє жодних даних від вашого мікрофона."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Yapfast keeps your login in the system keyring, and none is running. It can keep it in a file that only your user can read instead."
-msgstr "Yapfast зберігає ваш вхід у системному ключовому наборі, і нічого не працює. Він може зберігати його у файлі, який може читати лише ви."
+msgid "xpire keeps your login in the system keyring, and none is running. It can keep it in a file that only your user can read instead."
+msgstr "xpire зберігає ваш вхід у системному ключовому наборі, і нічого не працює. Він може зберігати його у файлі, який може читати лише ви."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
-msgstr "Yapfast шукає ігри серед запущених програм, на Linux використовує ігри з Rich Presence."
+msgid "xpire looks for games among the programs running, and on Linux takes the Rich Presence games send."
+msgstr "xpire шукає ігри серед запущених програм, на Linux використовує ігри з Rich Presence."
 
 #: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast втратив ключі сервера X"
+msgid "xpire lost the X server's keys"
+msgstr "xpire втратив ключі сервера X"
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast sends your microphone only while you hold a key."
-msgstr "Yapfast відсилає ваш мікрофон тільки під час тиснення клавіші."
+msgid "xpire sends your microphone only while you hold a key."
+msgstr "xpire відсилає ваш мікрофон тільки під час тиснення клавіші."
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast sends your voice when it hears you speak."
-msgstr "Yapfast відсилає ваш голос, коли він чує, як ви говорите."
+msgid "xpire sends your voice when it hears you speak."
+msgstr "xpire відсилає ваш голос, коли він чує, як ви говорите."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Yapfast sends your voice when it's louder than the handle."
-msgstr "Yapfast відправляє ваш голос, якщо він гучніший, ніж рівень гучності."
+msgid "xpire sends your voice when it's louder than the handle."
+msgstr "xpire відправляє ваш голос, якщо він гучніший, ніж рівень гучності."
 
 #: crates/yapfast-iced/src/settings/pages/advanced.rs
-msgid "Yapfast switches to the GPU when it restarts. Restarting leaves any call."
-msgstr "Yapfast переключається на GPU під час перезапуску. Перезапуск відміняє будь-які дзвінки."
+msgid "xpire switches to the GPU when it restarts. Restarting leaves any call."
+msgstr "xpire переключається на GPU під час перезапуску. Перезапуск відміняє будь-які дзвінки."
 
 #: crates/yapfast-iced/src/settings/pages/advanced.rs
-msgid "Yapfast switches to the processor when it restarts. Restarting leaves any call."
-msgstr "Yapfast переключається на процесор під час перезапуску. Перезапуск відміняє будь-які дзвінки."
+msgid "xpire switches to the processor when it restarts. Restarting leaves any call."
+msgstr "xpire переключається на процесор під час перезапуску. Перезапуск відміняє будь-які дзвінки."
 
 #: crates/yapfast-iced/src/settings/appearance.rs
-msgid "Yapfast theme"
-msgstr "Тема Yapfast"
+msgid "xpire theme"
+msgstr "Тема xpire"
 
 #: crates/yapfast-iced/src/updates.rs
-msgid "Yapfast {} is available"
-msgstr "Yapfast {} доступний"
+msgid "xpire {} is available"
+msgstr "xpire {} доступний"
 
 #: crates/yapfast-iced/src/settings/updates.rs
-msgid "Yapfast {} is available."
-msgstr "Yapfast {} доступний."
+msgid "xpire {} is available."
+msgstr "xpire {} доступний."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Yapfast's voice processing hears one channel, so stereo goes out raw. Others hear stereo in Discord's desktop app and Yapfast. The browser and phones may play it as mono."
-msgstr "Відповідь Yapfast відчуває один канал, тому стерео виходить відкритим. Інші чують стерео в десктоп-версії Discord і Yapfast. В браузері та на мобільних пристроях він може відтворюватися як моноканальний."
+msgid "xpire's voice processing hears one channel, so stereo goes out raw. Others hear stereo in Discord's desktop app and xpire. The browser and phones may play it as mono."
+msgstr "Відповідь xpire відчуває один канал, тому стерео виходить відкритим. Інші чують стерео в десктоп-версії Discord і xpire. В браузері та на мобільних пристроях він може відтворюватися як моноканальний."
 
 #: crates/yapfast-iced/src/settings/pages/language_time.rs
 msgid "Year-Month-Day"
@@ -9750,8 +9874,8 @@ msgid "You haven't blocked anyone."
 msgstr "Ви ще нікого не заблокували."
 
 #: crates/yapfast-iced/src/settings/updates.rs
-msgid "You installed Yapfast with {}, so update it there."
-msgstr "Ви встановили Yapfast через {}, тому оновіть його там."
+msgid "You installed xpire with {}, so update it there."
+msgstr "Ви встановили xpire через {}, тому оновіть його там."
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "You leave the call"
@@ -9866,12 +9990,12 @@ msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Вас запросили, але"
 
 #: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Ваше десктопне приложение не підтримує глобальні скорочення для Yapfast"
+msgid "Your desktop doesn't offer xpire global shortcuts"
+msgstr "Ваше десктопне приложение не підтримує глобальні скорочення для xpire"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
-msgstr "Ваше десктопне вікно відображає панель заголовка та кнопки. Вимкнено – Yapfast відображає власні."
+msgid "Your desktop draws the window's title bar and buttons. Off, xpire draws its own."
+msgstr "Ваше десктопне вікно відображає панель заголовка та кнопки. Вимкнено – xpire відображає власні."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your Discord account keeps this setting, so it's the same in Discord's apps."
@@ -10307,8 +10431,8 @@ msgid "{} left"
 msgstr "Залишилося {}"
 
 #: src/desktop.rs
-msgid "{} MB. Yapfast restarts when it's done."
-msgstr "{} МБ. Yapfast перезапускається після завершення."
+msgid "{} MB. xpire restarts when it's done."
+msgstr "{} МБ. xpire перезапускається після завершення."
 
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "{} Member"

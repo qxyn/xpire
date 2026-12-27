@@ -803,7 +803,7 @@ fn the_headers_a_plugin_writes_are_not_the_ones_that_go() {
             .map(|(_, value)| value.as_str())
     };
     assert_eq!(header("cookie"), None, "a plugin sends no cookies");
-    assert_eq!(header("user-agent"), Some("Yapfast-Plugin/1"));
+    assert_eq!(header("user-agent"), Some("xpire-Plugin/1"));
     assert_eq!(
         header("authorization"),
         Some("Bearer plugin-own"),

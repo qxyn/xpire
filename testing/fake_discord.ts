@@ -1758,7 +1758,7 @@ const notesFile = addFile({
 const welcome = post(
   GENERAL,
   users.bob,
-  "Welcome to **Yapfast**, with `code` and a [link](https://example.org)",
+  "Welcome to **xpire**, with `code` and a [link](https://example.org)",
   HISTORY_START,
 );
 welcome.reactions.push({ name: "👍", id: null, users: new Set([users.carol.id, ALICE]) });

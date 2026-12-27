@@ -696,7 +696,7 @@ async fn send(
         let offers = &offered[withdrawn.len()..];
         let chosen = connection.codec.unwrap_or(offers[0]);
         if !offers.contains(&chosen) {
-            bail!("Discord asked for {chosen:?} video, and Yapfast offered {offers:?}");
+            bail!("Discord asked for {chosen:?} video, and xpire offered {offers:?}");
         }
         *lock(&shared.chosen) = Some(chosen);
         *lock(&shared.link) = Link::Connected;
@@ -866,7 +866,7 @@ async fn send(
                                         shared.keyframe.store(true, Ordering::Relaxed);
                                         *chosen = Some(codec);
                                     } else {
-                                        tracing::warn!(?codec, "Discord asked for a codec Yapfast didn't offer");
+                                        tracing::warn!(?codec, "Discord asked for a codec xpire didn't offer");
                                     }
                                 }
                                 // Tell whoever connected about the video again, in case

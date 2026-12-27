@@ -53,7 +53,7 @@ impl Session {
                 id,
                 HostReturn::Error {
                     message: format!(
-                        "{plugin} has {} connections open, which is as many as Yapfast keeps \
+                        "{plugin} has {} connections open, which is as many as xpire keeps \
                          for one plugin; close one first",
                         limits::MAX_SOCKETS
                     ),

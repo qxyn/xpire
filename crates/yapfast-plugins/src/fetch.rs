@@ -152,7 +152,7 @@ impl Error {
                 format!("That repository's yapfast-plugins.json can't be read: {why}.")
             }
             Error::IndexApi(Some(api)) => format!(
-                "That repository's yapfast-plugins.json is for plugin API {api}; this Yapfast \
+                "That repository's yapfast-plugins.json is for plugin API {api}; this xpire \
                  reads API {API}."
             ),
             Error::IndexApi(None) => {

@@ -539,9 +539,9 @@ impl<'a> Page<'a> {
         let mut card = self.card(Card::Input).push(
             self.row(Key::InputMode)
                 .hint(if push {
-                    tr("Yapfast sends your microphone only while you hold a key.")
+                    tr("xpire sends your microphone only while you hold a key.")
                 } else {
-                    tr("Yapfast sends your voice when it hears you speak.")
+                    tr("xpire sends your voice when it hears you speak.")
                 })
                 .end(
                     container(crate::controls::choices_within(
@@ -1018,7 +1018,7 @@ impl<'a> Page<'a> {
             .is_some_and(|gate| gate.failed())
         {
             Some(tr(
-                "Yapfast can't read this microphone. Check that it's connected, or choose another.",
+                "xpire can't read this microphone. Check that it's connected, or choose another.",
             ))
         } else {
             None
@@ -1081,15 +1081,15 @@ impl<'a> Page<'a> {
             match gate {
                 None => ("", ""),
                 Some(gate) if gate.failed() => (
-                    tr("Yapfast can't read this microphone."),
+                    tr("xpire can't read this microphone."),
                     tr("Check that it's connected, or choose another."),
                 ),
                 Some(gate) if gate.playback_failed() => (
-                    tr("Yapfast can't play your voice back."),
+                    tr("xpire can't play your voice back."),
                     tr("Check your speakers, or choose others."),
                 ),
                 Some(gate) if gate.no_input() => (
-                    tr("Yapfast isn't detecting any input from your mic."),
+                    tr("xpire isn't detecting any input from your mic."),
                     tr("Please check that you've selected the right input device."),
                 ),
                 Some(_) => (tr("Playing back your beautiful voice"), ""),

@@ -1337,7 +1337,7 @@ async fn attempt(
                                         return Err(error);
                                     }
                                     tracing::warn!(failure = ?yapfast_discord::api::request_failure(&error), "could not follow the call to its new voice server");
-                                    bail!("Discord moved the call to another voice server, and Yapfast couldn't connect to it. Join again.");
+                                    bail!("Discord moved the call to another voice server, and xpire couldn't connect to it. Join again.");
                                 }
                                 Err(_) => bail!("Discord moved the call to another voice server, which took too long to answer. Join again."),
                             }

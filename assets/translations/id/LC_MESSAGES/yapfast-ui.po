@@ -97,6 +97,10 @@ msgstr[0] " {n} warna tidak valid diganti dengan warna dari tema dasar."
 msgid "(edited)"
 msgstr "(diedit)"
 
+#: crates/yapfast-iced/src/message/mod.rs
+msgid "(fake, only on this device)"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "+  Add Connection"
 msgstr "+ Tambah Koneksi"
@@ -308,6 +312,10 @@ msgstr "Kartu, tersembunyi saat tampilan tautan dimatikan."
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "A copy of {}, with its settings and permissions, in the same category."
 msgstr "Salinan {}, dengan pengaturan dan izinnya, di kategori yang sama."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A deleted message stays, flagged, with what it said before its edits."
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/profile/editor/page.rs
 msgid "A display name can be up to {} characters."
@@ -537,6 +545,10 @@ msgstr "Tambah Anggota"
 msgid "Add members"
 msgstr "Tambah anggota"
 
+#: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
+msgid "Add nickname"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Add note"
 msgstr "Tambahkan catatan"
@@ -594,8 +606,8 @@ msgid "Add:"
 msgstr "Tambahkan:"
 
 #: crates/yapfast-iced/src/profile/full.rs
-msgid "Adding more from Yapfast is coming soon."
-msgstr "Menambahkan lebih dari Yapfast akan segera hadir."
+msgid "Adding more from xpire is coming soon."
+msgstr "Menambahkan lebih dari xpire akan segera hadir."
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Adding..."
@@ -634,8 +646,8 @@ msgid "Advanced Permissions"
 msgstr "Izin Lanjutan"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "After 10 minutes without using Yapfast, as in Discord."
-msgstr "Setelah 10 menit tidak menggunakan Yapfast, seperti di Discord"
+msgid "After 10 minutes without using xpire, as in Discord."
+msgstr "Setelah 10 menit tidak menggunakan xpire, seperti di Discord"
 
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Age-Restricted Channel"
@@ -1422,8 +1434,8 @@ msgid "Automatically move members to this channel and mute them when they have b
 msgstr "Otomatis pindahkan anggota ke saluran ini dan nonaktifkan suara mereka ketika mereka tidak aktif lebih dari waktu timeout. Ini tidak berlaku untuk browser."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Automatically open Yapfast when your computer starts up"
-msgstr "Otomatis membuka Yapfast saat komputer Anda dimulai"
+msgid "Automatically open xpire when your computer starts up"
+msgstr "Otomatis membuka xpire saat komputer Anda dimulai"
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "AutoMod Block Message"
@@ -1761,6 +1773,10 @@ msgstr "Ubah Gaya Nama Tampilan"
 msgid "Change friend nickname"
 msgstr "Ubah nama teman"
 
+#: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
+msgid "Change local nickname"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Change Nickname"
 msgstr "Ubah Nama Anggota"
@@ -1830,8 +1846,8 @@ msgid "CHANNELS"
 msgstr "SALURAN"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Channels you read in Yapfast show as read in the Discord apps too."
-msgstr "Saluran yang sudah dibaca di Yapfast juga ditampilkan sebagai dibaca di aplikasi Discord."
+msgid "Channels you read in xpire show as read in the Discord apps too."
+msgstr "Saluran yang sudah dibaca di xpire juga ditampilkan sebagai dibaca di aplikasi Discord."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Chat message display"
@@ -1957,6 +1973,10 @@ msgstr "Pilih yang ingin dibagikan"
 msgid "Chosen device"
 msgstr "Perangkat yang dipilih"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clean links you send"
+msgstr ""
+
 #: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/settings/pages/advanced.rs
 msgid "Clear"
 msgstr "Hapus"
@@ -2006,8 +2026,8 @@ msgid "Click to see what's new."
 msgstr "Klik untuk melihat yang baru"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Clicks, hovers, menus and send. Only while Yapfast is in front, never in Do Not Disturb."
-msgstr "Klik, hentikan, menu, dan kirim. Hanya saat Yapfast di depan, tidak pernah saat Tidak Ganggu"
+msgid "Clicks, hovers, menus and send. Only while xpire is in front, never in Do Not Disturb."
+msgstr "Klik, hentikan, menu, dan kirim. Hanya saat xpire di depan, tidak pernah saat Tidak Ganggu"
 
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/image_viewer.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/profile/editor/mod.rs crates/yapfast-iced/src/profile/name_style.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/sidebar/boosts.rs crates/yapfast-iced/src/thread.rs crates/yapfast-iced-kit/src/dialog.rs
 msgid "Close"
@@ -2046,8 +2066,8 @@ msgid "Close {}"
 msgstr "Tutup {}"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Closing the window keeps Yapfast running in the system tray, with any call."
-msgstr "Menutup jendela tetap menjalankan Yapfast di tray sistem, dengan semua panggilan"
+msgid "Closing the window keeps xpire running in the system tray, with any call."
+msgstr "Menutup jendela tetap menjalankan xpire di tray sistem, dengan semua panggilan"
 
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Collapse"
@@ -2621,6 +2641,10 @@ msgstr "Hapus Pertanyaan Kustomisasi"
 msgid "Delete Emoji"
 msgstr "Hapus Emoji"
 
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "Delete folder"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Integration"
 msgstr "Hapus Integrasi"
@@ -2700,6 +2724,10 @@ msgstr "Hapus Webhook"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Delete {}"
 msgstr "Hapus {}"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Deleted messages kept per conversation"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Deleting..."
@@ -2782,16 +2810,16 @@ msgid "Discord asks for a captcha first. Solve it in your browser."
 msgstr "Discord meminta captcha terlebih dahulu. Selesaikan di browser Anda."
 
 #: crates/yapfast-iced/src/mfa.rs
-msgid "Discord asks for a passkey or security key, which Yapfast can't use. Confirm in Discord's app, then try again."
-msgstr "Discord meminta kunci atau kunci keamanan, yang tidak dapat digunakan oleh Yapfast. Konfirmasi di aplikasi Discord, lalu coba lagi."
+msgid "Discord asks for a passkey or security key, which xpire can't use. Confirm in Discord's app, then try again."
+msgstr "Discord meminta kunci atau kunci keamanan, yang tidak dapat digunakan oleh xpire. Konfirmasi di aplikasi Discord, lalu coba lagi."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Discord doesn't allow apps like Yapfast on personal accounts. Linking puts your account at some risk of being suspended."
-msgstr "Discord tidak mengizinkan penggunaan aplikasi seperti Yapfast dengan akun pribadi. Jika kamu menautkan akun, akunmu bisa ditangguhkan."
+msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
+msgstr "Discord tidak mengizinkan penggunaan aplikasi seperti xpire dengan akun pribadi. Jika kamu menautkan akun, akunmu bisa ditangguhkan."
 
 #: crates/yapfast-iced/src/composer.rs
-msgid "Discord is disconnected. Yapfast is reconnecting."
-msgstr "Discord terputus. Yapfast sedang menghubungkan kembali."
+msgid "Discord is disconnected. xpire is reconnecting."
+msgstr "Discord terputus. xpire sedang menghubungkan kembali."
 
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Discord is sending a code to your phone."
@@ -2822,8 +2850,8 @@ msgid "Discord voice and its level aren't available on this system yet."
 msgstr "Fitur suara Discord dan tingkatnya belum tersedia di sistem ini."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Discord wants to check you're a person before it links your account. Yapfast opened the check in your browser; linking finishes once it's solved."
-msgstr "Discord ingin memverifikasi bahwa Anda adalah orang sebelum menghubungkan akun Anda. Yapfast membuka verifikasi di browser Anda; penghubungan selesai setelah diselesaikan."
+msgid "Discord wants to check you're a person before it links your account. xpire opened the check in your browser; linking finishes once it's solved."
+msgstr "Discord ingin memverifikasi bahwa Anda adalah orang sebelum menghubungkan akun Anda. xpire membuka verifikasi di browser Anda; penghubungan selesai setelah diselesaikan."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Discord's own app sends the channel's bitrate, 64 kbps unless the server changes it, and at most 384 kbps on a server with three boosts, which is as far as this goes."
@@ -2872,6 +2900,10 @@ msgstr "Tampilkan anggota peran terpisah dari anggota online"
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Display {} as your status"
 msgstr "Tampilkan {} sebagai status Anda"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Do it"
+msgstr ""
 
 #: crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/status.rs
 msgid "Do Not Disturb"
@@ -2922,8 +2954,8 @@ msgid "Drag a handle or use the buttons to change which plugin runs first. Plugi
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/font.rs
-msgid "Draw all of Yapfast in your own font. Code and emoji keep their fonts."
-msgstr "Gambar semua Yapfast dalam font Anda sendiri. Kode dan emoji tetap menggunakan font aslinya."
+msgid "Draw all of xpire in your own font. Code and emoji keep their fonts."
+msgstr "Gambar semua xpire dalam font Anda sendiri. Kode dan emoji tetap menggunakan font aslinya."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Draw role colour gradients"
@@ -3315,6 +3347,18 @@ msgstr "Dikirim ke {}."
 msgid "EXPRESSION"
 msgstr "EKSPRESI"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake messages, edits, typing and a fake DM."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake rows stay on this device and go when xpire closes. Fake typing shows for others. Right-click a message for the fake rows."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake suite"
+msgstr ""
+
 #: crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
 msgid "Favorites"
 msgstr "Favorit"
@@ -3427,6 +3471,18 @@ msgstr "Flute"
 msgid "Fold down"
 msgstr "Lipat ke bawah"
 
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "FOLDER COLOR"
+msgstr ""
+
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "FOLDER NAME"
+msgstr ""
+
+#: crates/yapfast-iced/src/place_menus.rs crates/yapfast-iced/src/server_dialogs.rs
+msgid "Folder settings"
+msgstr ""
+
 #: crates/yapfast-iced/src/forum.rs
 msgid "Follow"
 msgstr "Ikuti"
@@ -3456,8 +3512,8 @@ msgid "Font smoothing"
 msgstr "Peningkatan font"
 
 #: crates/yapfast-iced/src/settings/font.rs
-msgid "Font smoothing changes when Yapfast restarts. Restarting leaves any call."
-msgstr "Peningkatan font berubah saat Yapfast diulang. Pengulangan akan menghapus semua perubahan."
+msgid "Font smoothing changes when xpire restarts. Restarting leaves any call."
+msgstr "Peningkatan font berubah saat xpire diulang. Pengulangan akan menghapus semua perubahan."
 
 #: crates/yapfast-iced/src/settings/font.rs
 msgid "Fonts"
@@ -3492,8 +3548,8 @@ msgid "For Discord's messages, pictures, captchas and the connections calls star
 msgstr "Untuk pesan, gambar, captcha, dan panggilan yang dimulai di Discord."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "For new messages while Yapfast isn't in front. Clicking one opens the conversation."
-msgstr "Untuk pesan baru saat Yapfast tidak aktif. Klik satu membuka percakapan."
+msgid "For new messages while xpire isn't in front. Clicking one opens the conversation."
+msgstr "Untuk pesan baru saat xpire tidak aktif. Klik satu membuka percakapan."
 
 #: crates/yapfast-iced/src/members.rs
 msgid "for {} d"
@@ -3696,8 +3752,8 @@ msgid "GPU encoding is unavailable for this stream. Using H.264 on the CPU."
 msgstr "Enkoding GPU tidak tersedia untuk stream ini. Menggunakan H.264 di CPU."
 
 #: crates/yapfast-iced/src/graphics.rs
-msgid "GPU rendering failed to start, so Yapfast is using software rendering."
-msgstr "Render GPU gagal dimulai, jadi Yapfast menggunakan rendering perangkat lunak."
+msgid "GPU rendering failed to start, so xpire is using software rendering."
+msgstr "Render GPU gagal dimulai, jadi xpire menggunakan rendering perangkat lunak."
 
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gradient"
@@ -3732,16 +3788,16 @@ msgid "Happening now"
 msgstr "Sedang berlangsung"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Hardware acceleration. Off, Yapfast draws on the processor, which uses about half the memory."
-msgstr "Percepatan perangkat keras. Mati, Yapfast menggambar di prosesor, yang menggunakan sekitar setengah dari memori."
+msgid "Hardware acceleration. Off, xpire draws on the processor, which uses about half the memory."
+msgstr "Percepatan perangkat keras. Mati, xpire menggambar di prosesor, yang menggunakan sekitar setengah dari memori."
 
 #: crates/yapfast-iced/src/looks.rs crates/yapfast-iced/src/profile/name_style.rs
 msgid "Headbang"
 msgstr "Headbang"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "Heavy animations stay still, the rest run at up to 30 frames a second and pause while Yapfast isn't focused."
-msgstr "Animasi berat tetap diam, yang lain berjalan hingga 30 frame per detik dan berhenti saat Yapfast tidak fokus."
+msgid "Heavy animations stay still, the rest run at up to 30 frames a second and pause while xpire isn't focused."
+msgstr "Animasi berat tetap diam, yang lain berjalan hingga 30 frame per detik dan berhenti saat xpire tidak fokus."
 
 #: crates/yapfast-iced/src/header.rs crates/yapfast-iced/src/window_bar.rs
 msgid "Help"
@@ -3832,8 +3888,8 @@ msgid "How far the mouse wheel or touchpad moves lists and message fields."
 msgstr "Jarak pergerakan mouse wheel atau touchpad untuk daftar dan field pesan."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "How letter edges are smoothed. Changes take effect after restarting Yapfast."
-msgstr "Bagaimana tepi huruf diluruskan. Perubahan berlaku setelah memulai kembali Yapfast."
+msgid "How letter edges are smoothed. Changes take effect after restarting xpire."
+msgstr "Bagaimana tepi huruf diluruskan. Perubahan berlaku setelah memulai kembali xpire."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "How long your microphone keeps sending after you let go of the key."
@@ -3860,8 +3916,8 @@ msgid "How loud the theme's interface sounds play."
 msgstr "Kecerahan suara antarmuka tema."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "How much data your voice takes. Yapfast sends 128 kbps unless changed."
-msgstr "Berapa banyak data suara yang digunakan. Yapfast mengirimkan 128 kbps kecuali diubah."
+msgid "How much data your voice takes. xpire sends 128 kbps unless changed."
+msgstr "Berapa banyak data suara yang digunakan. xpire mengirimkan 128 kbps kecuali diubah."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "How much of an installed theme runs: every animation, the light ones, or none."
@@ -3880,8 +3936,8 @@ msgid "How much of your desktop shows through the window's background. Text, men
 msgstr "Seberapa besar desktop Anda yang muncul di latar belakang jendela. Teks, menu, dan pop-up tetap padat. 0% adalah jendela padat."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "How much Yapfast writes to its log."
-msgstr "Seberapa banyak data yang ditulis oleh Yapfast ke log."
+msgid "How much xpire writes to its log."
+msgstr "Seberapa banyak data yang ditulis oleh xpire ke log."
 
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "I acknowledge that by transferring ownership of this server to {}, it officially belongs to them."
@@ -4120,8 +4176,8 @@ msgid "It holds whatever Performance is set to."
 msgstr "Menyimpan apa pun yang diatur pada Performa."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, Yapfast encodes on the processor."
-msgstr "Menggunakan hampir tidak ada waktu prosesor dan tampilan lebih baik pada bitrate rendah. Mati, atau tanpa fitur ini, Yapfast melakukan enkoding di prosesor."
+msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, xpire encodes on the processor."
+msgstr "Menggunakan hampir tidak ada waktu prosesor dan tampilan lebih baik pada bitrate rendah. Mati, atau tanpa fitur ini, xpire melakukan enkoding di prosesor."
 
 #: crates/yapfast-iced/src/active_now.rs
 msgid "It's quiet for now..."
@@ -4190,6 +4246,10 @@ msgstr "Bergabunglah dalam panggilan"
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Join thread"
 msgstr "Bergabung dengan thread"
+
+#: crates/yapfast-iced/src/header.rs
+msgid "Join Video Call"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/activity.rs
 msgid "Join Voice"
@@ -4266,6 +4326,10 @@ msgstr "Simpan"
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
 msgid "Keep Current Permissions"
 msgstr "Pertahankan Izin Saat Ini"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keep deleted messages"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Keep Editing"
@@ -4380,8 +4444,8 @@ msgid "Leaving voice..."
 msgstr "Meninggalkan suara..."
 
 #: crates/yapfast-iced/src/dialogs.rs
-msgid "Leaving Yapfast"
-msgstr "Keluar dari Yapfast"
+msgid "Leaving xpire"
+msgstr "Keluar dari xpire"
 
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Less"
@@ -4448,8 +4512,8 @@ msgid "Link again"
 msgstr "Kirim tautan lagi"
 
 #: crates/yapfast-iced/src/settings/pages/discord.rs
-msgid "Link your Discord account to see its servers and DMs in Yapfast, and join its calls. The login stays on this computer."
-msgstr "Hubungkan akun Discord Anda untuk melihat server dan pesan pribadi di Yapfast, serta bergabung dengan panggilan. Login tetap ada di komputer ini."
+msgid "Link your Discord account to see its servers and DMs in xpire, and join its calls. The login stays on this computer."
+msgstr "Hubungkan akun Discord Anda untuk melihat server dan pesan pribadi di xpire, serta bergabung dengan panggilan. Login tetap ada di komputer ini."
 
 #: crates/yapfast-iced/src/accounts.rs crates/yapfast-iced/src/signin.rs
 msgid "Link your Discord account with your phone."
@@ -4466,6 +4530,10 @@ msgstr "Menghubungkan {}. Klik Masuk di ponsel Anda untuk selesai."
 #: crates/yapfast-iced/src/settings/pages/about.rs
 msgid "Links"
 msgstr "Tautan"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."
+msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "List View"
@@ -4767,6 +4835,18 @@ msgstr "Tandai {} sebagai spoiler"
 msgid "Marketplace"
 msgstr "Pasar"
 
+#: crates/yapfast-iced/src/forum.rs
+msgid "Match All"
+msgstr ""
+
+#: crates/yapfast-iced/src/forum.rs
+msgid "Match Some"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Match the application icon to the theme"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "MATRIX ID"
 msgstr "ID MATRIX"
@@ -4932,8 +5012,8 @@ msgid "Messages will not be filtered for sensitive image-based media."
 msgstr "Pesan tidak akan difilter untuk media berbasis gambar yang sensitif."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Messages, names, channels and what you type use Yapfast's own font in every theme."
-msgstr "Pesan, nama, saluran, dan teks yang Anda ketik menggunakan font khusus Yapfast di setiap tema"
+msgid "Messages, names, channels and what you type use xpire's own font in every theme."
+msgstr "Pesan, nama, saluran, dan teks yang Anda ketik menggunakan font khusus xpire di setiap tema"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Mic test"
@@ -5099,7 +5179,7 @@ msgstr "Bisukan notifikasi server"
 msgid "Mute Soundboard"
 msgstr "Nonaktifkan Soundboard"
 
-#: crates/yapfast-iced/src/place_menus.rs
+#: crates/yapfast-iced/src/call/stage/mod.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Mute Stream"
 msgstr "Nonaktifkan Stream"
 
@@ -5152,8 +5232,8 @@ msgid "NAME"
 msgstr "NAMA"
 
 #: crates/yapfast-iced/src/settings/pages/games.rs
-msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first."
-msgstr "Namai permainan berdasarkan eksekusinya, nama file, atau jalur lengkap (Pencarian menemukan satu), dan tampilkan apa setelah bermain. Ini muncul sebelum permainan yang diketahui Yapfast, tetapi kehadiran kaya permainan muncul terlebih dahulu."
+msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games xpire knows, but a game's Rich Presence comes first."
+msgstr "Namai permainan berdasarkan eksekusinya, nama file, atau jalur lengkap (Pencarian menemukan satu), dan tampilkan apa setelah bermain. Ini muncul sebelum permainan yang diketahui xpire, tetapi kehadiran kaya permainan muncul terlebih dahulu."
 
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Nameplate"
@@ -5488,8 +5568,8 @@ msgid "No System Messages"
 msgstr "Tidak ada pesan sistem"
 
 #: crates/yapfast-iced/src/settings/pages/window.rs
-msgid "No system tray is running, so closing the window quits Yapfast."
-msgstr "Tidak ada tray sistem yang berjalan, jadi menutup jendela akan menghentikan Yapfast."
+msgid "No system tray is running, so closing the window quits xpire."
+msgstr "Tidak ada tray sistem yang berjalan, jadi menutup jendela akan menghentikan xpire."
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "No themes yet"
@@ -5502,6 +5582,10 @@ msgstr "Tidak ada acara mendatang"
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Nobody else is in the call yet."
 msgstr "Tidak ada orang lain yang sedang di panggilan ini"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Nobody sees \"typing...\" while you write. You still see theirs."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "NOISE SUPPRESSION"
@@ -5519,7 +5603,7 @@ msgstr "Pengurangan kebisingan dimatikan."
 msgid "Noise suppression strength"
 msgstr "Ketegangan pengurangan kebisingan"
 
-#: crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/sounds.rs
+#: crates/yapfast-iced/src/server_settings/moderation.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/sounds.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "None"
 msgstr "Tidak ada"
 
@@ -5552,8 +5636,8 @@ msgid "Not sending"
 msgstr "Tidak dikirim"
 
 #: crates/yapfast-iced/src/message/mod.rs
-msgid "Not sent yet. Yapfast sends it when the connection returns."
-msgstr "Belum dikirim. Yapfast mengirimkannya saat koneksi kembali."
+msgid "Not sent yet. xpire sends it when the connection returns."
+msgstr "Belum dikirim. xpire mengirimkannya saat koneksi kembali."
 
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Not sent."
@@ -5771,6 +5855,10 @@ msgstr "Online"
 msgid "Only @mentions"
 msgstr "Hanya @sebutan"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Only messages xpire has seen can be kept. Kept rows are written on this device, in xpire's own folder, and shown again after a restart. Hide one from its menu to forget it for good."
+msgstr ""
+
 #: crates/yapfast-iced/src/thread.rs
 msgid "Only people you invite and moderators can see"
 msgstr "Hanya orang yang Anda undang dan moderator yang bisa melihat"
@@ -5800,6 +5888,10 @@ msgid "Only you see the nickname you give a friend. Leave it empty to remove it.
 msgstr "Hanya Anda yang melihat nama panggilan yang diberikan kepada teman. Kosongkan untuk menghapusnya."
 
 #: crates/yapfast-iced/src/person_menu.rs
+msgid "Only you see this nickname. Leave it empty to remove it."
+msgstr ""
+
+#: crates/yapfast-iced/src/person_menu.rs
 msgid "Only you see your note, in Discord too."
 msgstr "Hanya Anda yang melihat catatan Anda, bahkan di Discord."
 
@@ -5820,8 +5912,8 @@ msgid "Open chat"
 msgstr "Buka obrolan"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Open Discord links in Yapfast"
-msgstr "Buka tautan Discord di Yapfast"
+msgid "Open Discord links in xpire"
+msgstr "Buka tautan Discord di xpire"
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Open GIF picker"
@@ -5876,8 +5968,8 @@ msgid "Open Voice"
 msgstr "Buka Suara"
 
 #: src/tray.rs
-msgid "Open Yapfast"
-msgstr "Buka Yapfast"
+msgid "Open xpire"
+msgstr "Buka xpire"
 
 #: crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "Optional emoji"
@@ -5892,8 +5984,8 @@ msgid "Other people's profiles"
 msgstr "Profil orang lain"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Other sounds are sent when they're 18 dB louder still. The bar is your microphone after noise suppression and at its volume, as Yapfast hears it to decide."
-msgstr "Suara lain dikirim saat 18 dB lebih keras. Garis ini adalah mikrofon Anda setelah pengurangan kebisingan dan pada volume, seperti yang diperhatikan Yapfast untuk menentukan."
+msgid "Other sounds are sent when they're 18 dB louder still. The bar is your microphone after noise suppression and at its volume, as xpire hears it to decide."
+msgstr "Suara lain dikirim saat 18 dB lebih keras. Garis ini adalah mikrofon Anda setelah pengurangan kebisingan dan pada volume, seperti yang diperhatikan xpire untuk menentukan."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Others still show here when they type."
@@ -6013,8 +6105,8 @@ msgid_plural "Permissions: {n} permissions enabled"
 msgstr[0] "Izin aktif: {n}"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "Pick a colour or a picture and Yapfast works out the rest, keeping text readable. Then shape it: message style, corners, fonts, glass. It's saved with your themes, and Export makes it a package you can share."
-msgstr "Pilih warna atau gambar, lalu Yapfast mengatur sisanya agar teks tetap terbaca. Kemudian bentuknya: gaya pesan, sudut, font, kaca. Disimpan bersama tema Anda, dan Ekspor membuat paket yang bisa dibagikan."
+msgid "Pick a colour or a picture and xpire works out the rest, keeping text readable. Then shape it: message style, corners, fonts, glass. It's saved with your themes, and Export makes it a package you can share."
+msgstr "Pilih warna atau gambar, lalu xpire mengatur sisanya agar teks tetap terbaca. Kemudian bentuknya: gaya pesan, sudut, font, kaca. Disimpan bersama tema Anda, dan Ekspor membuat paket yang bisa dibagikan."
 
 #: crates/yapfast-iced/src/picker/emoji.rs
 msgid "Pick an emoji for your message."
@@ -6676,7 +6768,7 @@ msgstr "Atur ulang avatar"
 msgid "Reset Banner"
 msgstr "Reset Banner"
 
-#: crates/yapfast-iced/src/settings/font.rs
+#: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/settings/font.rs
 msgid "Reset to default"
 msgstr "Kembalikan ke default"
 
@@ -6689,8 +6781,8 @@ msgid "RESOLVING INVITE"
 msgstr "MEMRESOLVIKAN INVITASI"
 
 #: src/tray.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/advanced.rs
-msgid "Restart Yapfast"
-msgstr "Restart Yapfast"
+msgid "Restart xpire"
+msgstr "Restart xpire"
 
 #: src/desktop.rs
 msgid "Restarting…"
@@ -6709,8 +6801,8 @@ msgid "Retry saved session"
 msgstr "Coba sesi yang disimpan"
 
 #: crates/yapfast-iced/src/call/popout.rs
-msgid "Return to Yapfast"
-msgstr "Kembali ke Yapfast"
+msgid "Return to xpire"
+msgstr "Kembali ke xpire"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Revert"
@@ -7164,6 +7256,10 @@ msgstr "Matikan suara di server"
 msgid "Server Discovery"
 msgstr "Temukan Server"
 
+#: crates/yapfast-iced/src/server_dialogs.rs
+msgid "Server Folder"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "SERVER INVITE BACKGROUND"
 msgstr "Latar belakang undangan server"
@@ -7453,8 +7549,8 @@ msgid "Sign in"
 msgstr "Masuk"
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Sign in to Yapfast"
-msgstr "Masuk ke Yapfast"
+msgid "Sign in to xpire"
+msgstr "Masuk ke xpire"
 
 #: crates/yapfast-iced/src/signin.rs
 msgid "Sign in with your Matrix password. Single sign-on isn't available yet."
@@ -7465,16 +7561,20 @@ msgid "Sign out"
 msgstr "Keluar"
 
 #: crates/yapfast-iced/src/settings/pages/account.rs
-msgid "Sign out of Yapfast"
-msgstr "Keluar dari Yapfast"
+msgid "Sign out of xpire"
+msgstr "Keluar dari xpire"
 
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "SIGNALS"
 msgstr "SINYAL"
 
 #: crates/yapfast-iced/src/settings/pages/discord.rs
-msgid "Signs Yapfast out of Discord on this computer."
-msgstr "Mengakhiri koneksi Yapfast dari Discord di komputer ini."
+msgid "Signs xpire out of Discord on this computer."
+msgstr "Mengakhiri koneksi xpire dari Discord di komputer ini."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Silent typing"
+msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Skip"
@@ -7529,8 +7629,8 @@ msgid "Some networks that block calls let them through after a few small packets
 msgstr "Beberapa jaringan yang memblokir panggilan memungkinkan mereka melalui setelah beberapa paket kecil"
 
 #: crates/yapfast-iced/src/settings/pages/games.rs
-msgid "Some programs Yapfast takes for games aren't. Name one by its executable, a file name or a full path (Browse finds one), or by the name shown after Playing, and it isn't shown as the game you play."
-msgstr "Beberapa program yang dianggap Yapfast sebagai game sebenarnya bukan. Sebutkan satu dengan nama eksekusi, nama file, atau jalur lengkap (Browse mencari satu), atau dengan nama yang muncul setelah Playing, dan tidak ditampilkan sebagai game yang dimainkan."
+msgid "Some programs xpire takes for games aren't. Name one by its executable, a file name or a full path (Browse finds one), or by the name shown after Playing, and it isn't shown as the game you play."
+msgstr "Beberapa program yang dianggap xpire sebagai game sebenarnya bukan. Sebutkan satu dengan nama eksekusi, nama file, atau jalur lengkap (Browse mencari satu), atau dengan nama yang muncul setelah Playing, dan tidak ditampilkan sebagai game yang dimainkan."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Some routers or internet service providers may misbehave when this is set. Takes effect when you rejoin the call."
@@ -7709,12 +7809,12 @@ msgid "Start watching multiple streams"
 msgstr "Mulai mengawasi beberapa stream"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Start Yapfast in the background, out of your way."
-msgstr "Mulai Yapfast di latar belakang, di luar jangkauan Anda."
+msgid "Start xpire in the background, out of your way."
+msgstr "Mulai xpire di latar belakang, di luar jangkauan Anda."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Start Yapfast minimized"
-msgstr "Mulai Yapfast dalam keadaan minimum"
+msgid "Start xpire minimized"
+msgstr "Mulai xpire dalam keadaan minimum"
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Started by "
@@ -7733,8 +7833,8 @@ msgid "Starting the conversation..."
 msgstr "Memulai percakapan..."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Starting Yapfast while it runs opens another Yapfast, with its own window and tray icon."
-msgstr "Memulai Yapfast saat sudah berjalan akan membuka Yapfast lainnya, dengan jendela dan ikon tray yang terpisah."
+msgid "Starting xpire while it runs opens another xpire, with its own window and tray icon."
+msgstr "Memulai xpire saat sudah berjalan akan membuka xpire lainnya, dengan jendela dan ikon tray yang terpisah."
 
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Starting your camera..."
@@ -7861,8 +7961,8 @@ msgid "Such as avatars and profile banners."
 msgstr "Seperti avatar dan banner profil."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Such as their own noise suppression. Off, Yapfast skips them, as they can muffle your voice on top of Yapfast's. Turn it on if your microphone sounds worse without them, as some laptop microphones can."
-msgstr "Seperti penekanan kebisingan mereka sendiri. Mati, Yapfast melewatinya, karena bisa memperburuk suara Anda di atas penekanan Yapfast. Nyalakan jika mikrofon Anda terdengar lebih buruk tanpa fitur ini, karena beberapa mikrofon laptop bisa."
+msgid "Such as their own noise suppression. Off, xpire skips them, as they can muffle your voice on top of xpire's. Turn it on if your microphone sounds worse without them, as some laptop microphones can."
+msgstr "Seperti penekanan kebisingan mereka sendiri. Mati, xpire melewatinya, karena bisa memperburuk suara Anda di atas penekanan xpire. Nyalakan jika mikrofon Anda terdengar lebih buruk tanpa fitur ini, karena beberapa mikrofon laptop bisa."
 
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Suppress @everyone and @here"
@@ -7895,6 +7995,10 @@ msgstr "Ganti saluran suara"
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Switch voice channel?"
 msgstr "Beralih ke channel suara?"
+
+#: crates/yapfast-iced/src/call/dm.rs
+msgid "Switch with your camera on?"
+msgstr ""
 
 #: crates/yapfast-core/src/emoji.rs
 msgid "Symbols"
@@ -7931,6 +8035,10 @@ msgstr "Bahasa sistem"
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "SYSTEM MESSAGES CHANNEL"
 msgstr "Saluran pesan sistem"
+
+#: crates/yapfast-iced/src/forum.rs
+msgid "TAG MATCHING"
+msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "TAGS"
@@ -8085,8 +8193,8 @@ msgid "The frost's light wash over the blur."
 msgstr "Cahaya es menyentuh ke kabur."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "The instrument Yapfast's sounds play on."
-msgstr "Alat suara yang dimainkan oleh Yapfast."
+msgid "The instrument xpire's sounds play on."
+msgstr "Alat suara yang dimainkan oleh xpire."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The keys you hold while you talk."
@@ -8144,6 +8252,10 @@ msgstr "Versi baru tidak bisa dijalankan: {}."
 msgid "The new version's start-up check took too long."
 msgstr "Pengecekan startup versi baru terlalu lama."
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "The oldest kept rows go past this many."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The order of the day, month and year."
 msgstr "Urutan hari, bulan, dan tahun."
@@ -8180,6 +8292,10 @@ msgstr "Jumlah rincian rilis terlalu besar, tidak mungkin benar."
 msgid "The release's sums aren't text."
 msgstr "Rangkuman rilis tidak berbentuk teks."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The same switch as Messages' typing one, said the other way round."
+msgstr ""
+
 #: crates/yapfast-iced/src/custom_sounds.rs
 msgid "The selected file {}."
 msgstr "File yang dipilih {}."
@@ -8209,8 +8325,8 @@ msgid "The theme's art, colours and layout stay."
 msgstr "Seni, warna, dan tata letak tema tetap."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "The theme's sounds for messages, mentions and calls, in place of Yapfast's."
-msgstr "Suara tema untuk pesan, disebutkan, dan panggilan, menggantikan Yapfast."
+msgid "The theme's sounds for messages, mentions and calls, in place of xpire's."
+msgstr "Suara tema untuk pesan, disebutkan, dan panggilan, menggantikan xpire."
 
 #: src/update/install.rs
 msgid "The update stopped partway."
@@ -8257,8 +8373,8 @@ msgid "Themes"
 msgstr "Tema"
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "Themes restyle Yapfast: its colours, fonts, shapes, art and sounds. A theme is data, never code, and you see what one changes before it's installed."
-msgstr "Tema: mengubah warna, font, bentuk, seni, dan suara Yapfast. Tema adalah data, bukan kode, dan Anda melihat perubahan sebelum tema itu diinstal."
+msgid "Themes restyle xpire: its colours, fonts, shapes, art and sounds. A theme is data, never code, and you see what one changes before it's installed."
+msgstr "Tema: mengubah warna, font, bentuk, seni, dan suara xpire. Tema adalah data, bukan kode, dan Anda melihat perubahan sebelum tema itu diinstal."
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "THEMES THAT COULDN'T BE OPENED"
@@ -8301,8 +8417,8 @@ msgid "There's no Windows installer for this version yet."
 msgstr "Belum ada installer Windows untuk versi ini."
 
 #: crates/yapfast-iced/src/forward.rs
-msgid "There's nowhere to forward to yet. Yapfast forwards Matrix messages only into encrypted conversations."
-msgstr "Belum ada tempat untuk ditransfer. Yapfast hanya mentransfer pesan Matrix ke percakapan terenkripsi."
+msgid "There's nowhere to forward to yet. xpire forwards Matrix messages only into encrypted conversations."
+msgstr "Belum ada tempat untuk ditransfer. xpire hanya mentransfer pesan Matrix ke percakapan terenkripsi."
 
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "These are accounts from other platforms. Connecting them here can unlock new features on Discord, like the ability to share what you're currently listening to, get paid safely and securely, and more."
@@ -8329,8 +8445,8 @@ msgid "They play when pointed at, as in Discord. Off, they hold still."
 msgstr "Mereka berputar saat disentuh, seperti di Discord. Mati, mereka tetap diam."
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
-msgid "They stay installed, but Yapfast won't use files it can't check."
-msgstr "Mereka tetap terinstal, tetapi Yapfast tidak akan menggunakan file yang tidak bisa diperiksa."
+msgid "They stay installed, but xpire won't use files it can't check."
+msgstr "Mereka tetap terinstal, tetapi xpire tidak akan menggunakan file yang tidak bisa diperiksa."
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "They'll land in {}."
@@ -8349,8 +8465,8 @@ msgid "This channel doesn't have any pinned messages yet."
 msgstr "Saluran ini belum memiliki pesan yang dipinjam."
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
-msgid "This channel is unencrypted. Yapfast only joins encrypted voice channels."
-msgstr "Saluran ini tidak terenkripsi. Yapfast hanya bergabung dengan saluran suara yang terenkripsi."
+msgid "This channel is unencrypted. xpire only joins encrypted voice channels."
+msgstr "Saluran ini tidak terenkripsi. xpire hanya bergabung dengan saluran suara yang terenkripsi."
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "This conversation doesn't have any pinned messages yet."
@@ -8365,8 +8481,8 @@ msgid "This device"
 msgstr "Perangkat ini"
 
 #: crates/yapfast-iced/src/bot_modal.rs
-msgid "This form has a part Yapfast can't fill yet. Use it in Discord."
-msgstr "Form ini memiliki bagian yang belum bisa diisi oleh Yapfast. Gunakan di Discord."
+msgid "This form has a part xpire can't fill yet. Use it in Discord."
+msgstr "Form ini memiliki bagian yang belum bisa diisi oleh xpire. Gunakan di Discord."
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "This group has no room for more."
@@ -8583,6 +8699,10 @@ msgstr "Terlalu panjang sebanyak {}"
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Toon"
 msgstr "Toon"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Tracking parameters come out of links in messages you send."
+msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Transfer Group Ownership"
@@ -9108,6 +9228,10 @@ msgstr "Gunakan ikon aplikasi di tray"
 msgid "Use the system title bar"
 msgstr "Gunakan bar judul sistem"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Use the xpire icon for themes without a matching icon."
+msgstr ""
+
 #: crates/yapfast-core/src/application/channel_settings/permissions.rs crates/yapfast-core/src/application/server_settings/audit_log.rs crates/yapfast-core/src/application/server_settings/permissions.rs
 msgid "Use Voice Activity"
 msgstr "Gunakan Aktivitas Suara"
@@ -9121,8 +9245,8 @@ msgid "Use your existing Matrix account."
 msgstr "Gunakan akun Matrix Anda yang sudah ada"
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Use your Matrix recovery key, or verify Yapfast in another client and check again."
-msgstr "Gunakan kunci pemulihan Matrix Anda, atau verifikasi Yapfast di klien lain dan cek kembali"
+msgid "Use your Matrix recovery key, or verify xpire in another client and check again."
+msgstr "Gunakan kunci pemulihan Matrix Anda, atau verifikasi xpire di klien lain dan cek kembali"
 
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Use your password"
@@ -9412,10 +9536,6 @@ msgstr "Kita telah mencari dengan teliti. Sayangnya, tidak ditemukan hasil."
 msgid "Wear headphones, or it echoes."
 msgstr "Gunakan headphone, agar tidak terdengar kembali."
 
-#: crates/yapfast-iced/src/settings/pages/about.rs
-msgid "Website"
-msgstr "Website"
-
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Welcome to"
 msgstr "Selamat datang di"
@@ -9493,8 +9613,8 @@ msgid "Which helps when you write apps that use the Discord API."
 msgstr "Yang membantu saat Anda membuat aplikasi yang menggunakan API Discord."
 
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
-msgid "While Yapfast is focused"
-msgstr "Saat Yapfast berfokus"
+msgid "While xpire is focused"
+msgstr "Saat xpire berfokus"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Whispers and shouts still come through as they are."
@@ -9517,8 +9637,8 @@ msgid "With a message's menu open, 1 to 4 add the four reactions at its top."
 msgstr "Saat menu pesan terbuka, 1 hingga 4 menambahkan emosi reaksi di bagian atas."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "With a notification, until you come back to Yapfast."
-msgstr "Dengan notifikasi, hingga Anda kembali ke Yapfast."
+msgid "With a notification, until you come back to xpire."
+msgstr "Dengan notifikasi, hingga Anda kembali ke xpire."
 
 #: crates/yapfast-iced/src/active_now.rs
 msgid "with {}"
@@ -9536,113 +9656,117 @@ msgstr "Tulis balasan"
 msgid "Write your answer..."
 msgstr "Tulis jawaban Anda..."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "xpire"
+msgstr ""
+
 #: crates/yapfast-iced/src/bot_modal.rs
-msgid "Yapfast can't fill this part yet."
-msgstr "Yapfast belum bisa mengisi bagian ini."
+msgid "xpire can't fill this part yet."
+msgstr "xpire belum bisa mengisi bagian ini."
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast can't play your voice back."
-msgstr "Yapfast tidak bisa memutar suara Anda kembali."
+msgid "xpire can't play your voice back."
+msgstr "xpire tidak bisa memutar suara Anda kembali."
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast can't read this microphone."
-msgstr "Yapfast tidak bisa membaca mikrofon ini."
+msgid "xpire can't read this microphone."
+msgstr "xpire tidak bisa membaca mikrofon ini."
 
 #: crates/yapfast-iced/src/call/popups/device.rs crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast can't read this microphone. Check that it's connected, or choose another."
-msgstr "Yapfast tidak dapat membaca mikrofon ini. Periksa koneksi atau pilih yang lain."
+msgid "xpire can't read this microphone. Check that it's connected, or choose another."
+msgstr "xpire tidak dapat membaca mikrofon ini. Periksa koneksi atau pilih yang lain."
 
 #: crates/yapfast-iced/src/components.rs
-msgid "Yapfast can't show this part of the message yet."
-msgstr "Yapfast belum bisa menampilkan bagian pesan ini."
+msgid "xpire can't show this part of the message yet."
+msgstr "xpire belum bisa menampilkan bagian pesan ini."
 
 #: src/keybinds.rs
-msgid "Yapfast can't watch keys in other apps on this system yet"
-msgstr "Yapfast belum bisa menonton tombol di aplikasi lain di sistem ini belum"
+msgid "xpire can't watch keys in other apps on this system yet"
+msgstr "xpire belum bisa menonton tombol di aplikasi lain di sistem ini belum"
 
 #: src/update/install.rs
-msgid "Yapfast can't write to its own folder."
-msgstr "Yapfast tidak dapat menulis ke folder sendiri."
+msgid "xpire can't write to its own folder."
+msgstr "xpire tidak dapat menulis ke folder sendiri."
 
 #: src/update/install.rs
-msgid "Yapfast can't write to the AppImage's folder."
-msgstr "Yapfast tidak dapat menulis ke folder AppImage."
+msgid "xpire can't write to the AppImage's folder."
+msgstr "xpire tidak dapat menulis ke folder AppImage."
 
 #: src/keybinds.rs
-msgid "Yapfast couldn't watch keys in other apps"
-msgstr "Yapfast tidak bisa memantau tombol di aplikasi lain"
+msgid "xpire couldn't watch keys in other apps"
+msgstr "xpire tidak bisa memantau tombol di aplikasi lain"
 
 #: crates/yapfast-iced/src/settings/pages/window.rs
-msgid "Yapfast doesn't open when your computer starts."
-msgstr "Yapfast tidak membuka saat komputer dimulai."
+msgid "xpire doesn't open when your computer starts."
+msgstr "xpire tidak membuka saat komputer dimulai."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Yapfast forgot this login locally without asking Discord to sign out the original app."
-msgstr "Yapfast menghapus data login ini dari perangkat tanpa meminta Discord untuk mengeluarkanmu dari aplikasi asal."
+msgid "xpire forgot this login locally without asking Discord to sign out the original app."
+msgstr "xpire menghapus data login ini dari perangkat tanpa meminta Discord untuk mengeluarkanmu dari aplikasi asal."
 
 #: src/update/install.rs
-msgid "Yapfast has no folder."
-msgstr "Yapfast tidak memiliki folder."
+msgid "xpire has no folder."
+msgstr "xpire tidak memiliki folder."
 
 #: crates/yapfast-iced/src/info_cards.rs
-msgid "Yapfast hasn't seen anyone with this role yet."
-msgstr "Yapfast belum melihat orang dengan peran ini."
+msgid "xpire hasn't seen anyone with this role yet."
+msgstr "xpire belum melihat orang dengan peran ini."
 
 #: crates/yapfast-iced/src/settings/pages/account.rs
-msgid "Yapfast is offline"
-msgstr "Yapfast tidak aktif"
+msgid "xpire is offline"
+msgstr "xpire tidak aktif"
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast isn't detecting any input from your mic."
-msgstr "Yapfast tidak mendeteksi input dari mikrofon Anda."
+msgid "xpire isn't detecting any input from your mic."
+msgstr "xpire tidak mendeteksi input dari mikrofon Anda."
 
 #: crates/yapfast-iced/src/signin.rs
-msgid "Yapfast keeps your login in the system keyring, and none is running. It can keep it in a file that only your user can read instead."
-msgstr "Yapfast mempertahankan login Anda di sistem keyring, dan tidak ada yang berjalan. Ini bisa menyimpannya dalam file yang hanya bisa dibaca oleh pengguna Anda saja."
+msgid "xpire keeps your login in the system keyring, and none is running. It can keep it in a file that only your user can read instead."
+msgstr "xpire mempertahankan login Anda di sistem keyring, dan tidak ada yang berjalan. Ini bisa menyimpannya dalam file yang hanya bisa dibaca oleh pengguna Anda saja."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Yapfast looks for games among the programs running, and on Linux takes the Rich Presence games send."
-msgstr "Yapfast mencari game di program yang berjalan, dan di Linux mengambil game Rich Presence yang dikirim."
+msgid "xpire looks for games among the programs running, and on Linux takes the Rich Presence games send."
+msgstr "xpire mencari game di program yang berjalan, dan di Linux mengambil game Rich Presence yang dikirim."
 
 #: src/keybinds.rs
-msgid "Yapfast lost the X server's keys"
-msgstr "Yapfast kehilangan kunci server X"
+msgid "xpire lost the X server's keys"
+msgstr "xpire kehilangan kunci server X"
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast sends your microphone only while you hold a key."
-msgstr "Yapfast mengirimkan mikrofon Anda hanya saat Anda menekan tombol."
+msgid "xpire sends your microphone only while you hold a key."
+msgstr "xpire mengirimkan mikrofon Anda hanya saat Anda menekan tombol."
 
 #: crates/yapfast-iced/src/settings/voice.rs
-msgid "Yapfast sends your voice when it hears you speak."
-msgstr "Yapfast mengirimkan suara Anda saat mendengar Anda berbicara."
+msgid "xpire sends your voice when it hears you speak."
+msgstr "xpire mengirimkan suara Anda saat mendengar Anda berbicara."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Yapfast sends your voice when it's louder than the handle."
-msgstr "Yapfast mengirim suara Anda saat suaranya lebih kuat dari handle."
+msgid "xpire sends your voice when it's louder than the handle."
+msgstr "xpire mengirim suara Anda saat suaranya lebih kuat dari handle."
 
 #: crates/yapfast-iced/src/settings/pages/advanced.rs
-msgid "Yapfast switches to the GPU when it restarts. Restarting leaves any call."
-msgstr "Yapfast beralih ke GPU saat diulang. Pengulangan akan menghentikan panggilan."
+msgid "xpire switches to the GPU when it restarts. Restarting leaves any call."
+msgstr "xpire beralih ke GPU saat diulang. Pengulangan akan menghentikan panggilan."
 
 #: crates/yapfast-iced/src/settings/pages/advanced.rs
-msgid "Yapfast switches to the processor when it restarts. Restarting leaves any call."
-msgstr "Yapfast beralih ke prosesor saat diulang. Pengulangan akan menghentikan panggilan."
+msgid "xpire switches to the processor when it restarts. Restarting leaves any call."
+msgstr "xpire beralih ke prosesor saat diulang. Pengulangan akan menghentikan panggilan."
 
 #: crates/yapfast-iced/src/settings/appearance.rs
-msgid "Yapfast theme"
-msgstr "Tema Yapfast"
+msgid "xpire theme"
+msgstr "Tema xpire"
 
 #: crates/yapfast-iced/src/updates.rs
-msgid "Yapfast {} is available"
-msgstr "Yapfast {} tersedia"
+msgid "xpire {} is available"
+msgstr "xpire {} tersedia"
 
 #: crates/yapfast-iced/src/settings/updates.rs
-msgid "Yapfast {} is available."
-msgstr "Yapfast {} tersedia."
+msgid "xpire {} is available."
+msgstr "xpire {} tersedia."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Yapfast's voice processing hears one channel, so stereo goes out raw. Others hear stereo in Discord's desktop app and Yapfast. The browser and phones may play it as mono."
-msgstr "Proses suara Yapfast mendengar satu saluran, jadi stereo akan keluar secara mentah. Orang lain mendengar stereo di aplikasi desktop Discord dan Yapfast. Browser dan ponsel mungkin memutar dalam mono."
+msgid "xpire's voice processing hears one channel, so stereo goes out raw. Others hear stereo in Discord's desktop app and xpire. The browser and phones may play it as mono."
+msgstr "Proses suara xpire mendengar satu saluran, jadi stereo akan keluar secara mentah. Orang lain mendengar stereo di aplikasi desktop Discord dan xpire. Browser dan ponsel mungkin memutar dalam mono."
 
 #: crates/yapfast-iced/src/settings/pages/language_time.rs
 msgid "Year-Month-Day"
@@ -9738,8 +9862,8 @@ msgid "You haven't blocked anyone."
 msgstr "Anda belum memblokir siapa pun."
 
 #: crates/yapfast-iced/src/settings/updates.rs
-msgid "You installed Yapfast with {}, so update it there."
-msgstr "Anda menginstal Yapfast dengan {}, jadi perbarui di sana."
+msgid "You installed xpire with {}, so update it there."
+msgstr "Anda menginstal xpire dengan {}, jadi perbarui di sana."
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "You leave the call"
@@ -9854,12 +9978,12 @@ msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "ANDA DIUNDANG, TAPI"
 
 #: src/keybinds.rs
-msgid "Your desktop doesn't offer Yapfast global shortcuts"
-msgstr "Komputer Anda tidak mendukung singkatan global Yapfast"
+msgid "Your desktop doesn't offer xpire global shortcuts"
+msgstr "Komputer Anda tidak mendukung singkatan global xpire"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Your desktop draws the window's title bar and buttons. Off, Yapfast draws its own."
-msgstr "Aplikasi desktop Anda menggambar bar judul dan tombol jendela. Mati, Yapfast menggambar sendiri."
+msgid "Your desktop draws the window's title bar and buttons. Off, xpire draws its own."
+msgstr "Aplikasi desktop Anda menggambar bar judul dan tombol jendela. Mati, xpire menggambar sendiri."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your Discord account keeps this setting, so it's the same in Discord's apps."
@@ -10241,8 +10365,8 @@ msgid "{} left"
 msgstr "{} tersisa"
 
 #: src/desktop.rs
-msgid "{} MB. Yapfast restarts when it's done."
-msgstr "{} MB. Yapfast akan dijalankan kembali saat selesai."
+msgid "{} MB. xpire restarts when it's done."
+msgstr "{} MB. xpire akan dijalankan kembali saat selesai."
 
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "{} Member"

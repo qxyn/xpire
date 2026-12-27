@@ -659,14 +659,14 @@ fn the_preview_says_so_and_a_notice_shows_until_dismissed() {
         "Local preview: sample data. Nothing leaves this computer."
     ));
     change(&mut app, |state| {
-        state.notice = Some("Discord asked Yapfast to slow down.".into());
+        state.notice = Some("Discord asked xpire to slow down.".into());
     });
-    assert!(shows(&app, "Discord asked Yapfast to slow down."));
+    assert!(shows(&app, "Discord asked xpire to slow down."));
     interact(&mut app, |ui| {
         ui.click("Dismiss").expect("Dismiss");
     });
     assert!(app.client.state().notice.is_none());
-    assert!(!shows(&app, "Discord asked Yapfast to slow down."));
+    assert!(!shows(&app, "Discord asked xpire to slow down."));
 }
 
 #[test]

@@ -248,7 +248,7 @@ mod linux {
             Ok(handle) => handle,
             Err(error) => {
                 online.store(false, Ordering::Relaxed);
-                tracing::info!(%error, "no tray icon; closing the window quits Yapfast");
+                tracing::info!(%error, "no tray icon; closing the window quits xpire");
                 return;
             }
         };
@@ -288,7 +288,7 @@ mod linux {
 
     impl ksni::Tray for Item {
         fn id(&self) -> String {
-            "yapfast".into()
+            "xpire".into()
         }
 
         fn title(&self) -> String {
@@ -328,13 +328,13 @@ mod linux {
                 }
                 .into()
             };
-            let mut menu = vec![item(tr("Open Yapfast"), Choice::Open)];
+            let mut menu = vec![item(tr("Open xpire"), Choice::Open)];
             if self.shown.call {
                 menu.push(item(tr("Disconnect"), Choice::Disconnect));
             }
             menu.push(MenuItem::Separator);
             menu.push(item(tr("Check for updates"), Choice::CheckForUpdates));
-            menu.push(item(tr("Restart Yapfast"), Choice::Restart));
+            menu.push(item(tr("Restart xpire"), Choice::Restart));
             menu.push(MenuItem::Separator);
             menu.push(item(tr("Quit"), Choice::Quit));
             menu
@@ -436,7 +436,7 @@ mod windows {
                 let class = WNDCLASSW {
                     lpfnWndProc: Some(procedure),
                     hInstance: instance,
-                    lpszClassName: w!("YapfastTray"),
+                    lpszClassName: w!("xpireTray"),
                     ..std::mem::zeroed()
                 };
                 RegisterClassW(&class);
@@ -444,8 +444,8 @@ mod windows {
                 // which wouldn't hear that Explorer restarted.
                 let window = CreateWindowExW(
                     0,
-                    w!("YapfastTray"),
-                    wide(tr("Open Yapfast")).as_ptr(),
+                    w!("xpireTray"),
+                    wide(tr("Open xpire")).as_ptr(),
                     WS_OVERLAPPED,
                     0,
                     0,
@@ -475,7 +475,7 @@ mod windows {
                 }
                 let added = notify(NIM_ADD, &data);
                 if !added {
-                    tracing::info!("no notification area; closing the window quits Yapfast");
+                    tracing::info!("no notification area; closing the window quits xpire");
                 }
                 ICON.set(Some(Icon {
                     data,
@@ -612,7 +612,7 @@ mod windows {
                     ..std::mem::zeroed()
                 },
             );
-            AppendMenuW(menu, MF_STRING, OPEN, wide(tr("Open Yapfast")).as_ptr());
+            AppendMenuW(menu, MF_STRING, OPEN, wide(tr("Open xpire")).as_ptr());
             if call {
                 AppendMenuW(menu, MF_STRING, DISCONNECT, wide(tr("Disconnect")).as_ptr());
             }
@@ -623,12 +623,7 @@ mod windows {
                 CHECK_FOR_UPDATES,
                 wide(tr("Check for updates")).as_ptr(),
             );
-            AppendMenuW(
-                menu,
-                MF_STRING,
-                RESTART,
-                wide(tr("Restart Yapfast")).as_ptr(),
-            );
+            AppendMenuW(menu, MF_STRING, RESTART, wide(tr("Restart xpire")).as_ptr());
             AppendMenuW(menu, MF_SEPARATOR, 0, std::ptr::null());
             AppendMenuW(menu, MF_STRING, QUIT, wide(tr("Quit")).as_ptr());
             SetMenuDefaultItem(menu, OPEN as u32, 0);

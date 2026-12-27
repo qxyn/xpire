@@ -1,6 +1,6 @@
 // Yapfast's icon, which Explorer shows for yapfast.exe and its shortcuts, and the
 // window loads by its number (src/icon.rs). scripts/make-windows-icon draws it.
-1 ICON "../../assets/icons/app/yapfast.ico"
+1 ICON "../../assets/icons/app/xpire.ico"
 
 // RT_MANIFEST, CREATEPROCESS_MANIFEST_RESOURCE_ID.
 1 24 "yapfast.manifest"
@@ -14,11 +14,11 @@ BEGIN
     BEGIN
         BLOCK "040904B0"
         BEGIN
-            VALUE "FileDescription", "Yapfast\0"
+            VALUE "FileDescription", "xpire\0"
             VALUE "FileVersion", "@VERSION_STRING@\0"
-            VALUE "ProductName", "Yapfast\0"
+            VALUE "ProductName", "xpire\0"
             VALUE "ProductVersion", "@VERSION_STRING@\0"
-            VALUE "OriginalFilename", "yapfast.exe\0"
+            VALUE "OriginalFilename", "xpire.exe\0"
         END
     END
     BLOCK "VarFileInfo"

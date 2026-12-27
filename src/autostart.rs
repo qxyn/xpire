@@ -208,8 +208,8 @@ mod linux {
             .map(|argument| desktop_entry::quoted(argument))
             .collect();
         let text = format!(
-            "[Desktop Entry]\nType=Application\nName=Yapfast\n\
-             Comment=Starts Yapfast when you sign in\n\
+            "[Desktop Entry]\nType=Application\nName=xpire\n\
+             Comment=Starts xpire when you sign in\n\
              Exec={}\nIcon={}\nTerminal=false\nX-GNOME-Autostart-enabled=true\n",
             exec.join(" "),
             crate::icon::APP_ID,
@@ -226,7 +226,7 @@ mod linux {
             let config = tempfile::tempdir().unwrap();
             assert_eq!(entry_mode(config.path()), Autostart::Off);
             let command = [
-                "/opt/Yapfast Builds/yapfast".to_owned(),
+                "/opt/xpire Builds/yapfast".to_owned(),
                 "--background".to_owned(),
                 "--data-dir".to_owned(),
                 "/home/a/100% $data".to_owned(),
@@ -235,9 +235,9 @@ mod linux {
             assert_eq!(entry_mode(config.path()), Autostart::Tray);
             let text = std::fs::read_to_string(entry(config.path())).unwrap();
             assert!(text.contains(
-                r#"Exec="/opt/Yapfast Builds/yapfast" --background --data-dir "/home/a/100%% \$data""#
+                r#"Exec="/opt/xpire Builds/yapfast" --background --data-dir "/home/a/100%% \$data""#
             ));
-            assert!(text.contains("Name=Yapfast\n"));
+            assert!(text.contains("Name=xpire\n"));
         }
 
         #[test]
@@ -401,7 +401,7 @@ mod windows {
             remove().unwrap();
             assert_eq!(mode(), Autostart::Off);
             write(&[
-                r"C:\Program Files\Yapfast\yapfast.exe".into(),
+                r"C:\Program Files\xpire\yapfast.exe".into(),
                 "--background".into(),
             ])
             .unwrap();
@@ -416,7 +416,7 @@ mod windows {
                 .collect();
             assert_eq!(
                 String::from_utf16(&text).unwrap(),
-                r#""C:\Program Files\Yapfast\yapfast.exe" --background"#
+                r#""C:\Program Files\xpire\yapfast.exe" --background"#
             );
             // Task Manager turns it off with an odd first byte.
             let disabled = [3u8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
@@ -471,11 +471,11 @@ mod tests {
         use super::{Autostart, command_mode};
 
         assert_eq!(
-            command_mode(r#""C:\Program Files\Yapfast\yapfast.exe" --background"#),
+            command_mode(r#""C:\Program Files\xpire\yapfast.exe" --background"#),
             Autostart::Tray,
         );
         assert_eq!(
-            command_mode(r#""/opt/Yapfast \"local\"/yapfast" --background --data-dir /tmp/data"#),
+            command_mode(r#""/opt/xpire \"local\"/yapfast" --background --data-dir /tmp/data"#),
             Autostart::Tray,
         );
         assert_eq!(
@@ -488,8 +488,8 @@ mod tests {
     fn quotes_windows_arguments_as_windows_splits_them() {
         assert_eq!(windows_argument("--background"), "--background");
         assert_eq!(
-            windows_argument(r"C:\Users\A B\Yapfast\yapfast.exe"),
-            r#""C:\Users\A B\Yapfast\yapfast.exe""#
+            windows_argument(r"C:\Users\A B\xpire\yapfast.exe"),
+            r#""C:\Users\A B\xpire\yapfast.exe""#
         );
         assert_eq!(windows_argument(r"C:\A B\"), r#""C:\A B\\""#);
         assert_eq!(windows_argument(r#"say "hi""#), r#""say \"hi\"""#);
@@ -499,8 +499,8 @@ mod tests {
     #[test]
     fn quotes_a_program_whether_or_not_it_needs_it() {
         assert_eq!(
-            windows_program(r"C:\Apps\Yapfast\yapfast.exe"),
-            r#""C:\Apps\Yapfast\yapfast.exe""#
+            windows_program(r"C:\Apps\xpire\xpire.exe"),
+            r#""C:\Apps\xpire\xpire.exe""#
         );
         assert_eq!(
             windows_program(r"C:\A B\yapfast.exe"),

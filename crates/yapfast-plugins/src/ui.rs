@@ -1062,11 +1062,11 @@ pub fn check(manifest: &Manifest) -> Checked {
     for (name, value) in ui.colors.iter().filter(|_| allowed) {
         let what = format!("colour {name}");
         if LOCKED_COLOURS.contains(&name.as_str()) {
-            refuse(what, "Yapfast's warnings use it, so no plugin can set it");
+            refuse(what, "xpire's warnings use it, so no plugin can set it");
             continue;
         }
         let Some(token) = COLOURS.into_iter().find(|token| token == name) else {
-            refuse(what, "Yapfast has no colour by this name");
+            refuse(what, "xpire has no colour by this name");
             continue;
         };
         let Some(colour) = parse_colour(value) else {
@@ -1082,7 +1082,7 @@ pub fn check(manifest: &Manifest) -> Checked {
     for (name, &value) in ui.sizes.iter().filter(|_| allowed) {
         let what = format!("size {name}");
         let Some(size) = Size::from_id(name) else {
-            refuse(what, "Yapfast has no size by this name");
+            refuse(what, "xpire has no size by this name");
             continue;
         };
         if !value.is_finite() {
@@ -1144,7 +1144,7 @@ pub fn check(manifest: &Manifest) -> Checked {
         if Slot::from_id(&part.slot).is_none() {
             checked.refused.push(Refusal {
                 what: format!("part {}", part.name),
-                why: format!("Yapfast has no slot called `{}`", part.slot),
+                why: format!("xpire has no slot called `{}`", part.slot),
             });
         }
     }
@@ -2348,7 +2348,7 @@ mod tests {
         );
         assert_eq!(
             refusals(&check(&elsewhere)),
-            ["Yapfast has no slot called `panel`"]
+            ["xpire has no slot called `panel`"]
         );
         assert!(
             Manifest::parse(
@@ -2559,7 +2559,7 @@ mod tests {
                 Change::Size(Size::TextSize, 20.0),
             ]
         );
-        assert_eq!(refusals(&checked), ["Yapfast has no size by this name"]);
+        assert_eq!(refusals(&checked), ["xpire has no size by this name"]);
     }
 
     #[test]
@@ -2760,7 +2760,7 @@ mod tests {
                 r#"{ "rows": [{ "cells": [{ "kind": "button", "id": "x", "variant": "loud" }] }] }"#
             )
             .is_err(),
-            "a face Yapfast doesn't have is refused"
+            "a face xpire doesn't have is refused"
         );
     }
 
@@ -2920,7 +2920,7 @@ mod tests {
         assert_eq!(tree.rows[0].cells[0].icon, "inbox");
         assert_eq!(
             tree.rows[0].cells[1].icon, "",
-            "an icon Yapfast doesn't have is dropped"
+            "an icon xpire doesn't have is dropped"
         );
     }
 

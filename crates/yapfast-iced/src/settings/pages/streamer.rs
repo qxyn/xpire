@@ -46,7 +46,7 @@ impl<'a> Page<'a> {
                 Some(set(Change::WhileCapturing(!prefs.while_capturing))),
             )
             .description(
-                "Yapfast checks for the listed process names before showing the window and every three seconds after that.",
+                "xpire checks for the listed process names before showing the window and every three seconds after that.",
             )
             .view(self.cx.look),
         ]));
@@ -174,9 +174,7 @@ impl<'a> Page<'a> {
                 prefs.silence_sounds,
                 Some(set(Change::SilenceSounds(!prefs.silence_sounds))),
             )
-            .description(
-                "No message, call or other sound from Yapfast, as Discord's Disable Sounds.",
-            )
+            .description("No message, call or other sound from xpire, as Discord's Disable Sounds.")
             .view(self.cx.look),
             switch(
                 "Keep notifications back",

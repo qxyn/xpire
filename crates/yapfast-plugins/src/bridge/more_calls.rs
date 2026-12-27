@@ -412,7 +412,7 @@ pub(super) fn parse(request: &HostCall) -> Result<MoreCall, HostReturn> {
             let asked = parsed::<call::PersonVolume>(request)?;
             if asked.percent > 400 {
                 return Err(HostReturn::Error {
-                    message: "a person's volume is 0 to 400 percent, as Yapfast's slider goes"
+                    message: "a person's volume is 0 to 400 percent, as xpire's slider goes"
                         .to_owned(),
                 });
             }
@@ -612,7 +612,7 @@ pub(super) fn parse(request: &HostCall) -> Result<MoreCall, HostReturn> {
             if !asked.known() {
                 return Err(HostReturn::Error {
                     message: format!(
-                        "`{}` isn't a page Yapfast has: one of {}, or settings/<section>",
+                        "`{}` isn't a page xpire has: one of {}, or settings/<section>",
                         asked.page,
                         call::UiOpenPage::PAGES.join(", ")
                     ),
@@ -650,7 +650,7 @@ pub(super) fn parse(request: &HostCall) -> Result<MoreCall, HostReturn> {
             if asked.colors.len() > crate::ui::COLOURS.len() {
                 return Err(HostReturn::Error {
                     message: format!(
-                        "Yapfast has {} colours; a plugin sets at most those",
+                        "xpire has {} colours; a plugin sets at most those",
                         crate::ui::COLOURS.len()
                     ),
                 });
@@ -732,7 +732,7 @@ pub(super) fn parse(request: &HostCall) -> Result<MoreCall, HostReturn> {
             let Some(event) = yapfast_plugin_api::account::builtin_sound(&asked.sound) else {
                 return Err(HostReturn::Error {
                     message: format!(
-                        "`{}` isn't one of the sounds Yapfast plays: {}, or Discord's {}",
+                        "`{}` isn't one of the sounds xpire plays: {}, or Discord's {}",
                         asked.sound,
                         yapfast_plugin_api::account::SOUND_EVENTS.join(", "),
                         yapfast_plugin_api::account::DISCORD_SOUNDS

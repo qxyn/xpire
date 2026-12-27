@@ -464,7 +464,7 @@ pub fn others(
     stop: Arc<AtomicBool>,
 ) -> Result<JoinHandle<()>> {
     if !devices() {
-        anyhow::bail!("Yapfast hears no other applications in tests");
+        anyhow::bail!("xpire hears no other applications in tests");
     }
     #[cfg(target_os = "linux")]
     {

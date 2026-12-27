@@ -17,7 +17,7 @@ use std::{
 use crate::icon::APP_ID;
 
 /// The entry a package installs, whose Exec line names the AppImage instead.
-const ENTRY: &str = include_str!("../packaging/linux/io.github.yapfast.Yapfast.desktop");
+const ENTRY: &str = include_str!("../packaging/linux/io.github.qxyn.xpire.desktop");
 const ICON: &[u8] = include_bytes!("../assets/icons/app/icon.svg");
 
 /// The AppImage this Yapfast runs from. An AppImage runs from a temporary
@@ -39,9 +39,9 @@ pub fn install() {
         return;
     };
     match install_in(&data, &data_dirs(), &image) {
-        Ok(true) => tracing::info!(appimage = %image.display(), "added Yapfast to the app menu"),
+        Ok(true) => tracing::info!(appimage = %image.display(), "added xpire to the app menu"),
         Ok(false) => {}
-        Err(error) => tracing::warn!(%error, "could not add Yapfast to the app menu"),
+        Err(error) => tracing::warn!(%error, "could not add xpire to the app menu"),
     }
 }
 
@@ -175,7 +175,7 @@ pub(crate) fn quoted(argument: &str) -> String {
 mod tests {
     use super::*;
 
-    const IMAGE: &str = "/home/a/Apps/Yapfast 0.4.AppImage";
+    const IMAGE: &str = "/home/a/Apps/xpire 0.4.AppImage";
 
     fn entry_in(data: &Path) -> String {
         std::fs::read_to_string(data.join(format!("applications/{APP_ID}.desktop"))).unwrap()
@@ -205,7 +205,7 @@ mod tests {
     #[test]
     fn a_moved_appimage_updates_its_entry() {
         let data = tempfile::tempdir().unwrap();
-        install_in(data.path(), &[], Path::new("/tmp/Yapfast.AppImage")).unwrap();
+        install_in(data.path(), &[], Path::new("/tmp/xpire.AppImage")).unwrap();
         assert!(install_in(data.path(), &[], Path::new(IMAGE)).unwrap());
         assert!(entry_in(data.path()).contains(&format!("\nExec=\"{IMAGE}\" --open-link %u\n")));
     }

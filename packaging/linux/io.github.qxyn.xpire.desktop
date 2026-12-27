@@ -2,7 +2,7 @@
 Type=Application
 Name=xpire
 GenericName=Chat
-Comment=Chat and voice for Discord (Yapfast fork)
+Comment=Chat and voice for Discord
 Exec=xpire --open-link %u
 Icon=io.github.qxyn.xpire
 Terminal=false

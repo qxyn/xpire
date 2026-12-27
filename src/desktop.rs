@@ -537,7 +537,7 @@ fn install_offer(release: &Release) -> (bool, String) {
             let megabytes = target.asset().size.div_ceil(1_000_000);
             (
                 true,
-                i18n::fill(tr("{} MB. Yapfast restarts when it's done."), &[&megabytes]),
+                i18n::fill(tr("{} MB. xpire restarts when it's done."), &[&megabytes]),
             )
         }
         Err(_) if update::source().manager().is_some() => (false, String::new()),

@@ -171,7 +171,7 @@ impl<'a> BuildInfo<'a> {
         match (self.channel(), self.commit) {
             (Channel::Development, Some(commit)) => format!("xpire {commit}"),
             (Channel::Development, None) => "xpire".into(),
-            _ => format!("xpire v{} (Yapfast base)", self.version),
+            _ => format!("xpire v{}", self.version),
         }
     }
 
@@ -191,7 +191,7 @@ impl<'a> BuildInfo<'a> {
 
     /// Everything on one line, for a bug report and `--version`.
     pub fn summary(&self) -> String {
-        let version = format!("xpire v{} (Yapfast base)", self.version);
+        let version = format!("xpire v{}", self.version);
         [
             Some(version.as_str()),
             Some(self.channel().label()),
@@ -224,12 +224,12 @@ mod tests {
     fn a_release_without_a_prerelease_part_is_stable() {
         let info = build("0.4.0", true, Some(COMMIT_FULL), Some("2026-11-07"));
         assert_eq!(info.channel(), Channel::Stable);
-        assert_eq!(info.headline(), "xpire v0.4.0 (Yapfast base)");
+        assert_eq!(info.headline(), "xpire v0.4.0");
         assert_eq!(info.channel().label(), "Stable");
         assert_eq!(info.details(), "59391f96 · 2026-11-07");
         assert_eq!(
             info.summary(),
-            "xpire v0.4.0 (Yapfast base) · Stable · 59391f96 · 2026-11-07"
+            "xpire v0.4.0 · Stable · 59391f96 · 2026-11-07"
         );
     }
 
@@ -242,14 +242,11 @@ mod tests {
             Some("2026-11-07"),
         );
         assert_eq!(info.channel(), Channel::Nightly);
-        assert_eq!(
-            info.headline(),
-            "xpire v0.4.0-nightly.20261107.12 (Yapfast base)"
-        );
+        assert_eq!(info.headline(), "xpire v0.4.0-nightly.20261107.12");
         assert_eq!(info.details(), "59391f96 · 2026-11-07");
         assert_eq!(
             info.summary(),
-            "xpire v0.4.0-nightly.20261107.12 (Yapfast base) · Nightly · 59391f96 · 2026-11-07"
+            "xpire v0.4.0-nightly.20261107.12 · Nightly · 59391f96 · 2026-11-07"
         );
     }
 
@@ -279,7 +276,7 @@ mod tests {
         assert_eq!(info.details(), "2026-11-09");
         assert_eq!(
             info.summary(),
-            "xpire v0.4.0 (Yapfast base) · Development build · 59391f96 · 2026-11-09"
+            "xpire v0.4.0 · Development build · 59391f96 · 2026-11-09"
         );
     }
 
@@ -288,16 +285,10 @@ mod tests {
         let development = build("0.4.0", false, None, None);
         assert_eq!(development.headline(), "xpire");
         assert_eq!(development.details(), "");
-        assert_eq!(
-            development.summary(),
-            "xpire v0.4.0 (Yapfast base) · Development build"
-        );
+        assert_eq!(development.summary(), "xpire v0.4.0 · Development build");
         let release = build("0.4.0", true, None, Some("2026-11-07"));
         assert_eq!(release.details(), "2026-11-07");
-        assert_eq!(
-            release.summary(),
-            "xpire v0.4.0 (Yapfast base) · Stable · 2026-11-07"
-        );
+        assert_eq!(release.summary(), "xpire v0.4.0 · Stable · 2026-11-07");
     }
 
     #[test]

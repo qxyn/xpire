@@ -288,7 +288,7 @@ impl Shared {
         use yapfast_plugin_api::call::PlaySound;
         let Some(event) = SOUND_EVENTS.iter().find(|event| **event == asked.event) else {
             return Err(format!(
-                "`{}` isn't a sound Yapfast plays; it plays {}",
+                "`{}` isn't a sound xpire plays; it plays {}",
                 asked.event,
                 SOUND_EVENTS.join(", ")
             ));
@@ -300,7 +300,7 @@ impl Shared {
             (None, None, None, None) => Replacement::Builtin(event),
             (None, None, None, Some(name)) => Replacement::Builtin(
                 builtin_sound(&name)
-                    .ok_or_else(|| format!("`{name}` isn't one of the sounds Yapfast plays"))?,
+                    .ok_or_else(|| format!("`{name}` isn't one of the sounds xpire plays"))?,
             ),
             (Some(encoded), None, None, None) => {
                 Replacement::File(super::helpers::brought(&encoded, MAX_PLAYED_SOUND_BYTES)?.into())

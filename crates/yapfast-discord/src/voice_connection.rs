@@ -42,7 +42,7 @@ fn gateway_url(endpoint: &str) -> Result<reqwest::Url> {
         return match url.host() {
             Some(url::Host::Ipv4(ip)) if ip.is_loopback() => Ok(url),
             Some(url::Host::Domain("localhost")) => Ok(url),
-            _ => bail!("Discord gave a voice server Yapfast won't connect to"),
+            _ => bail!("Discord gave a voice server xpire won't connect to"),
         };
     }
     Ok(reqwest::Url::parse(&format!(
@@ -474,7 +474,7 @@ impl Connection {
                         .clone()
                         .any(|offered| offered.as_str() == Some(mode.as_wire()))
                 })
-                .context("the voice server offers no encryption Yapfast knows")?;
+                .context("the voice server offers no encryption xpire knows")?;
             // Discord numbers the video SSRCs after the audio one.
             let stream = &ready["streams"][0];
             let video = stream["ssrc"]

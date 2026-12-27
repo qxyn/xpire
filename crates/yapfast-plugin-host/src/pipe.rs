@@ -240,7 +240,7 @@ fn write_loop(mut output: impl Write, frames: mpsc::Receiver<Out>) {
                     tracing::warn!(%error, "a frame too large for the pipe is dropped");
                 }
                 Err(error) => {
-                    tracing::error!(%error, "the pipe to Yapfast broke; the frame is lost");
+                    tracing::error!(%error, "the pipe to xpire broke; the frame is lost");
                     return;
                 }
             },
@@ -370,7 +370,7 @@ mod tests {
         let captured = Captured::default();
         let pipe = Pipe::new(io::empty(), captured.clone()).expect("the threads start");
         pipe.finish(Some(FromHelper::Bye {
-            reason: "Yapfast asked".into(),
+            reason: "xpire asked".into(),
         }));
         let frames = captured.frames();
         assert_eq!(frames.len(), 1);

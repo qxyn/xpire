@@ -198,7 +198,7 @@ impl<'a> View<'a> {
         if !modal.supported {
             fields = fields.push(crate::form::error(
                 theme,
-                tr("This form has a part Yapfast can't fill yet. Use it in Discord."),
+                tr("This form has a part xpire can't fill yet. Use it in Discord."),
             ));
         }
         let mut body = column![
@@ -282,7 +282,7 @@ impl<'a> View<'a> {
                 ),
                 None => Space::new().into(),
             },
-            UNSUPPORTED => text(tr("Yapfast can't fill this part yet."))
+            UNSUPPORTED => text(tr("xpire can't fill this part yet."))
                 .size(14)
                 .color(theme.secondary)
                 .into(),

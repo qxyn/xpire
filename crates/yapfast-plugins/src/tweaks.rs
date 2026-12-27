@@ -164,7 +164,7 @@ pub fn check<R: Registry>(manifest: &Manifest) -> Checked {
         let Some(point) = R::POINTS.iter().find(|point| point.name == name) else {
             checked
                 .refused
-                .push((name.clone(), "this Yapfast has no such point".into()));
+                .push((name.clone(), "this xpire has no such point".into()));
             continue;
         };
         match point.kind.read(json) {
@@ -268,9 +268,9 @@ mod tests {
         assert_eq!(
             refused,
             [
-                "messages.group.size2: this Yapfast has no such point",
+                "messages.group.size2: this xpire has no such point",
                 "messages.group.size: it takes a whole number from 1 to 20",
-                "messages.nope: this Yapfast has no such point",
+                "messages.nope: this xpire has no such point",
             ]
         );
         let (tweaks, conflicts) = derive::<Sample>(&[checked], &BTreeMap::new());

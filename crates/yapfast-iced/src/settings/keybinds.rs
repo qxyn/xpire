@@ -458,7 +458,7 @@ impl<'a> Page<'a> {
         if settings.keybind_taken == Some(row) {
             body = body.push(form::note(
                 theme,
-                "Yapfast already uses those keys, so a plugin can't have them. Record others.",
+                "xpire already uses those keys, so a plugin can't have them. Record others.",
             ));
         }
         if let Some(given) = self.cx.keybinds.given_note(&binding.shortcut_id()) {

@@ -668,7 +668,7 @@ impl Application {
                             Vec::new(),
                             HostReturn::Error {
                                 message: format!(
-                                    "Yapfast's warnings use `{name}`, so no plugin can set it"
+                                    "xpire's warnings use `{name}`, so no plugin can set it"
                                 ),
                             },
                         );
@@ -678,7 +678,7 @@ impl Application {
                             Vec::new(),
                             HostReturn::Error {
                                 message: format!(
-                                    "Yapfast has no colour named `{name}`; ui.colors lists them"
+                                    "xpire has no colour named `{name}`; ui.colors lists them"
                                 ),
                             },
                         );
@@ -852,7 +852,7 @@ impl Application {
                     return (
                         Vec::new(),
                         HostReturn::Error {
-                            message: format!("`{}` isn't one of Yapfast's sounds", asked.sound),
+                            message: format!("`{}` isn't one of xpire's sounds", asked.sound),
                         },
                     );
                 };

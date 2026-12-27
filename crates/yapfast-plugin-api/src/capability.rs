@@ -12,7 +12,7 @@ use serde::{Deserialize, Serialize};
 /// The sentence `keys.read` shows, in the danger tone: a plugin that hears
 /// every key pressed in the window could rebuild what is typed there.
 pub const KEYS_READ: &str =
-    "Sees which keys you press anywhere in Yapfast (not what you type into other apps)";
+    "Sees which keys you press anywhere in xpire (not what you type into other apps)";
 
 /// One ability a manifest may declare.
 ///
@@ -458,10 +458,10 @@ impl Capability {
                 "Can join or leave calls and change your microphone, speakers, volume and noise suppression"
             }
             Capability::VoiceCamera => {
-                "Can turn on your camera in calls. Yapfast asks only the first time."
+                "Can turn on your camera in calls. xpire asks only the first time."
             }
             Capability::VoiceScreen => {
-                "Can share your screen or a window in calls. Yapfast asks only the first time."
+                "Can share your screen or a window in calls. xpire asks only the first time."
             }
             Capability::AudioPlay => "Plays sounds",
             Capability::AudioSpeak => "Reads text aloud",
@@ -470,7 +470,7 @@ impl Capability {
             }
             Capability::Notifications => "Shows notifications",
             Capability::ClipboardWrite => "Copies text to your clipboard when you click",
-            Capability::UiModify => "Can change Yapfast's interface",
+            Capability::UiModify => "Can change xpire's interface",
             Capability::Network => {
                 "Can connect to approved sites and request link previews using your Discord account"
             }
@@ -487,10 +487,10 @@ impl Capability {
             Capability::NetListen => "Lets apps on this computer connect to it",
             Capability::ActivitySet => "Shows a custom activity on your Discord profile",
             Capability::ProfileWrite => {
-                "Can change your bio, pronouns and custom status. Yapfast asks only the first time."
+                "Can change your bio, pronouns and custom status. xpire asks only the first time."
             }
             Capability::Keybinds => "Adds shortcuts without seeing which keys you press",
-            Capability::SoundsReplace => "Replaces Yapfast's sounds and adjusts their volume",
+            Capability::SoundsReplace => "Replaces xpire's sounds and adjusts their volume",
             Capability::MessagesSearch => "Searches your messages on Discord",
             Capability::DraftsRead => "Reads your drafts and what you type before sending",
             Capability::AccountSessions => "Sees your signed-in devices and their locations",
@@ -502,24 +502,24 @@ impl Capability {
             Capability::SwitcherRank => {
                 "Sees your quick switcher searches and can reorder or hide results"
             }
-            Capability::AppTiming => "Checks how long Yapfast took to start",
+            Capability::AppTiming => "Checks how long xpire took to start",
             Capability::RelationshipsRead => {
                 "Sees friend requests, changes to your friends list and who Discord ranks closest to you"
             }
             Capability::ImagesWeb => "Loads images from approved sites",
             Capability::ActivityRead => "Sees which game you're playing, even when you hide it",
-            Capability::Overlay => "Draws over Yapfast without blocking clicks",
+            Capability::Overlay => "Draws over xpire without blocking clicks",
             Capability::VoiceSoundboard => "Plays soundboard sounds for everyone in the call",
             Capability::RelationshipsWrite => "Manages friends, friend requests and invites",
             Capability::NotificationsIntercept => {
                 "Can read, edit or hide notifications, add buttons and bypass Do Not Disturb"
             }
-            Capability::StartupOpen => "Opens a conversation or page when Yapfast starts",
+            Capability::StartupOpen => "Opens a conversation or page when xpire starts",
             Capability::PrivacyOverride => {
                 "Can keep streamer mode off, even while you share your screen"
             }
             Capability::UiLock => {
-                "Can lock Yapfast behind a dialog. Turn the plugin off in Settings > Plugins to unlock it."
+                "Can lock xpire behind a dialog. Turn the plugin off in Settings > Plugins to unlock it."
             }
             Capability::ServersArrange => "Rearranges servers and folders across your devices",
             Capability::ChannelsDecorate => {
@@ -900,7 +900,7 @@ mod tests {
         );
         assert_eq!(
             read.summary(),
-            "Sees which keys you press anywhere in Yapfast (not what you type into other apps)"
+            "Sees which keys you press anywhere in xpire (not what you type into other apps)"
         );
     }
 

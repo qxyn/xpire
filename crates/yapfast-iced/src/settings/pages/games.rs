@@ -340,7 +340,7 @@ impl<'a> Page<'a> {
         let mut parts = vec![form::note(
             theme,
             tr(
-                "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games Yapfast knows, but a game's Rich Presence comes first.",
+                "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games xpire knows, but a game's Rich Presence comes first.",
             ),
         )];
         for (index, (executable, name)) in self.cx.layout.prefs.game_executables.iter().enumerate()
@@ -441,7 +441,7 @@ impl<'a> Page<'a> {
         let never = parts.len();
         parts.push(form::note(
             theme,
-            tr("Some programs Yapfast takes for games aren't. Name one by its executable, a file name or a full path (Browse finds one), or by the name shown after Playing, and it isn't shown as the game you play."),
+            tr("Some programs xpire takes for games aren't. Name one by its executable, a file name or a full path (Browse finds one), or by the name shown after Playing, and it isn't shown as the game you play."),
         ));
         for (index, entry) in self.cx.layout.prefs.blocked_games.iter().enumerate() {
             // On, it's hidden; off, it's allowed to show as a game again,
@@ -529,7 +529,7 @@ impl<'a> Page<'a> {
         if !scanning {
             parts.push(form::note(
                 theme,
-                "Choose from detected games lists the programs Yapfast takes for games while Share the game you play is on.",
+                "Choose from detected games lists the programs xpire takes for games while Share the game you play is on.",
             ));
         }
         let hidden = parts.split_off(never);

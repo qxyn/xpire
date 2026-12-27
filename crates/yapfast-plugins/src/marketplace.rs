@@ -288,9 +288,9 @@ pub enum Refusal {
 impl Refusal {
     pub fn text(&self) -> String {
         match self {
-            Refusal::NotJson(why) => format!("it isn't JSON Yapfast reads: {why}"),
+            Refusal::NotJson(why) => format!("it isn't JSON xpire reads: {why}"),
             Refusal::Api(Some(api)) => {
-                format!("it is for plugin API {api}, and this Yapfast speaks API {API_VERSION}")
+                format!("it is for plugin API {api}, and this xpire speaks API {API_VERSION}")
             }
             Refusal::Api(None) => "it doesn't name its plugin API".into(),
             Refusal::Id(written) => {
@@ -318,7 +318,7 @@ impl Refusal {
                  isn't the code review read"
             ),
             Refusal::Repository(written) => format!(
-                "`{written}` isn't a repository Yapfast may fetch: an https:// address, or a \
+                "`{written}` isn't a repository xpire may fetch: an https:// address, or a \
                  file:// one for development"
             ),
             Refusal::Path(written) => format!(
@@ -334,7 +334,7 @@ impl Refusal {
             ),
             Refusal::Duplicate(written) => format!("`{written}` is listed twice"),
             Refusal::Kind(written) => format!(
-                "`{written}` isn't a kind this Yapfast lists: an entry is a `plugin` or a `theme`"
+                "`{written}` isn't a kind this xpire lists: an entry is a `plugin` or a `theme`"
             ),
             Refusal::ThemePermissions => {
                 "it is a theme and asks for permissions, and a theme has no code to use them".into()
@@ -975,7 +975,7 @@ mod tests {
             &entries,
             &icons,
         )
-        .expect("a registry Yapfast reads")
+        .expect("a registry xpire reads")
     }
 
     #[test]

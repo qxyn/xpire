@@ -718,7 +718,7 @@ fn join_view(app: &App) -> Element<'_, Message> {
     if !encrypted {
         panel = panel.push(
             text(tr(
-                "This channel is unencrypted. Yapfast only joins encrypted voice channels.",
+                "This channel is unencrypted. xpire only joins encrypted voice channels.",
             ))
             .size(15)
             .color(theme.accent)

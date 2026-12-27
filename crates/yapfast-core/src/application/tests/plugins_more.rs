@@ -284,10 +284,7 @@ fn a_plugins_voice_loop_plays_a_voice_message_again() {
             matches!(effect, Effect::Backend(Command::PlayVoiceMessage { item, .. }) if item == "d:1")
         })
     };
-    assert!(
-        !again(&play_to_the_end(&mut app)),
-        "no loop of Yapfast's own"
-    );
+    assert!(!again(&play_to_the_end(&mut app)), "no loop of xpire's own");
     ask(
         &mut app,
         Pref::Media(Some(MediaOptions {

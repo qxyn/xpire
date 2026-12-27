@@ -113,7 +113,7 @@ pub fn checked_host(host: &str) -> Result<String, String> {
     }
     if crate::network::is_discord_host(&host) {
         return Err(
-            "Discord's own servers are reached through Yapfast, never through a plugin's socket"
+            "Discord's own servers are reached through xpire, never through a plugin's socket"
                 .to_owned(),
         );
     }

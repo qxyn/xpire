@@ -370,7 +370,7 @@ async fn opens_dms_and_searches_pins() {
     // the channel with in:, which Discord indexes the same way.
     let pinned = discord.pins(&guild, &general).await.unwrap();
     assert_eq!(pinned.len(), 1);
-    assert!(pinned[0].content.starts_with("Welcome to **Yapfast**"));
+    assert!(pinned[0].content.starts_with("Welcome to **xpire**"));
     // Bob's picture after it, pinned as Alice's Crew role allows: Discord
     // says it's pinned, and it leads the pins until it's unpinned.
     let after = discord
@@ -409,7 +409,7 @@ async fn opens_dms_and_searches_pins() {
         .collect();
     assert_eq!(said.len(), 2);
     assert_eq!(said[0], "The welcome has the plan");
-    assert!(said[1].starts_with("Welcome to **Yapfast**"));
+    assert!(said[1].starts_with("Welcome to **xpire**"));
     assert_eq!(discord.name(&guild, &bob).as_deref(), Some("Bob"));
 }
 

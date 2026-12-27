@@ -572,7 +572,7 @@ impl Session {
                 {
                     return HostReturn::Denied {
                         reason: format!(
-                            "`{}` draws in place of Yapfast's own, which needs `ui.modify` and \
+                            "`{}` draws in place of xpire's own, which needs `ui.modify` and \
                              the part in the manifest's `ui.parts.replace`",
                             request.slot
                         ),
@@ -608,7 +608,7 @@ impl Session {
                         && crate::permissions::check(permissions, Capability::UiModify).is_err()
                     {
                         return HostReturn::Denied {
-                            reason: "an order, a name, a colour or a section changes Yapfast's \
+                            reason: "an order, a name, a colour or a section changes xpire's \
                                      own list, which needs `ui.modify`"
                                 .to_owned(),
                         };

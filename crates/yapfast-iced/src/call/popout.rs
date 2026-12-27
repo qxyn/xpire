@@ -464,7 +464,7 @@ fn tile_view<'a>(app: &'a App, popout: &'a Popout, size: Size) -> Element<'a, Me
                 tile::glass_button(
                     look,
                     Icon::WindowReturn,
-                    tr("Return to Yapfast"),
+                    tr("Return to xpire"),
                     Message::Call(Event::PopoutReturn(id)),
                 ),
             ]

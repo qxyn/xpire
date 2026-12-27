@@ -121,7 +121,7 @@ async fn plays_through_rpc(discord: &Discord, server: &str, directory: &std::pat
         let activities = presence["activities"].as_array().unwrap();
         activities
             .iter()
-            .any(|a| a["type"] == 4 && a["state"] == "Testing Yapfast")
+            .any(|a| a["type"] == 4 && a["state"] == "Testing xpire")
             && activities.iter().any(|a| {
                 a["name"] == "Fixture Game"
                     && a["application_id"] == "123456789012345678"
@@ -332,10 +332,10 @@ async fn shows_status_and_games() {
         .unwrap();
     assert_eq!(
         (custom.text.as_str(), custom.emoji_name.as_deref()),
-        ("Testing Yapfast", Some("🧪"))
+        ("Testing xpire", Some("🧪"))
     );
     presence_where(server, |presence| {
-        presence["activities"][0]["state"] == "Testing Yapfast"
+        presence["activities"][0]["state"] == "Testing xpire"
     })
     .await;
     #[cfg(target_os = "linux")]

@@ -17,11 +17,7 @@ use crate::{
 use yapfast_core::i18n::tr;
 
 /// About's links.
-pub(super) const WEBSITE: &str = "https://yapfast.com";
-
-pub(super) const GITHUB: &str = "https://github.com/yapfast/yapfast";
-
-pub(super) const DISCORD: &str = "https://yapfast.com/discord-invite";
+pub(super) const GITHUB: &str = "https://github.com/qxyn/xpire";
 
 impl<'a> Page<'a> {
     pub(in crate::settings) fn about_page(self) -> Element<'a, Message> {
@@ -109,11 +105,11 @@ impl<'a> Page<'a> {
             .icon(look.icon(icon, 18, ink))
             .into()
         };
-        let links = form::section(tr("Links")).push(form::padded(form::buttons([
-            link(tr("Website"), Icon::Logo, WEBSITE),
-            link("GitHub", Icon::GitHub, GITHUB),
-            link("Discord", Icon::Discord, DISCORD),
-        ])));
+        let links = form::section(tr("Links")).push(form::padded(form::buttons([link(
+            "GitHub",
+            Icon::GitHub,
+            GITHUB,
+        )])));
         let credits = text(
             tr("Icons from Solar by 480 Design (CC BY 4.0), many of them adapted, and from Lucide (ISC)."),
         )

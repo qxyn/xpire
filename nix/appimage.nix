@@ -10,7 +10,7 @@
 # distribution it runs on.
 { pkgs, yapfast }:
 let
-  id = "io.github.yapfast.Yapfast";
+  id = "io.github.qxyn.xpire";
   native = import ./native.nix { inherit pkgs; };
   arch = pkgs.stdenv.hostPlatform.parsed.cpu.name;
   interpreter = {

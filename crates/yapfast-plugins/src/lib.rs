@@ -248,7 +248,7 @@ impl Manifest {
         }
         if manifest.api != API {
             return Err(format!(
-                "it needs plugin API {}, and this Yapfast has {API}",
+                "it needs plugin API {}, and this xpire has {API}",
                 manifest.api
             ));
         }

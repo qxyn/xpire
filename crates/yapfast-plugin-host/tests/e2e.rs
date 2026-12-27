@@ -698,10 +698,10 @@ fn the_showcase_decorates_and_its_new_calls_reach_the_parent() {
     let annotation = yapfast_plugin_api::message::Annotation::check(
         annotation.as_ref().expect("a line under the text"),
     )
-    .expect("a line Yapfast draws");
+    .expect("a line xpire draws");
     assert_eq!(annotation.tone, "accent");
     let marks = yapfast_plugin_api::message::Mark::check_all(marks.as_ref().expect("marks"))
-        .expect("marks Yapfast draws");
+        .expect("marks xpire draws");
     assert_eq!(marks.len(), 2);
 
     for (command, method) in [

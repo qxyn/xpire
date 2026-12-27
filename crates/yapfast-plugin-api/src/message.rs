@@ -1476,7 +1476,7 @@ mod decoration_tests {
         assert!(check(serde_json::json!({ "text": "moc.elgoog\u{202E}" })).is_err());
         assert!(
             check(serde_json::json!({ "text": "ok", "tone": "danger" })).is_err(),
-            "danger is Yapfast's own tone"
+            "danger is xpire's own tone"
         );
         assert!(
             check(serde_json::json!({ "text": "ok", "author": "someone else" })).is_err(),
@@ -1494,7 +1494,7 @@ mod decoration_tests {
         assert!(Mark::check_all(&serde_json::json!([{ "text": "", "style": "bold" }])).is_err());
         assert!(
             Mark::check_all(&serde_json::json!([{ "text": "a", "style": "danger" }])).is_err(),
-            "no mark wears Yapfast's danger tone"
+            "no mark wears xpire's danger tone"
         );
         assert!(
             Mark::check_all(&serde_json::json!([{ "text": "a", "style": "bold", "replace": "b" }]))

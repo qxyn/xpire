@@ -1159,8 +1159,8 @@ pub struct BuiltIn {
 
 pub const YAP_BUILT_IN: BuiltIn = BuiltIn {
     id: "yap",
-    name: "Yap",
-    family: "Yapfast",
+    name: "xpire",
+    family: "xpire",
     theme: YAP,
 };
 
@@ -1171,31 +1171,31 @@ pub const BUILT_IN: [BuiltIn; 21] = [
     BuiltIn {
         id: "bonfire",
         name: "Bonfire",
-        family: "Yapfast",
+        family: "xpire",
         theme: BONFIRE,
     },
     BuiltIn {
         id: "graphite",
         name: "Graphite",
-        family: "Yapfast",
+        family: "xpire",
         theme: GRAPHITE,
     },
     BuiltIn {
         id: "lavender",
         name: "Lavender",
-        family: "Yapfast",
+        family: "xpire",
         theme: LAVENDER,
     },
     BuiltIn {
         id: "sakura",
         name: "Sakura",
-        family: "Yapfast",
+        family: "xpire",
         theme: SAKURA,
     },
     BuiltIn {
         id: "void",
         name: "Void",
-        family: "Yapfast",
+        family: "xpire",
         theme: VOID,
     },
     BuiltIn {
@@ -1582,9 +1582,9 @@ impl std::fmt::Display for ImportError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.write_str(match self {
             Self::TooLarge => "That is too large to be a theme.",
-            Self::NotATheme => "That is not a Yapfast theme.",
-            Self::Newer => "That theme was made by a newer Yapfast. Update to use it.",
-            Self::Empty => "That theme names no colours Yapfast knows.",
+            Self::NotATheme => "That is not a xpire theme.",
+            Self::Newer => "That theme was made by a newer xpire. Update to use it.",
+            Self::Empty => "That theme names no colours xpire knows.",
         })
     }
 }

@@ -27,7 +27,7 @@ pub(super) fn place_mark(
     let Some(kind) = PlaceKind::from_id(&request.place) else {
         let named: Vec<&str> = PlaceKind::ALL.into_iter().map(PlaceKind::id).collect();
         return Err(format!(
-            "Yapfast has no place called `{}`; the places are {}",
+            "xpire has no place called `{}`; the places are {}",
             request.place,
             named.join(", ")
         ));
@@ -112,7 +112,7 @@ pub(super) fn place_mark(
         }
         Some(icon) => {
             return Err(format!(
-                "`{icon}` is neither an https:// picture nor one of Yapfast's icons"
+                "`{icon}` is neither an https:// picture nor one of xpire's icons"
             ));
         }
     };
@@ -142,7 +142,7 @@ pub(super) fn place_mark(
     if changes_the_list {
         crate::permissions::check(permissions, Capability::UiModify).map_err(|_| {
             "hiding, renaming, a picture, the unread dot, a colour or an order changes \
-             Yapfast's own list, which needs `ui.modify`"
+             xpire's own list, which needs `ui.modify`"
                 .to_owned()
         })?;
     }
@@ -188,7 +188,7 @@ impl Session {
                 Some(kind) => Some(kind),
                 None => {
                     return HostReturn::Error {
-                        message: format!("Yapfast has no place called `{place}`"),
+                        message: format!("xpire has no place called `{place}`"),
                     };
                 }
             },

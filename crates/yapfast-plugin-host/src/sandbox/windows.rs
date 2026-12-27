@@ -76,7 +76,7 @@ pub(super) fn describe_job(state: &JobState) -> (Vec<String>, Vec<String>) {
     let mut missing = Vec::new();
     if !state.in_job {
         missing.push(
-            "the helper runs outside a job object, so it would outlive a Yapfast that crashed and has no memory ceiling"
+            "the helper runs outside a job object, so it would outlive a xpire that crashed and has no memory ceiling"
                 .to_owned(),
         );
         return (applied, missing);
@@ -85,7 +85,7 @@ pub(super) fn describe_job(state: &JobState) -> (Vec<String>, Vec<String>) {
         applied.push("job".to_owned());
     } else {
         missing.push(
-            "the helper's job doesn't end with Yapfast, so it would outlive a Yapfast that crashed"
+            "the helper's job doesn't end with xpire, so it would outlive a xpire that crashed"
                 .to_owned(),
         );
     }
@@ -306,7 +306,7 @@ mod live {
         }
         if paths.level > 0 {
             report.missing.push(format!(
-                "start-up level {}: Yapfast found the full sandbox stopped the helper reading the plugin store, so {}",
+                "start-up level {}: xpire found the full sandbox stopped the helper reading the plugin store, so {}",
                 paths.level,
                 if paths.level == 1 {
                     "the helper keeps its token (no Low integrity, no privileges removed)"
@@ -353,7 +353,7 @@ mod live {
                 }
                 let reason = if in_container {
                     format!(
-                        "`{}` is not labelled Low, and Yapfast labels it before the helper starts",
+                        "`{}` is not labelled Low, and xpire labels it before the helper starts",
                         cache.display()
                     )
                 } else {
@@ -1288,7 +1288,7 @@ mod live {
         let mut sid: PSID = std::ptr::null_mut();
         let from_profile = who == "package";
         if from_profile {
-            let name = wide("Yapfast.PluginHelper");
+            let name = wide("xpire.PluginHelper");
             // SAFETY: a NUL-terminated name and a SID the call allocates.
             let made = unsafe {
                 windows_sys::Win32::Security::Isolation::DeriveAppContainerSidFromAppContainerName(

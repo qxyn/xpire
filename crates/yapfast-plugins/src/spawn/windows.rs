@@ -76,11 +76,11 @@ pub const CREATE_BREAKAWAY_FROM_JOB: u32 = 0x0100_0000;
 /// Yapfast on it (a preview and the real one grant their own folders to the
 /// same SID). Letters, digits and dots only, under 64 characters, as the
 /// profile API wants.
-pub const CONTAINER_NAME: &str = "Yapfast.PluginHelper";
+pub const CONTAINER_NAME: &str = "xpire.PluginHelper";
 
 /// What the profile shows in the system's lists.
-pub const CONTAINER_DISPLAY: &str = "Yapfast plugin helper";
-pub const CONTAINER_DESCRIPTION: &str = "The process Yapfast runs plugins in";
+pub const CONTAINER_DISPLAY: &str = "xpire plugin helper";
+pub const CONTAINER_DESCRIPTION: &str = "The process xpire runs plugins in";
 
 /// A command line for `CreateProcessW`, quoted the way Windows' `CommandLineToArgvW`
 /// (and Rust's own argument parser) reads it back: an argument with a space, a
@@ -467,10 +467,10 @@ impl LowFolder {
     pub fn describe(self) -> &'static str {
         match self {
             LowFolder::AlreadyLow => "labelled Low (it already was)",
-            LowFolder::Created => "labelled Low (made with the label by Yapfast)",
-            LowFolder::Labelled => "labelled Low (labelled in place by Yapfast)",
+            LowFolder::Created => "labelled Low (made with the label by xpire)",
+            LowFolder::Labelled => "labelled Low (labelled in place by xpire)",
             LowFolder::Replaced => {
-                "labelled Low (the old cache could not be relabelled, so Yapfast made a new one with the label)"
+                "labelled Low (the old cache could not be relabelled, so xpire made a new one with the label)"
             }
         }
     }
@@ -948,7 +948,7 @@ mod live {
             || present == 0
         {
             return Err(format!(
-                "Yapfast's DACL for `{}` could not be made",
+                "xpire's DACL for `{}` could not be made",
                 path.display()
             ));
         }
@@ -966,7 +966,7 @@ mod live {
         };
         if written != ERROR_SUCCESS {
             return Err(format!(
-                "`{}` could not be given Yapfast's own DACL (error {written})",
+                "`{}` could not be given xpire's own DACL (error {written})",
                 path.display()
             ));
         }
@@ -1308,7 +1308,7 @@ mod live {
             // success and owned below.
             if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &raw mut token) } == 0 {
                 return Err(format!(
-                    "Yapfast's token could not be read ({})",
+                    "xpire's token could not be read ({})",
                     last_error()
                 ));
             }
@@ -1338,10 +1338,7 @@ mod live {
                 )
             } == 0
             {
-                return Err(format!(
-                    "Yapfast's user could not be read ({})",
-                    last_error()
-                ));
+                return Err(format!("xpire's user could not be read ({})", last_error()));
             }
             Ok(UserSid(buffer))
         }
@@ -1856,18 +1853,15 @@ mod tests {
     #[test]
     fn the_command_line_quotes_what_windows_would_split() {
         assert_eq!(
-            command_line(
-                Path::new(r"C:\Yapfast\yapfast-plugins.exe"),
-                &args(&["run"])
-            ),
-            r"C:\Yapfast\yapfast-plugins.exe run"
+            command_line(Path::new(r"C:\xpire\yapfast-plugins.exe"), &args(&["run"])),
+            r"C:\xpire\yapfast-plugins.exe run"
         );
         assert_eq!(
             command_line(
-                Path::new(r"C:\Program Files\Yapfast\yapfast-plugins.exe"),
+                Path::new(r"C:\Program Files\xpire\yapfast-plugins.exe"),
                 &args(&["--store", r"C:\Users\a b\plugins\store\"])
             ),
-            r#""C:\Program Files\Yapfast\yapfast-plugins.exe" --store "C:\Users\a b\plugins\store\\""#,
+            r#""C:\Program Files\xpire\yapfast-plugins.exe" --store "C:\Users\a b\plugins\store\\""#,
             "a trailing backslash inside quotes is doubled"
         );
         assert_eq!(
@@ -1920,7 +1914,7 @@ mod tests {
             cache: container_cache(&plugins.join("cache")),
             memory_bytes: 1,
         };
-        let install = PathBuf::from("Program Files").join("Yapfast");
+        let install = PathBuf::from("Program Files").join("xpire");
         let list = grants(&install.join("yapfast-plugins.exe"), &confine);
         let paths: Vec<&PathBuf> = list.iter().map(|grant| &grant.path).collect();
         assert_eq!(
@@ -1953,7 +1947,7 @@ mod tests {
         );
         assert_eq!(list[3].access, Access::Read);
         assert_eq!(list[3].who, Who::AllPackages);
-        assert!(list[3].own, "the store's DACL is Yapfast's own");
+        assert!(list[3].own, "the store's DACL is xpire's own");
         assert!(!list[3].label_low, "the store stays Medium: only read");
         assert_eq!(list[4].access, Access::ReadWrite);
         // Writable cache: only this package, never every AppContainer app.

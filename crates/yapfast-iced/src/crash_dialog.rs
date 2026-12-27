@@ -1,7 +1,7 @@
 use std::path::Path;
 
-const TITLE: &str = "Yapfast crashed";
-const ISSUE: &str = "https://github.com/yapfast/yapfast/issues/new?template=bug_report.yml";
+const TITLE: &str = "xpire crashed";
+const ISSUE: &str = "https://github.com/qxyn/xpire/issues/new";
 
 /// The crash reporter starts without the main application or GPU renderer.
 pub fn show_crash_dialog(report: Option<&Path>) {
@@ -77,6 +77,6 @@ fn show(details: String) {
     .centered()
     .run()
     {
-        eprintln!("Could not show the Yapfast crash dialog: {error}");
+        eprintln!("Could not show the xpire crash dialog: {error}");
     }
 }

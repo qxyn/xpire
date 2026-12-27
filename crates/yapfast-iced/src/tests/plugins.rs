@@ -431,7 +431,7 @@ fn a_plugins_dialog_has_a_title_and_a_close_button_as_yapfasts_own() {
     assert!(shows(&app, "Translate message"), "its title");
     assert!(shows(&app, "Bonjour tout le monde"), "its body");
     assert!(!shows(&app, "Window Test plugin"), "no caption");
-    assert!(!shows(&app, "Dismiss"), "closed by its X, as Yapfast's");
+    assert!(!shows(&app, "Dismiss"), "closed by its X, as xpire's");
     draw(
         &mut app,
         Slot::Dialog,
@@ -475,7 +475,7 @@ fn every_slot_draws_under_its_plugins_name() {
         assert_eq!(rows.len(), 1, "{slot:?}");
         assert_eq!(rows[0].label.as_ref(), label);
         assert_eq!(rows[0].subtitle.as_deref(), Some("Window Test"));
-        assert!(rows[0].separated, "under a line, after Yapfast's own");
+        assert!(rows[0].separated, "under a line, after xpire's own");
     }
     // A section on a person's card.
     draw(
@@ -1172,7 +1172,7 @@ fn a_manifest_menu_row_shows_in_the_message_menu() {
         .iter()
         .filter(|row| row.label.eq_ignore_ascii_case("copy text"))
         .collect();
-    assert_eq!(copies.len(), 2, "Yapfast's and the plugin's");
+    assert_eq!(copies.len(), 2, "xpire's and the plugin's");
     let theirs = copies.last().expect("the plugin's copy row");
     assert!(
         !theirs.separated,
@@ -1181,7 +1181,7 @@ fn a_manifest_menu_row_shows_in_the_message_menu() {
     assert_eq!(
         theirs.subtitle.as_deref(),
         Some("Window Test"),
-        "named, as its words are Yapfast's too"
+        "named, as its words are xpire's too"
     );
 }
 
@@ -1464,7 +1464,7 @@ fn a_plugins_keybind_action_is_offered_and_refuses_taken_keys() {
     assert!(
         shows(
             &app,
-            "Yapfast already uses those keys, so a plugin can't have them. Record others."
+            "xpire already uses those keys, so a plugin can't have them. Record others."
         ),
         "and said so"
     );
@@ -1601,7 +1601,7 @@ fn a_link_offer_shows_in_the_leaving_dialog_under_its_plugins_name() {
         }],
     });
     let _ = app.sync();
-    assert!(shows(&app, "Leaving Yapfast"), "the dialog still asks");
+    assert!(shows(&app, "Leaving xpire"), "the dialog still asks");
     assert!(shows(&app, "Open in Spotify"));
     assert!(shows(&app, "Offered by the Extras plugin"));
     assert!(
@@ -1632,7 +1632,7 @@ fn the_title_and_a_playing_sound_name_their_plugin() {
         suffix: "ready in 1.2 s".into(),
     });
     let title = app.title(iced::window::Id::unique());
-    assert!(title.ends_with("Yapfast · ready in 1.2 s"), "{title}");
+    assert!(title.ends_with("xpire · ready in 1.2 s"), "{title}");
     app.client.app.state.plugin_playing = Some(PlayingShown {
         plugin,
         name: "Extras".into(),
@@ -2480,8 +2480,8 @@ fn the_review_names_the_camera_the_screen_and_link_previews() {
     );
     assert!(present(&app, "Camera and screen"), "a kind of its own");
     for line in [
-        "Can turn on your camera in calls. Yapfast asks only the first time.",
-        "Can share your screen or a window in calls. Yapfast asks only the first time.",
+        "Can turn on your camera in calls. xpire asks only the first time.",
+        "Can share your screen or a window in calls. xpire asks only the first time.",
         "Can request link previews using your Discord account",
         "Connects to example.com",
         "This plugin could send your messages to the site listed below.",

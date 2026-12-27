@@ -258,7 +258,7 @@ impl Warning {
                 "Discord refused {} of its requests as too many",
                 self.refused
             ),
-            Level::Reached => "it reached Discord's limit and Yapfast is pacing it".to_owned(),
+            Level::Reached => "it reached Discord's limit and xpire is pacing it".to_owned(),
             Level::Close | Level::Fine => "it is close to Discord's limit".to_owned(),
         };
         format!(
