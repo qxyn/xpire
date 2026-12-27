@@ -2233,7 +2233,7 @@ pub enum Action {
     /// command's name back to pick another.
     CloseCommand(bool),
     /// Hides an ephemeral message, the item, as Discord's "Dismiss message"
-    /// does: only here, with no request. Phase 1d; application/ephemeral.rs.
+    /// does: only here, with no request. See application/ephemeral.rs.
     DismissEphemeral(String),
     Navigate(Navigation),
     FavoriteChannel {
@@ -6152,7 +6152,7 @@ impl Application {
             }
             Event::InteractionSucceeded(nonce) => self.interaction_answered(&nonce, None, false),
             Event::InteractionSettled(nonce) => self.interaction_answered(&nonce, None, true),
-            // Phase 1 of the bot commands: application/commands.rs.
+            // Bot commands: application/commands.rs.
             Event::InteractionCreated { .. }
             | Event::CommandIndex { .. }
             | Event::CommandIndexChanged { .. }
