@@ -2,7 +2,13 @@
   <img src="assets/icons/app/icon.svg" width="96" height="96" alt="">
 </p>
 
-<h1 align="center">Yapfast</h1>
+<h1 align="center">xpire</h1>
+
+<p align="center">
+  <b>xpire</b> is a personal fork of <a href="https://github.com/yapfast/yapfast">Yapfast</a>
+  (GPL-3.0), carrying doiksub/lustx-patches features as native toggles.
+  See <a href="PHASE1.md">PHASE1.md</a>. Upstream's README follows.
+</p>
 
 <p align="center">
   <a href="https://github.com/yapfast/yapfast/releases/latest"><img src="https://img.shields.io/github/v/release/yapfast/yapfast?label=beta&color=f0b232" alt="The latest release, a beta"></a>

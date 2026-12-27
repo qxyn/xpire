@@ -21,10 +21,10 @@ pub mod signature;
 
 /// Where Yapfast's releases are listed. Thirty reach the newest stable release
 /// behind a run of nightlies.
-const RELEASES: &str = "https://api.github.com/repos/yapfast/yapfast/releases?per_page=30";
+const RELEASES: &str = "https://api.github.com/repos/qxyn/xpire/releases?per_page=30";
 
 /// Where a release's page is, for the browser to open: only this project's.
-const PAGES: &str = "https://github.com/yapfast/yapfast/releases/";
+const PAGES: &str = "https://github.com/qxyn/xpire/releases/";
 
 /// A SemVer version, as `scripts/set-version` allows them: a core of three
 /// numbers and a dotted prerelease part. Build metadata is dropped, as it
@@ -449,7 +449,7 @@ pub fn source() -> Source {
 pub(crate) fn client() -> Result<reqwest::Client, String> {
     let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
     reqwest::Client::builder()
-        .user_agent(concat!("Yapfast/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("xpire/", env!("CARGO_PKG_VERSION")))
         .https_only(true)
         .connect_timeout(std::time::Duration::from_secs(20))
         .read_timeout(std::time::Duration::from_secs(60))

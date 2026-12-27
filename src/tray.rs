@@ -292,7 +292,7 @@ mod linux {
         }
 
         fn title(&self) -> String {
-            "Yapfast".into()
+            "xpire".into()
         }
 
         fn category(&self) -> ksni::Category {
@@ -305,7 +305,7 @@ mod linux {
 
         fn tool_tip(&self) -> ksni::ToolTip {
             ksni::ToolTip {
-                title: "Yapfast".into(),
+                title: "xpire".into(),
                 description: if self.shown.unread {
                     tr("Unread messages").into()
                 } else {
@@ -470,7 +470,7 @@ mod windows {
                     hIcon: icons[0].0,
                     ..std::mem::zeroed()
                 };
-                for (place, unit) in data.szTip.iter_mut().zip("Yapfast".encode_utf16()) {
+                for (place, unit) in data.szTip.iter_mut().zip("xpire".encode_utf16()) {
                     *place = unit;
                 }
                 let added = notify(NIM_ADD, &data);

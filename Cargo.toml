@@ -1,6 +1,6 @@
 [package]
-name = "yapfast"
-default-run = "yapfast"
+name = "xpire"
+default-run = "xpire"
 version = "0.5.1"
 edition = "2024"
 rust-version = "1.100"

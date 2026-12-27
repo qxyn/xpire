@@ -43,7 +43,7 @@ mod taskbar;
 /// The window's app ID on Linux, and the name of its desktop entry and
 /// icon; keybinds' portal session goes by it too.
 #[cfg(feature = "desktop")]
-pub const APP_ID: &str = "io.github.yapfast.Yapfast";
+pub const APP_ID: &str = "io.github.qxyn.xpire";
 #[cfg(feature = "desktop")]
 mod tray;
 #[cfg(feature = "desktop")]
