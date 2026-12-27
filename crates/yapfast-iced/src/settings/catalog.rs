@@ -522,15 +522,15 @@ catalog! {
         "profile history log";
     XpireFriendLog in Xpire: later("Friend and server log"),
         later("Friend and server joins and leaves are logged on this device."),
-        later(""),
+        later("Local only, capped, and clearable from this page."),
         "friend log server log";
     XpireVoiceLog in Xpire: later("Voice log"),
         later("Who joins and leaves voice with you is logged on this device."),
-        later(""),
+        later("Local only, capped, and clearable from this page."),
         "voice log";
     XpireAuditWatch in Xpire: later("Audit log watch"),
         later("Audit entries you load are copied to xpire's local log."),
-        later(""),
+        later("Only servers where you can already see the audit log."),
         "audit log watch";
     XpireAlertRemoved in Xpire: later("Alert when removed"),
         later("A notice when a server leaves your list."),
@@ -538,7 +538,7 @@ catalog! {
         "alert removed kicked banned";
     XpireObservationCap in Xpire: later("Log and archive cap"),
         later("The oldest entries go past this many."),
-        later(""),
+        later("Applies to the log and the archive, each."),
         "cap limit storage";
     XpireCustomActivity in Xpire: later("Custom activity"),
         later("Show a custom activity on your presence."),
@@ -590,7 +590,7 @@ catalog! {
         "usrbg banner background";
     XpireGifCollections in Xpire: later("GIF collections"),
         later("Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."),
-        later(""),
+        later("Collections stay on this device."),
         "gif collections folders favourites";
     XpireStickyVoice in Xpire: later("Sticky voice"),
         later("Remember the last voice channel and offer rejoin."),
@@ -598,7 +598,7 @@ catalog! {
         "sticky voice rejoin";
     XpireJoinMuted in Xpire: later("Join voice muted"),
         later("Voice joins start muted."),
-        later(""),
+        later("The same switch as voice settings, kept in step."),
         "join muted voice";
     XpireVoiceStats in Xpire: later("Voice stats"),
         later("Session voice time and connection stats on this page."),
@@ -606,7 +606,7 @@ catalog! {
         "voice stats ping";
     XpireCharCounter in Xpire: later("Character counter"),
         later("The composer counts characters against the limit."),
-        later(""),
+        later("Shown under the composer while you write."),
         "character counter limit";
     XpireCopySuite in Xpire: later("Copy suite"),
         later("Extra copy rows in message and profile menus."),

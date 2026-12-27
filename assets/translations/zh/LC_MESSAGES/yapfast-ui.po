@@ -7,10 +7,6 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid ""
-msgstr ""
-
 #: crates/yapfast-iced/src/call/popups/share.rs
 msgid " (up to 4K)"
 msgstr " （最高 4K）"
@@ -1346,6 +1342,10 @@ msgid "Applied theme"
 msgstr "已应用的主题"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Applies to the log and the archive, each."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Applies to this account on this device. Turning it off stops new reports and leaves past activity on Discord."
 msgstr ""
 
@@ -2124,6 +2124,10 @@ msgstr "折叠"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Collapse long messages"
 msgstr "压缩长消息"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Collections stay on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Colour"
@@ -4815,6 +4819,10 @@ msgstr ""
 msgid "Local only"
 msgstr "仅本地"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Local only, capped, and clearable from this page."
+msgstr ""
+
 #: crates/yapfast-iced/src/banners.rs
 msgid "Local preview: sample data. Nothing leaves this computer."
 msgstr "本地预览：示例数据。本机不会传输任何内容。"
@@ -6058,6 +6066,10 @@ msgstr "只对被您邀请的人员和管理员可见"
 #: crates/yapfast-iced/src/thread.rs
 msgid "Only people you invite and moderators can see. You can invite new people by @mentioning them."
 msgstr "只有您邀请的人和管理员可以查看。通过@提及可以邀请新成员。"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Only servers where you can already see the audit log."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
 msgid "Only the first plugin ranks quick switcher results."
@@ -7809,6 +7821,10 @@ msgid "Showing {}, an installed theme. Choose one above, or manage it in Themes.
 msgstr "当前显示 {}, 一个已安装的主题。选择上方的某个主题，或在主题中管理它"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Shown under the composer while you write."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Shows your own stream's preview at its resolution and frame rate."
 msgstr "以实际分辨率和帧率显示你的直播预览"
 
@@ -8606,6 +8622,10 @@ msgstr "该版本的文件不是文本格式。"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The same switch as Messages' typing one, said the other way round."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The same switch as voice settings, kept in step."
 msgstr ""
 
 #: crates/yapfast-iced/src/custom_sounds.rs

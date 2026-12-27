@@ -253,7 +253,7 @@ Verified: `cargo check --locked --profile fast -p yapfast-core
 `cargo test --locked --profile fast -p yapfast-core --lib --
 xpire retention links` 49 passed (incl. keep-deleted regression:
 only explicit deletion signals tombstone). `scripts/i18n update`
-added 90 texts to each of 18 catalogs, `scripts/i18n check`
+added 95 texts to each of 18 catalogs, `scripts/i18n check`
 passes (94% translated, rest fall back to English). Not tested:
 anything needing a Discord login or a display.
 
