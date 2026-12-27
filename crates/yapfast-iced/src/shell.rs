@@ -1269,8 +1269,8 @@ impl App {
             .sum();
         let title = match waiting {
             0 => "xpire".to_owned(),
-            1..=99 => format!("({waiting}) Yapfast"),
-            _ => "(99+) Yapfast".to_owned(),
+            1..=99 => format!("({waiting}) xpire"),
+            _ => "(99+) xpire".to_owned(),
         };
         // A plugin's few words go after Yapfast's own, after a dot, so the
         // title still starts with what Yapfast says.
