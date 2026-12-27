@@ -36,6 +36,15 @@ ignore = [
     "RUSTSEC-2024-0436", # paste via metal
     "RUSTSEC-2026-0441", # pin-utils via fluvio-wasm-timer
     "RUSTSEC-2026-0173", # proc-macro-error2 via hax-lib-macros
+    # zbus 5.19 is the last 5.x; the fix is only in zbus 6.9, and zbus 6
+    # removed the blocking API and the async-io runtime this code and
+    # ksni 0.3 use, while keyring 4.2 pins the zbus 5 secret-service
+    # store. The advisory is a local denial of service: a D-Bus peer on
+    # the session bus sending a message with an unknown header field can
+    # cut the program off from D-Bus. No data exposure, and the attacker
+    # already needs a foothold in the user's session. Revisit with the
+    # zbus 6 migration (ksni 0.4, secret-service 6, keyring-core store).
+    "RUSTSEC-2026-0724", # zbus 5, direct and via ksni/keyring
     "RUSTSEC-2026-0370", # zvariant via zbus 5
     "RUSTSEC-2026-0371", # zbus_names via zbus 5
     "RUSTSEC-2026-0372", # zvariant_derive via zvariant
