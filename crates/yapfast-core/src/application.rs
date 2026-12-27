@@ -64,6 +64,7 @@ mod slash;
 mod stickers;
 mod threads;
 mod unreads;
+mod xpire;
 
 pub use arrange::{Landing, MoveSync};
 pub use browse::{BrowseChannels, BrowsedChannel, BrowsedKind};
@@ -126,6 +127,7 @@ pub use threads::{
     NewThread, THREAD_NAME_LIMIT, ThreadFrom, ThreadList, ThreadSearch, ThreadSections,
     default_thread_name,
 };
+pub use xpire::{FAKE_DM_ROOM, FakeAct};
 
 use calls::call_sounds;
 use compose::has_markdown;
@@ -814,6 +816,30 @@ pub struct AppState {
     pub reply_ping: bool,
     /// Tracking parameters come out of the links in sent messages.
     pub strip_tracking: bool,
+    /// xpire: deleted messages stay, flagged, with their edit history.
+    /// Only messages xpire has seen can be kept.
+    pub xpire_keep_deleted: bool,
+    /// xpire: the fake suite's menus and rows are available.
+    pub xpire_fake_suite: bool,
+    /// xpire: the most deleted rows kept per conversation across
+    /// restarts; zero keeps none on disk.
+    pub xpire_retention_cap: usize,
+    /// xpire's kept-deleted store, once the window says where data lives.
+    pub xpire_kept: Option<crate::retention::Kept>,
+    /// xpire fake rows by room: the item each sits under, and the row.
+    /// Memory only; they go when the app closes.
+    pub xpire_fakes: HashMap<String, Vec<(String, Arc<ChatMessage>)>>,
+    /// xpire fake edits by item: the body only this device shows.
+    pub xpire_fake_edits: HashMap<String, String>,
+    /// xpire fake reactions by item, added to the real ones on screen.
+    pub xpire_fake_reactions: HashMap<String, Vec<Reaction>>,
+    /// Earlier bodies by item, as edits replaced them while
+    /// keep-deleted was on.
+    pub xpire_edit_history: HashMap<String, Vec<String>>,
+    /// The fake DM is in the DM list.
+    pub xpire_fake_dm: bool,
+    /// Counts fake rows made, for their local ids.
+    pub xpire_fake_next: u64,
     /// Send Discord drafts over the account's limit in separate messages.
     pub split_long_messages: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the
@@ -866,11 +892,10 @@ pub struct AppState {
     /// window asks about it, until the person answers.
     #[cfg(feature = "plugins")]
     pub plugin_crash: Option<crate::plugins::safe_mode::Crash>,
-    /// How kept deleted rows are drawn, as the retaining plugin chose.
-    #[cfg(feature = "plugins")]
-    pub retained_look: crate::plugins::retention::Look,
+    /// How kept deleted rows are drawn, as the retaining plugin chose,
+    /// or xpire's default look.
+    pub retained_look: crate::retention::Look,
     /// When each kept deleted row was seen to go, in Unix milliseconds.
-    #[cfg(feature = "plugins")]
     pub retained_at: std::collections::HashMap<String, u64>,
     /// What each plugin's overlay shows over the window, by plugin id, and
     /// whose name it is. Nothing while no plugin draws one.
@@ -3130,6 +3155,18 @@ pub enum Action {
     },
     /// Take tracking parameters out of links in sent messages.
     StripTracking(bool),
+    /// xpire: keep deleted messages, flagged, on this device.
+    XpireKeepDeleted(bool),
+    /// xpire: the fake suite is available.
+    XpireFakeSuite(bool),
+    /// xpire: the most deleted rows kept per conversation on disk.
+    XpireRetentionCap(usize),
+    /// xpire: where this copy's data lives, for its kept-deleted store.
+    XpireDataDir(PathBuf),
+    /// xpire: a fake-suite action, on a message where it needs one.
+    XpireFake(FakeAct, Option<String>),
+    /// xpire: forget one kept deleted message for good.
+    XpireHideDeleted(String),
     /// Allow a single Discord draft to send multiple messages.
     SplitLongMessages(bool),
     /// Turns nameplates off, or on again.
@@ -5837,6 +5874,28 @@ impl Application {
                 self.state.strip_tracking = strip;
                 vec![]
             }
+            Action::XpireKeepDeleted(on) => {
+                self.state.xpire_keep_deleted = on;
+                vec![]
+            }
+            Action::XpireFakeSuite(on) => {
+                self.state.xpire_fake_suite = on;
+                if !on {
+                    self.state.xpire_fake_dm = false;
+                }
+                self.xpire_fake(FakeAct::Clear, None)
+            }
+            Action::XpireRetentionCap(cap) => {
+                self.state.xpire_retention_cap = cap;
+                vec![]
+            }
+            Action::XpireDataDir(root) => {
+                self.state.xpire_kept =
+                    Some(crate::retention::Kept::new(root.join("xpire-retained")));
+                vec![]
+            }
+            Action::XpireFake(act, item) => self.xpire_fake(act, item),
+            Action::XpireHideDeleted(item) => self.xpire_hide_deleted(&item),
             Action::SplitLongMessages(on) => {
                 self.state.split_long_messages = on;
                 vec![]
@@ -6236,38 +6295,10 @@ impl Application {
                         self.state.history_start = false;
                     }
                     self.state.room_ready = true;
-                    // A plugin that asked for `messages.retain` wants a row the
-                    // backend dropped kept, flagged, so the person sees what
-                    // went and can read what the plugin kept of it.
-                    //
-                    // What an earlier run kept of this conversation comes back
-                    // too, and what is newly kept is written down for the next.
-                    #[cfg(feature = "plugins")]
-                    let messages = if self
-                        .state
-                        .plugins
-                        .as_ref()
-                        .is_some_and(|plugins| plugins.retains())
-                    {
-                        let kept = crate::plugins::retention::keep(messages, self.messages_made());
-                        let mut at = std::mem::take(&mut self.state.retained_at);
-                        let kept = match self.state.plugins.as_mut() {
-                            Some(plugins) => plugins.retained.restore(&room, kept, &mut at),
-                            None => kept,
-                        };
-                        // When each newly kept row went, for its tag.
-                        let now = crate::clock::now_ms();
-                        for message in kept.iter().filter(|message| message.deleted) {
-                            at.entry(message.item.clone()).or_insert(now);
-                        }
-                        if let Some(plugins) = self.state.plugins.as_mut() {
-                            plugins.retained.remember(&room, &kept, &at);
-                        }
-                        self.state.retained_at = at;
-                        kept
-                    } else {
-                        messages
-                    };
+                    // xpire's local work on the arriving list: edit
+                    // history, kept deleted rows (xpire's setting or a
+                    // retaining plugin), and the fake suite's rows.
+                    let messages = self.xpire_timeline(&room, messages);
                     self.state.messages = self.without_blocked(Arc::new(messages));
                     self.show_sent_commands();
                     let mut effects = self.place_unread();

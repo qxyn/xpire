@@ -1,0 +1,507 @@
+//! xpire's own features, ported from doiksub and lustx-patches as native
+//! toggles: keep deleted messages, and the fake suite.
+//!
+//! Everything here is local-only. Fake rows live in memory in
+//! [`AppState`](super::AppState), are marked `local`, and are merged into
+//! the shown timeline after the backend's list arrives; they never enter
+//! the backend, the encrypted message cache, or search, and they go when
+//! the app closes. Kept deleted rows reuse [`crate::retention`], the same
+//! store a `messages.retain` plugin uses, under xpire's own folder.
+
+use std::sync::Arc;
+
+use super::{Application, Effect};
+use crate::chat::{ChatMessage, Reaction};
+use crate::retention;
+
+/// One fake-suite action, from a message menu or xpire's settings page.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FakeAct {
+    /// A copy of the message, as a local row under it.
+    Message,
+    /// A local system-style row under the message.
+    System,
+    /// The message's body replaced on this device only.
+    Edit,
+    /// A reaction on the message that only this device shows.
+    Reaction,
+    /// Someone typing in the open room, only here; again to stop.
+    Typing,
+    /// A fake DM in the DM list; again to take it away.
+    Dm,
+    /// Every fake row, edit, reaction and the fake DM go.
+    Clear,
+}
+
+/// The room id of the fake DM. No network names a room like this, so
+/// nothing addressed to it can reach a backend.
+pub const FAKE_DM_ROOM: &str = "xpire:fake-dm";
+
+impl Application {
+    /// The arriving timeline for the selected room with xpire's local
+    /// work applied: edit history recorded, deleted rows kept when asked,
+    /// fake edits, reactions and rows merged in.
+    pub(super) fn xpire_timeline(
+        &mut self,
+        room: &str,
+        messages: Vec<Arc<ChatMessage>>,
+    ) -> Vec<Arc<ChatMessage>> {
+        let current: Vec<Arc<ChatMessage>> = self.current_timeline();
+        if self.state.xpire_keep_deleted {
+            self.record_edits(&current, &messages);
+        }
+        let messages = self.keep_deleted(room, messages, &current);
+        let messages = self.apply_edit_history(messages);
+        if self.state.xpire_fake_suite {
+            self.apply_fakes(room, messages)
+        } else {
+            messages
+        }
+    }
+
+    /// The timeline as it stood before this arrival, before plugins
+    /// dressed it, so a kept row is the row as made.
+    fn current_timeline(&self) -> Vec<Arc<ChatMessage>> {
+        #[cfg(feature = "plugins")]
+        {
+            self.messages_made().as_ref().clone()
+        }
+        #[cfg(not(feature = "plugins"))]
+        {
+            self.state.messages.as_ref().clone()
+        }
+    }
+
+    /// A body that changed under the same item was edited: the old body
+    /// is kept, oldest first, at most ten.
+    fn record_edits(&mut self, current: &[Arc<ChatMessage>], arriving: &[Arc<ChatMessage>]) {
+        for old in current {
+            if old.local || old.deleted || old.body.is_empty() {
+                continue;
+            }
+            let Some(new) = arriving.iter().find(|message| message.item == old.item) else {
+                continue;
+            };
+            if new.body == old.body || new.local {
+                continue;
+            }
+            let history = self
+                .state
+                .xpire_edit_history
+                .entry(old.item.clone())
+                .or_default();
+            if history.last() != Some(&old.body) {
+                history.push(old.body.clone());
+                let over = history.len().saturating_sub(10);
+                history.drain(..over);
+            }
+        }
+    }
+
+    fn apply_edit_history(&self, messages: Vec<Arc<ChatMessage>>) -> Vec<Arc<ChatMessage>> {
+        if self.state.xpire_edit_history.is_empty() {
+            return messages;
+        }
+        messages
+            .into_iter()
+            .map(
+                |message| match self.state.xpire_edit_history.get(&message.item) {
+                    Some(history) if &message.previous != history => {
+                        let mut row = (*message).clone();
+                        row.previous = history.clone();
+                        Arc::new(row)
+                    }
+                    _ => message,
+                },
+            )
+            .collect()
+    }
+
+    /// Deleted rows stay, flagged, when xpire's setting or a retaining
+    /// plugin asks. xpire's rows persist under its own folder and cap;
+    /// a plugin's under the plugin store, as before.
+    fn keep_deleted(
+        &mut self,
+        room: &str,
+        messages: Vec<Arc<ChatMessage>>,
+        current: &[Arc<ChatMessage>],
+    ) -> Vec<Arc<ChatMessage>> {
+        #[cfg(feature = "plugins")]
+        let plugin_keeps = self
+            .state
+            .plugins
+            .as_ref()
+            .is_some_and(|plugins| plugins.retains());
+        #[cfg(not(feature = "plugins"))]
+        let plugin_keeps = false;
+        if !self.state.xpire_keep_deleted && !plugin_keeps {
+            return messages;
+        }
+        let kept = retention::keep(messages, current);
+        let mut at = std::mem::take(&mut self.state.retained_at);
+        let kept = if self.state.xpire_keep_deleted {
+            match self.state.xpire_kept.as_mut() {
+                Some(store) => store.restore(room, kept, &mut at),
+                None => kept,
+            }
+        } else {
+            kept
+        };
+        #[cfg(feature = "plugins")]
+        let kept = if plugin_keeps {
+            match self.state.plugins.as_mut() {
+                Some(plugins) => plugins.retained.restore(room, kept, &mut at),
+                None => kept,
+            }
+        } else {
+            kept
+        };
+        let now = crate::clock::now_ms();
+        for message in kept.iter().filter(|message| message.deleted) {
+            at.entry(message.item.clone()).or_insert(now);
+        }
+        if self.state.xpire_keep_deleted {
+            let cap = self.state.xpire_retention_cap;
+            if let Some(store) = self.state.xpire_kept.as_mut() {
+                store.remember_capped(room, &kept, &at, cap);
+            }
+        }
+        #[cfg(feature = "plugins")]
+        if plugin_keeps {
+            if let Some(plugins) = self.state.plugins.as_mut() {
+                plugins.retained.remember(room, &kept, &at);
+            }
+        }
+        self.state.retained_at = at;
+        kept
+    }
+
+    /// Fake edits and reactions overlaid on real rows, fake rows put
+    /// after the row they were made under.
+    fn apply_fakes(&self, room: &str, messages: Vec<Arc<ChatMessage>>) -> Vec<Arc<ChatMessage>> {
+        let edits = &self.state.xpire_fake_edits;
+        let reactions = &self.state.xpire_fake_reactions;
+        let rows = self.state.xpire_fakes.get(room);
+        if edits.is_empty() && reactions.is_empty() && rows.is_none_or(|rows| rows.is_empty()) {
+            return messages;
+        }
+        let mut out: Vec<Arc<ChatMessage>> = Vec::with_capacity(messages.len());
+        for message in messages {
+            let anchor = message.item.clone();
+            let mut row = message;
+            if let Some(body) = edits.get(&anchor) {
+                let mut edited = (*row).clone();
+                edited.previous.push(edited.body.clone());
+                edited.body = body.clone();
+                edited.edited = true;
+                edited.local = true;
+                row = Arc::new(edited);
+            }
+            if let Some(extra) = reactions.get(&anchor) {
+                let mut reacted = (*row).clone();
+                for reaction in extra {
+                    match reacted
+                        .reactions
+                        .iter_mut()
+                        .find(|known| known.key == reaction.key)
+                    {
+                        Some(known) => known.count += reaction.count,
+                        None => reacted.reactions.push(reaction.clone()),
+                    }
+                }
+                row = Arc::new(reacted);
+            }
+            out.push(row);
+            if let Some(rows) = rows {
+                out.extend(
+                    rows.iter()
+                        .filter(|(under, _)| under == &anchor)
+                        .map(|(_, fake)| Arc::clone(fake)),
+                );
+            }
+        }
+        if let Some(rows) = rows {
+            let present: std::collections::HashSet<&str> =
+                out.iter().map(|message| message.item.as_str()).collect();
+            let loose: Vec<Arc<ChatMessage>> = rows
+                .iter()
+                .filter(|(under, fake)| {
+                    !present.contains(under.as_str()) && !present.contains(fake.item.as_str())
+                })
+                .map(|(_, fake)| Arc::clone(fake))
+                .collect();
+            out.extend(loose);
+        }
+        out
+    }
+
+    /// A fake-suite action. `item` is the message it was asked on, where
+    /// it needs one. Nothing here reaches a backend.
+    pub(super) fn xpire_fake(&mut self, act: FakeAct, item: Option<String>) -> Vec<Effect> {
+        if !self.state.xpire_fake_suite && act != FakeAct::Clear {
+            return vec![];
+        }
+        match act {
+            FakeAct::Clear => {
+                self.state.xpire_fakes.clear();
+                self.state.xpire_fake_edits.clear();
+                self.state.xpire_fake_reactions.clear();
+                self.state.xpire_fake_dm = false;
+                self.drop_fake_dm();
+                self.refresh_timeline()
+            }
+            FakeAct::Dm => {
+                self.state.xpire_fake_dm = !self.state.xpire_fake_dm;
+                if self.state.xpire_fake_dm {
+                    self.show_fake_dm();
+                } else {
+                    self.drop_fake_dm();
+                }
+                vec![]
+            }
+            FakeAct::Typing => {
+                let Some(room) = self.state.selected.clone() else {
+                    return vec![];
+                };
+                let name = self
+                    .state
+                    .account_name
+                    .clone()
+                    .unwrap_or_else(|| "someone".to_owned());
+                let names = self.state.typing.entry(room.clone()).or_default();
+                if names.contains(&name) {
+                    names.retain(|known| known != &name);
+                    if names.is_empty() {
+                        self.state.typing.remove(&room);
+                    }
+                } else {
+                    names.push(name);
+                }
+                vec![]
+            }
+            FakeAct::Message | FakeAct::System => {
+                let (Some(room), Some(item)) = (self.state.selected.clone(), item) else {
+                    return vec![];
+                };
+                let Some(source) = self
+                    .state
+                    .messages
+                    .iter()
+                    .find(|message| message.item == item)
+                    .cloned()
+                else {
+                    return vec![];
+                };
+                self.state.xpire_fake_next += 1;
+                let next = self.state.xpire_fake_next;
+                let mut fake = (*source).clone();
+                fake.id = format!("xpire-fake-{next}");
+                fake.item = format!("f:{next}");
+                fake.local = true;
+                fake.deleted = false;
+                fake.reactions.clear();
+                fake.can_reply = false;
+                fake.can_edit = false;
+                fake.can_delete = false;
+                fake.can_react = false;
+                fake.can_forward = false;
+                if act == FakeAct::System {
+                    fake.body = format!("{} pinned a message. (fake)", source.author);
+                    fake.formatted = false;
+                    fake.notice = Some(crate::chat::Notice {
+                        kind: crate::chat::NoticeKind::Pinned(None),
+                        text: "pinned a message. (fake)".to_owned(),
+                    });
+                }
+                self.state
+                    .xpire_fakes
+                    .entry(room)
+                    .or_default()
+                    .push((item, Arc::new(fake)));
+                self.refresh_timeline()
+            }
+            FakeAct::Edit => {
+                let Some(item) = item else { return vec![] };
+                let Some(source) = self
+                    .state
+                    .messages
+                    .iter()
+                    .find(|message| message.item == item)
+                    .cloned()
+                else {
+                    return vec![];
+                };
+                match self.state.xpire_fake_edits.get(&item) {
+                    Some(_) => {
+                        self.state.xpire_fake_edits.remove(&item);
+                    }
+                    None => {
+                        self.state
+                            .xpire_fake_edits
+                            .insert(item, format!("{} (fake edit)", source.body));
+                    }
+                }
+                self.refresh_timeline()
+            }
+            FakeAct::Reaction => {
+                let Some(item) = item else { return vec![] };
+                let extra = self.state.xpire_fake_reactions.entry(item).or_default();
+                match extra.iter_mut().find(|reaction| reaction.key == "👍") {
+                    Some(reaction) => reaction.count += 1,
+                    None => extra.push(Reaction {
+                        key: "👍".to_owned(),
+                        count: 1,
+                        mine: true,
+                    }),
+                }
+                self.refresh_timeline()
+            }
+        }
+    }
+
+    /// The shown timeline again with fakes applied or taken away, from
+    /// the rows already here. Fake rows are stripped first, so applying
+    /// twice never doubles them.
+    fn refresh_timeline(&mut self) -> Vec<Effect> {
+        let Some(room) = self.state.selected.clone() else {
+            return vec![];
+        };
+        let real: Vec<Arc<ChatMessage>> = self
+            .state
+            .messages
+            .iter()
+            .filter(|message| !message.local)
+            .cloned()
+            .collect();
+        let shown = if self.state.xpire_fake_suite {
+            self.apply_fakes(&room, real)
+        } else {
+            real
+        };
+        self.state.messages = Arc::new(shown);
+        vec![]
+    }
+
+    /// The fake DM joins the DM list, copied from a real DM's shape so
+    /// the list draws it like any other.
+    pub(super) fn show_fake_dm(&mut self) {
+        if self.state.rooms.iter().any(|room| room.id == FAKE_DM_ROOM) {
+            return;
+        }
+        let Some(template) = self.state.rooms.iter().find(|room| room.direct).cloned() else {
+            return;
+        };
+        let mut fake = (*template).clone();
+        fake.id = FAKE_DM_ROOM.to_owned();
+        fake.name = "xpire (fake)".to_owned();
+        fake.person = None;
+        fake.recipients.clear();
+        fake.unread = 0;
+        fake.mentions = 0;
+        fake.empty = false;
+        fake.preview = None;
+        fake.people.clear();
+        fake.ringing.clear();
+        self.state.rooms.push(Arc::new(fake));
+        self.state.list_changes += 1;
+    }
+
+    /// One kept deleted row goes for good: off screen, out of xpire's
+    /// store, and out of the edit history.
+    pub(super) fn xpire_hide_deleted(&mut self, item: &str) -> Vec<Effect> {
+        if let (Some(room), Some(store)) =
+            (self.state.selected.clone(), self.state.xpire_kept.as_mut())
+        {
+            store.forget(&room, item);
+        }
+        self.state.retained_at.remove(item);
+        self.state.xpire_edit_history.remove(item);
+        let shown: Vec<Arc<ChatMessage>> = self
+            .state
+            .messages
+            .iter()
+            .filter(|message| !(message.deleted && message.item == item))
+            .cloned()
+            .collect();
+        self.state.messages = Arc::new(shown);
+        vec![]
+    }
+
+    fn drop_fake_dm(&mut self) {
+        let before = self.state.rooms.len();
+        self.state.rooms.retain(|room| room.id != FAKE_DM_ROOM);
+        if self.state.rooms.len() != before {
+            self.state.list_changes += 1;
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::application::Action;
+
+    fn row(item: &str, body: &str) -> Arc<ChatMessage> {
+        Arc::new(ChatMessage {
+            id: item.to_owned(),
+            item: item.to_owned(),
+            author: "sam".to_owned(),
+            body: body.to_owned(),
+            timestamp: 10,
+            ..ChatMessage::default()
+        })
+    }
+
+    fn app() -> Application {
+        let mut app = Application::default();
+        app.state.selected = Some("room".to_owned());
+        app.state.messages = Arc::new(vec![row("d:1", "hello")]);
+        app
+    }
+
+    #[test]
+    fn fake_rows_are_local_and_clear_removes_them() {
+        let mut app = app();
+        app.dispatch(Action::XpireFakeSuite(true));
+        app.dispatch(Action::XpireFake(FakeAct::Message, Some("d:1".into())));
+        app.dispatch(Action::XpireFake(FakeAct::Reaction, Some("d:1".into())));
+        let shown = &app.state.messages;
+        assert_eq!(shown.len(), 2);
+        assert!(shown[1].local);
+        assert_eq!(shown[0].reactions.len(), 1);
+        // A fresh timeline from the backend keeps the fake, once.
+        let again = app.xpire_timeline("room", vec![row("d:1", "hello")]);
+        assert_eq!(again.len(), 2);
+        app.dispatch(Action::XpireFake(FakeAct::Clear, None));
+        assert_eq!(app.state.messages.len(), 1);
+        assert!(!app.state.messages[0].local);
+    }
+
+    #[test]
+    fn keep_deleted_tombstones_and_records_edits() {
+        let mut app = app();
+        app.dispatch(Action::XpireKeepDeleted(true));
+        app.dispatch(Action::XpireRetentionCap(500));
+        // An edit arrives: the old body is history on the new row.
+        let edited = app.xpire_timeline("room", vec![row("d:1", "hello again")]);
+        assert_eq!(edited[0].previous, vec!["hello".to_owned()]);
+        app.state.messages = Arc::new(edited);
+        // Then it is deleted: the row stays, flagged, history and all.
+        let gone = app.xpire_timeline("room", vec![]);
+        assert_eq!(gone.len(), 1);
+        assert!(gone[0].deleted);
+        assert_eq!(gone[0].body, "hello again");
+        assert_eq!(gone[0].previous, vec!["hello".to_owned()]);
+        // Hiding it forgets it.
+        app.state.messages = Arc::new(gone);
+        app.dispatch(Action::XpireHideDeleted("d:1".into()));
+        assert!(app.state.messages.is_empty());
+    }
+
+    #[test]
+    fn without_keep_deleted_a_deletion_just_goes() {
+        let mut app = app();
+        let gone = app.xpire_timeline("room", vec![]);
+        assert!(gone.is_empty());
+    }
+}

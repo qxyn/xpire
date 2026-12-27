@@ -1272,6 +1272,11 @@ impl Application {
         if rooms || servers {
             self.state.list_changes = self.state.list_changes.wrapping_add(1);
         }
+        // xpire's fake DM is no backend's room: it joins the list again
+        // after each sync that would have dropped it.
+        if self.state.xpire_fake_dm {
+            self.show_fake_dm();
+        }
         if let Navigation::Server(id) = &self.state.navigation
             && !self.state.servers.iter().any(|server| &server.id == id)
         {

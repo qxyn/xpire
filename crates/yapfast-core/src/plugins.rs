@@ -32,7 +32,7 @@ pub mod dress;
 pub mod identity;
 pub mod presence;
 pub mod recorder;
-pub mod retention;
+pub use crate::retention;
 pub mod state;
 pub mod tasks;
 pub mod world;

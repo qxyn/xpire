@@ -81,6 +81,7 @@ pub mod playback;
 #[cfg(feature = "plugins")]
 pub mod plugins;
 pub mod push_to_talk;
+pub mod retention;
 #[cfg(feature = "discord")]
 pub mod ring;
 pub mod runtime;
@@ -135,7 +136,7 @@ pub fn default_directory() -> anyhow::Result<std::path::PathBuf> {
     }) {
         return Ok(found);
     }
-    directories::ProjectDirs::from("io.github", "yapfast", "Yapfast")
+    directories::ProjectDirs::from("io.github", "qxyn", "xpire")
         .map(|dirs| dirs.data_local_dir().to_owned())
         .context("could not find an application data directory; pass --data-dir")
 }

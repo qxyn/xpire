@@ -2094,6 +2094,8 @@ impl OpenChannel {
             own,
             edited: message.edited,
             deleted: false,
+            local: false,
+            previous: Vec::new(),
             blocked: snapshot.blocked.contains(&message.author_id),
             ignored: snapshot.ignored.contains(&message.author_id),
             mentions_me: mention_kind.is_some() || (own && message.highlights_me(me, marks)),

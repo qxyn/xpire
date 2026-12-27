@@ -251,13 +251,56 @@ fn escape(text: &str, out: &mut String) {
     }
 }
 
+/// Byte ranges of `text` that are code: fenced blocks and inline spans
+/// between matching backtick runs. An unclosed fence runs to the end, as
+/// Discord draws it; an unclosed inline run is plain text.
+fn code_ranges(text: &str) -> Vec<Range<usize>> {
+    let bytes = text.as_bytes();
+    let mut ranges = Vec::new();
+    let mut at = 0;
+    while at < bytes.len() {
+        if bytes[at] != b'`' {
+            at += 1;
+            continue;
+        }
+        let run = bytes[at..].iter().take_while(|&&byte| byte == b'`').count();
+        if run >= 3 {
+            let close = text[at + run..]
+                .find("```")
+                .map(|found| at + run + found + 3);
+            let end = close.unwrap_or(text.len());
+            ranges.push(at..end);
+            at = end;
+            continue;
+        }
+        let ticks = &text[at..at + run];
+        match text[at + run..].find(ticks) {
+            Some(found) => {
+                let end = at + run + found + run;
+                ranges.push(at..end);
+                at = end;
+            }
+            None => at += run,
+        }
+    }
+    ranges
+}
+
 /// `text` with the tracking parameters taken out of its web addresses:
 /// those that only tell a site or an advertiser who shared a link and
 /// where it was clicked. The rest of each address stays as typed.
 pub fn without_tracking(text: &str) -> Cow<'_, str> {
     let mut clean = String::new();
     let mut copied = 0;
+    let code = code_ranges(text);
     for range in addresses(text) {
+        // A link typed as code is quoted, not shared: it goes as written.
+        if code
+            .iter()
+            .any(|span| range.start >= span.start && range.end <= span.end)
+        {
+            continue;
+        }
         let Some(link) = untracked(&text[range.clone()]) else {
             continue;
         };
@@ -416,6 +459,24 @@ mod tests {
         // Another site's `si` or `t` may mean something.
         let kept = "https://example.org/?si=1&t=2 and https://example.org/plain";
         assert!(matches!(without_tracking(kept), Cow::Borrowed(text) if text == kept));
+    }
+
+    #[test]
+    fn tracking_stays_in_code_and_signed_links() {
+        // Quoted as code, a link goes as written; beside it, one is cleaned.
+        assert_eq!(
+            without_tracking(
+                "`https://example.com/?utm_source=x` https://example.com/?utm_source=x"
+            ),
+            "`https://example.com/?utm_source=x` https://example.com/"
+        );
+        assert_eq!(
+            without_tracking("```\nhttps://example.com/?gclid=1\n```"),
+            "```\nhttps://example.com/?gclid=1\n```"
+        );
+        // Parameters that may sign or expire a link are never on the list.
+        let signed = "https://cdn.example.com/f?ex=1&is=2&hm=3&sig=4&token=5";
+        assert!(matches!(without_tracking(signed), Cow::Borrowed(text) if text == signed));
     }
 
     #[test]

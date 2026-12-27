@@ -2408,6 +2408,12 @@ pub struct ChatMessage {
     pub own: bool,
     pub edited: bool,
     pub deleted: bool,
+    /// xpire's fake suite made this row on this device: it was never sent,
+    /// is never written to the message cache, and goes when the app closes.
+    pub local: bool,
+    /// Earlier bodies of this message, oldest first, as xpire saw them
+    /// before an edit replaced them; empty unless keep-deleted is on.
+    pub previous: Vec<String>,
     /// From someone this account blocked: it shows collapsed until asked for.
     pub blocked: bool,
     /// From someone this account ignored: it shows collapsed until revealed.

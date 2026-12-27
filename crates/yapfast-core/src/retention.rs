@@ -1,4 +1,5 @@
-//! `messages.retain`: a row that is deleted stays on screen, flagged.
+//! A row that is deleted stays on screen, flagged: for a plugin that asked
+//! for `messages.retain`, and for xpire's own keep-deleted setting.
 //!
 //! A conversation's timeline is what the backend last sent: Discord drops a
 //! deleted message from it and sends the list again, so by the time Yapfast
@@ -74,7 +75,7 @@ pub fn keep(
     // ones let go.
     let mut over = current
         .iter()
-        .filter(|old| !old.deleted && !present.contains(old.item.as_str()))
+        .filter(|old| !old.deleted && !old.local && !present.contains(old.item.as_str()))
         .count()
         .saturating_sub(KEPT_ROWS);
     let mut kept: Vec<Arc<ChatMessage>> = Vec::with_capacity(arriving.len());
@@ -94,7 +95,7 @@ pub fn keep(
             }
             continue;
         }
-        if old.deleted {
+        if old.deleted || old.local {
             continue;
         }
         if over > 0 {
@@ -147,6 +148,9 @@ pub struct Saved {
     pub own: bool,
     #[serde(default)]
     pub edited: bool,
+    /// Earlier bodies xpire saw before edits, oldest first.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub previous: Vec<String>,
     /// When it was seen to go, in Unix milliseconds, for its tag.
     pub deleted_at: u64,
 }
@@ -168,6 +172,7 @@ impl Saved {
             timestamp: message.timestamp,
             own: message.own,
             edited: message.edited,
+            previous: message.previous.clone(),
             deleted_at,
         }
     }
@@ -189,6 +194,7 @@ impl Saved {
             timestamp: self.timestamp,
             own: self.own,
             edited: self.edited,
+            previous: self.previous.clone(),
             deleted: true,
             ..ChatMessage::default()
         }
@@ -318,6 +324,18 @@ impl Kept {
         messages: &[Arc<ChatMessage>],
         at: &HashMap<String, u64>,
     ) {
+        self.remember_capped(room, messages, at, KEPT_PER_ROOM);
+    }
+
+    /// [`remember`](Self::remember) with xpire's own per-conversation cap;
+    /// a cap of zero keeps none and writes nothing new.
+    pub fn remember_capped(
+        &mut self,
+        room: &str,
+        messages: &[Arc<ChatMessage>],
+        at: &HashMap<String, u64>,
+        cap: usize,
+    ) {
         let saved = self.room(room);
         let known: HashSet<String> = saved.iter().map(|row| row.item.clone()).collect();
         let new: Vec<Saved> = messages
@@ -337,7 +355,7 @@ impl Kept {
         }
         saved.extend(new);
         saved.sort_by_key(|row| row.timestamp);
-        let over = saved.len().saturating_sub(KEPT_PER_ROOM);
+        let over = saved.len().saturating_sub(cap);
         saved.drain(..over);
         self.write(room);
     }
