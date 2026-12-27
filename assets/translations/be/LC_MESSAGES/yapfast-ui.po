@@ -7,6 +7,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid ""
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/share.rs
 msgid " (up to 4K)"
 msgstr ""
@@ -131,6 +135,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/boosts.rs
 msgid "+50 emoji slots (150 total)"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "0 never shows idle from inactivity."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/switcher.rs
@@ -350,6 +358,10 @@ msgid "A message in the conversation you're reading"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A message slowmode holds queues instead of staying a draft."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A name, avatar, banner and bio for one server."
 msgstr ""
 
@@ -359,6 +371,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/profile/editor/page.rs
 msgid "A nickname can be up to {} characters."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A notice when a server leaves your list."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -459,6 +475,10 @@ msgstr "Дзейнасць"
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Activity joining"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Activity name"
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -656,6 +676,10 @@ msgstr ""
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Age-Restricted Channel"
 msgstr "Канал, абмежаваны ўзростам"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Alert when removed"
+msgstr ""
 
 #: crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/settings/appearance.rs
 msgid "All"
@@ -1285,6 +1309,10 @@ msgstr ""
 msgid "Animated server icon"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Anonymous file names"
+msgstr ""
+
 #: crates/yapfast-iced/src/switcher.rs
 msgid "ANSWERS"
 msgstr ""
@@ -1353,6 +1381,10 @@ msgstr ""
 msgid "Apps Permissions"
 msgstr "Дазволы прыкладанняў"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Archive messages xpire sees"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/roles/mod.rs
 msgid "Are you sure you want to delete the {} role? This action cannot be undone."
 msgstr ""
@@ -1409,9 +1441,17 @@ msgstr "Далучыць файлы"
 msgid "Audio"
 msgstr "Аўдыё"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Audit entries you load are copied to xpire's local log."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Audit Log"
 msgstr "Журнал аўдыту"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Audit log watch"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Authorized apps"
@@ -1713,7 +1753,7 @@ msgstr ""
 msgid "CAMERAS"
 msgstr "КАМЕРЫ"
 
-#: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/call/dm.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/dialogs.rs crates/yapfast-iced/src/friends/requests.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/polls.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/server_settings/roles/mod.rs crates/yapfast-iced/src/server_settings/soundboard.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/games.rs crates/yapfast-iced/src/settings/updates.rs crates/yapfast-iced/src/status.rs crates/yapfast-iced/src/switcher.rs crates/yapfast-iced/src/unreads.rs
+#: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/call/dm.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/dialogs.rs crates/yapfast-iced/src/friends/requests.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/polls.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/server_settings/roles/mod.rs crates/yapfast-iced/src/server_settings/soundboard.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/games.rs crates/yapfast-iced/src/settings/pages/xpire.rs crates/yapfast-iced/src/settings/updates.rs crates/yapfast-iced/src/status.rs crates/yapfast-iced/src/switcher.rs crates/yapfast-iced/src/unreads.rs
 msgid "Cancel"
 msgstr "Скасаваць"
 
@@ -1817,6 +1857,10 @@ msgstr "Змяніць прозвішча {}"
 msgid "Changes apply immediately"
 msgstr "Змены прымяняюцца неадкладна"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Changes the text others see. Code-quoted links go as written."
+msgstr ""
+
 #: crates/yapfast-iced/src/forward.rs crates/yapfast-iced/src/switcher.rs
 msgid "Channel"
 msgstr ""
@@ -1852,6 +1896,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Channels you read in xpire show as read in the Discord apps too."
 msgstr "Каналы, якія вы чытаеце ў xpire паказваюць, як чытаюць у Discord прыкладанняў таксама."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Character counter"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Chat message display"
@@ -2185,6 +2233,10 @@ msgstr "Скапіяваць"
 msgid "Copy diagnostics"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Copy emoji markdown, user links, sticker links and bios."
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Copy ID"
 msgstr "Копія пазнакі"
@@ -2212,6 +2264,10 @@ msgstr "Копія паведамлення спасылка"
 #: crates/yapfast-iced/src/menus.rs
 msgid "Copy selection"
 msgstr "Выбар копіі"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Copy suite"
+msgstr ""
 
 #: crates/yapfast-iced/src/menus.rs
 msgid "Copy text"
@@ -2469,8 +2525,16 @@ msgstr ""
 msgid "Custom"
 msgstr "Натуральныя"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Custom activity"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Custom games"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Custom idle time"
 msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/boosts.rs
@@ -2575,6 +2639,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Decline"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Decor decorations"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
@@ -2754,6 +2822,10 @@ msgid "Desktop notifications are off."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Desktop, mobile, web, console or VR, as Discord reports."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Developer"
 msgstr ""
 
@@ -2764,6 +2836,10 @@ msgstr "Рэжым распрацоўшчыка"
 #: src/build_info.rs
 msgid "Development build"
 msgstr "Будаўніцтва развіцця"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Device indicators"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Devices"
@@ -2951,6 +3027,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Downloads Discord's own sounds and makes them your sound set."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Drafts are written on this device and restored."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
@@ -3249,6 +3329,10 @@ msgstr "Дазволы падзей"
 msgid "EVERY COLOUR"
 msgstr "КОЖНЫ КОЛЕР"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Every message you send notifies nobody."
+msgstr ""
+
 #: crates/yapfast-iced/src/suggest.rs
 msgid "Everyone in this channel"
 msgstr ""
@@ -3356,6 +3440,18 @@ msgid "EXPRESSION"
 msgstr "ЭМОДЗІ, СТЫКЕРЫ І ГУКІ"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Extra copy rows in message and profile menus."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Extra read-only details: permissions, ids and locked channels."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake deafen"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Fake messages, edits, typing and a fake DM."
 msgstr ""
 
@@ -3379,12 +3475,24 @@ msgstr "Асобны пункт на хатніх умовах"
 msgid "Felt piano"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fetches from the USRBG service by user id. It sees your address and whose profile you opened."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "FILE"
 msgstr "ФАЙЛ"
 
 #: crates/yapfast-iced/src/server_settings/expressions.rs
 msgid "File should be APNG, JPG, PNG or GIF (512 KB max)"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Files you send are renamed to file plus extension."
 msgstr ""
 
 #: crates/yapfast-iced/src/window_bar.rs
@@ -3462,6 +3570,10 @@ msgstr ""
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Finish this server's onboarding questions to customize your channels and roles."
 msgstr "Заканчвайце пытанні ўключэння гэтага сервера, каб наладзіць свае каналы і ролі."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fix Spotify and YouTube links"
+msgstr ""
 
 #: crates/yapfast-core/src/emoji.rs
 msgid "Flags"
@@ -3603,6 +3715,14 @@ msgstr "Бясплатныя слоты"
 msgid "Frequently Used"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Friend and server joins and leaves are logged on this device."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Friend and server log"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/look.rs crates/yapfast-iced/src/timeline/view.rs
 msgid "Friend Request Sent"
 msgstr "Запрашэнне сяброўкі адпраўлена"
@@ -3614,6 +3734,10 @@ msgstr "Запыты сяброў і паведамленні ад людзей,
 #: crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/profile/look.rs crates/yapfast-iced/src/sidebar/channels.rs crates/yapfast-iced/src/window_bar.rs
 msgid "Friends"
 msgstr "Сябры"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Friends show which clients they are signed in on."
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/body.rs
 msgid "Friends Since"
@@ -3701,6 +3825,10 @@ msgstr "Атрымаць код..."
 
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "GIF collections"
 msgstr ""
 
 #: crates/yapfast-iced/src/picker/kit.rs
@@ -3818,6 +3946,10 @@ msgstr "Вось спасылка. "
 #: crates/yapfast-iced/src/settings/pages/account.rs
 msgid "Hidden by streamer mode"
 msgstr "Схавана рэжымам стрымера"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hidden channels use Discord settings' own switch too."
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "Hide Activity Cards"
@@ -3970,6 +4102,10 @@ msgstr "Іконы з Solar by 480 Design (CC BY 4.0), многія з іх ад
 #: crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/status.rs
 msgid "Idle"
 msgstr "Адышоў"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Idle after"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs
 msgid "If you do not have access to any other methods, the button below will activate in {} seconds."
@@ -4184,6 +4320,10 @@ msgid "It holds whatever Performance is set to."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "It sends when the wait ends."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, xpire encodes on the processor."
 msgstr ""
 
@@ -4271,6 +4411,10 @@ msgstr "Далучайцеся голас"
 msgid "Join Voice Call"
 msgstr "Далучыцца да галасавога выкліку"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Join voice muted"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Join {0} to watch {1}'s stream?"
 msgstr ""
@@ -4339,6 +4483,10 @@ msgstr "Захоўвайце дазволы"
 msgid "Keep deleted messages"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keep drafts across restarts"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Keep Editing"
 msgstr ""
@@ -4353,6 +4501,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Keeps your voice steady as you lean towards the microphone or away from it."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Kept on this device across restarts. Sends when xpire is running."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
@@ -4507,6 +4659,10 @@ msgstr "Узровень {}"
 msgid "Light"
 msgstr "Светлая"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Like starting each message with @silent."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Link"
 msgstr "Звязка"
@@ -4541,6 +4697,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Links you send get the form Discord unfurls reliably."
 msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
@@ -4655,6 +4815,10 @@ msgstr "Загрузка..."
 msgid "Loading…"
 msgstr "Загрузка..."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Local log"
+msgstr ""
+
 #: crates/yapfast-iced/src/account.rs
 msgid "Local only"
 msgstr ""
@@ -4665,6 +4829,10 @@ msgstr "Мясцовы прагляд: дадзеныя ўзору. Нішто �
 
 #: crates/yapfast-iced/src/settings/pages/advanced.rs
 msgid "Log"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Log and archive cap"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -5243,6 +5411,10 @@ msgstr "НАЗВА"
 msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games xpire knows, but a game's Rich Presence comes first."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Name, bio, pronouns and avatar changes, when a profile is fetched."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Nameplate"
 msgstr ""
@@ -5255,7 +5427,7 @@ msgstr ""
 msgid "Network"
 msgstr ""
 
-#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/pages/accessibility.rs crates/yapfast-iced/src/status.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/pages/accessibility.rs crates/yapfast-iced/src/settings/pages/xpire.rs crates/yapfast-iced/src/status.rs
 msgid "Never"
 msgstr "Ніколі"
 
@@ -5310,6 +5482,10 @@ msgstr ""
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Newer messages"
 msgstr "Новыя паведамленні"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Newest first. Only on this device, never sent anywhere."
+msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Next"
@@ -5623,9 +5799,17 @@ msgstr ""
 msgid "None of your friends are around right now."
 msgstr "Ніхто з вашых сяброў не побач цяпер."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "None yet. Snapshot your favourites below."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/colour.rs crates/yapfast-iced-kit/src/form.rs
 msgid "Not a colour"
 msgstr "Ні колеру"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Not active yet: deferred, see PHASE1.md. The switch only records intent."
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
 msgid "Not all members are shown, use Search to find specific members"
@@ -5685,6 +5869,10 @@ msgstr "Нішто не з'яўляецца такім імем."
 
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "Nothing going on right now."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Nothing logged yet. Turn a log on above."
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/full.rs
@@ -5864,6 +6052,10 @@ msgid "Only @mentions"
 msgstr "Толькі @mentions"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Only messages in conversations you open. Capped, clearable, never sent anywhere."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Only messages xpire has seen can be kept. Kept rows are written on this device, in xpire's own folder, and shown again after a restart. Hide one from its menu to forget it for good."
 msgstr ""
 
@@ -5909,6 +6101,10 @@ msgstr ""
 
 #: src/notify.rs crates/yapfast-iced/src/browse_channels.rs crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/profile/activity.rs
 msgid "Open"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Open a server channel to see them."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
@@ -5996,6 +6192,14 @@ msgid "Other sounds are sent when they're 18 dB louder still. The bar is your mi
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Others see it, like a game. The text below is its name."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Others see you deafened. You still hear them."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Others still show here when they type."
 msgstr ""
 
@@ -6079,6 +6283,10 @@ msgstr "ЛЮДЗІ"
 msgid "People & body"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Per conversation. Cleared when sent or emptied."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/profiles.rs
 msgid "Per-server Profiles"
 msgstr ""
@@ -6158,6 +6366,10 @@ msgstr "Паведамленне з шчыткай"
 msgid "Pin Messages"
 msgstr "Паведамленні з прыпіскамі"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Ping and loss live in the call details, as upstream."
+msgstr ""
+
 #: crates/yapfast-iced/src/sidebar/channels.rs
 msgid "PINNED CHANNELS"
 msgstr "ПІННЫЯ КАНАЛЫ"
@@ -6205,6 +6417,10 @@ msgstr "Гуляць"
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Playing back your beautiful voice"
 msgstr "Гуляючы назад твой цудоўны голас"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Playing something"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Plays to everyone in a voice channel or DM call as you join it."
@@ -6382,8 +6598,16 @@ msgstr ""
 msgid "Profile"
 msgstr "Профіль"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Profile changes xpire sees are logged on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Profile Effect & Frame"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Profile history"
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
@@ -6606,9 +6830,17 @@ msgstr ""
 msgid "Region:"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Rejoin from this page. xpire never fights a move or disconnect."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "RELATED EMOJI"
 msgstr "ЗВЯЗАНЫ ЭМОДЗІ"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Remember the last voice channel and offer rejoin."
+msgstr ""
 
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/mod.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/games.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Remove"
@@ -6705,6 +6937,10 @@ msgstr ""
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Remove {} as a friend?"
 msgstr "Зняць {} як сябра?"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Removed, banned, or the server was deleted. Also logged."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Render with the GPU"
@@ -6938,6 +7174,18 @@ msgstr "Сканаваць яго з дапамогай прыкладання D
 msgid "Scanned"
 msgstr "Сканаванне"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Schedule the open room's draft from below."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Scheduled message"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Scheduled messages"
+msgstr ""
+
 #: crates/yapfast-iced/src/discover.rs
 msgid "Science & Tech"
 msgstr ""
@@ -7078,6 +7326,10 @@ msgstr ""
 msgid "See-through window"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Seen messages are kept in a local archive on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/composer.rs
 msgid "Select All"
 msgstr ""
@@ -7189,6 +7441,10 @@ msgstr "Пасылка зачыненыя, пакуль гэта прылада 
 #: crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/thread.rs
 msgid "Sending..."
 msgstr "Паслаць..."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Sends wait five seconds. Undo from this page."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Sends your microphone as it comes, for a mic you already process yourself."
@@ -7318,6 +7574,10 @@ msgstr "Серверы"
 msgid "Servers who reach Boosting Level 1 and above get unique invite embeds with custom Server Invite Backgrounds. The recommended minimum size is 1920x1080 and recommended aspect ratio is 16:9."
 msgstr "Серверы, якія дасягаюць ўзроўню павышэння 1 і вышэй, атрымліваюць унікальныя ўбудаваныя запрашэнні з нарматыўнымі папярэднікамі запрашэнняў сервера. Рэкамендаваны мінімальны памер 1920x1080 і рэкамендаваны параўнанне аспектаў 16:9."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Session voice time and connection stats on this page."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/status.rs
 msgid "Set a custom status"
 msgstr "Устаноўленне нарматыўнага статусу"
@@ -7368,6 +7628,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Show"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show a custom activity on your presence."
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
@@ -7429,6 +7693,14 @@ msgstr "Пакажыце Discord палачку ў ім"
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Show Discord's bar under it"
 msgstr "Паказаць Discord палачку пад ім"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show hidden things"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show idle after this long without input."
+msgstr ""
 
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Show it"
@@ -7583,6 +7855,10 @@ msgid "Signs xpire out of Discord on this computer."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Silent messages"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Silent typing"
 msgstr ""
 
@@ -7607,6 +7883,14 @@ msgid "SLOWMODE"
 msgstr "ПАВОЛЬНЫ РЭЖЫМ"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Slowmode queue"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Slowmode-held message"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Small avatars before names in the Compact message display."
 msgstr ""
 
@@ -7616,6 +7900,14 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Smooth scrolling"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Snapshot favourites"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7881,6 +8173,10 @@ msgstr "Налепкі"
 #: crates/yapfast-iced/src/server_settings/expressions.rs
 msgid "Stickers can be static (JPG, PNG) or animated (APNG, GIF). Stickers must be exactly 320 x 320 pixels and no larger than 512 KB. We will automatically resize static JPG, PNG and animated GIF stickers for you."
 msgstr "Налепкі могуць быць статычнымі (JPG, PNG) або анімаванымі (APNG, GIF). Налепкі павінны быць дакладна 320 x 320 пікселяў і не больш за 512 KB. Мы аўтаматычна зменім памер статычных JPG, PNG і анімаваных GIF налепкі для вас."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Sticky voice"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Stills themes' animations and effects, and GIFs, emoji and stickers. Accessibility has it too."
@@ -8178,6 +8474,10 @@ msgstr "На ліставай дошцы няма ніякіх тэкстаў."
 msgid "The colours that run across a name with a gradient or holographic role colour."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The composer counts characters against the limit."
+msgstr ""
+
 #: crates/yapfast-core/src/discord_link.rs
 msgid "The Discord token is stored in a file on this computer that only your user can read."
 msgstr ""
@@ -8188,6 +8488,10 @@ msgstr "Discord токен захоўваецца ў краме крэдыент
 
 #: src/update/install.rs
 msgid "The download of {} couldn't be verified, so it wasn't installed."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The draft comes back if you undo."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -8262,12 +8566,20 @@ msgstr ""
 msgid "The new version's start-up check took too long."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The oldest entries go past this many."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "The oldest kept rows go past this many."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The order of the day, month and year."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The original name never leaves this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/dm.rs
@@ -8786,6 +9098,10 @@ msgstr "Пачынайце камеру"
 msgid "Turn on noise suppression"
 msgstr "Уключыце прыпыненне шуму"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Turn on show hidden things to see them."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Turn on your microphone when you join a call"
 msgstr "Пачынайце свой мікрафон, калі вы далучаецеся да званку"
@@ -8853,6 +9169,10 @@ msgstr "Непаміраючыя"
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Undeafening"
 msgstr "Непрыглушальнае"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Undo send"
+msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Unencrypted room. Reading only in this build."
@@ -9310,6 +9630,10 @@ msgstr ""
 msgid "Uses more resources and applies to the next stream."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "USRBG banners"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Vampyre"
 msgstr ""
@@ -9458,6 +9782,18 @@ msgstr "Голас падключаны"
 msgid "Voice disconnected"
 msgstr "Голас адключаны"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Voice joins start muted."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Voice log"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "voice minutes this session"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/details.rs
 msgid "Voice Privacy Code"
 msgstr "Код прыватнасці голасу"
@@ -9470,8 +9806,16 @@ msgstr ""
 msgid "Voice Settings"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Voice stats"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Voice stays connected while you browse other conversations."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Voice time"
 msgstr ""
 
 #: crates/yapfast-iced/src/polls.rs
@@ -9566,6 +9910,10 @@ msgstr "Мы прыпынілі гэты прагляд, каб зэканомі
 msgid "what happened to all the beans"
 msgstr "што здарылася з усімі фасоламі"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "What others see after Playing."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "What people in the server are playing, above its member list."
 msgstr ""
@@ -9628,6 +9976,10 @@ msgstr "У той час як xpire сканцэнтраваны"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Whispers and shouts still come through as they are."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Who joins and leaves voice with you is logged on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
@@ -10014,6 +10366,10 @@ msgid "Your Matrix notification rules decide"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your microphone follows your real mute state."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your microphone's volume still applies after. A boost goes past what the microphone can reach, so loud sounds clip."
 msgstr ""
 
@@ -10028,6 +10384,10 @@ msgstr ""
 #: crates/yapfast-iced/src/picker/gifs.rs
 msgid "Your perfect GIF is in another castle. Try the suggested keywords below!"
 msgstr "Ваш ідэальны GIF знаходзіцца ў іншым замку. Паспрабуйце прапанаваныя ключавыя словы ніжэй!"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Your permissions here"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "Your profile in {}"

@@ -7,6 +7,10 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid ""
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/share.rs
 msgid " (up to 4K)"
 msgstr " (tối đa 4K)"
@@ -128,6 +132,10 @@ msgstr "+50 chỗ biểu tượng cảm xúc (tổng cộng 100 chỗ)"
 #: crates/yapfast-iced/src/sidebar/boosts.rs
 msgid "+50 emoji slots (150 total)"
 msgstr "+50 chỗ biểu tượng cảm xúc (tổng cộng 150 chỗ)"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "0 never shows idle from inactivity."
+msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/switcher.rs
 msgid "1 day"
@@ -346,6 +354,10 @@ msgid "A message in the conversation you're reading"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A message slowmode holds queues instead of staying a draft."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A name, avatar, banner and bio for one server."
 msgstr "Tên, hình ảnh đại diện, banner và thông tin giới thiệu cho một server."
 
@@ -356,6 +368,10 @@ msgstr "Mã mới được tạo khi người dùng tham gia hoặc rời cuộc
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/profile/editor/page.rs
 msgid "A nickname can be up to {} characters."
 msgstr "Tên gọi có thể lên đến {} ký tự."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A notice when a server leaves your list."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A quiet one for each new message there. Off, only other conversations make a sound."
@@ -456,6 +472,10 @@ msgstr "Hoạt động"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Activity joining"
 msgstr "Tham gia vào hoạt động"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Activity name"
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "Activity — {}"
@@ -652,6 +672,10 @@ msgstr "Sau 10 phút không sử dụng xpire, như trong Discord"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Age-Restricted Channel"
 msgstr "Kênh giới hạn độ tuổi"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Alert when removed"
+msgstr ""
 
 #: crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/settings/appearance.rs
 msgid "All"
@@ -1281,6 +1305,10 @@ msgstr "Biểu ngữ máy chủ sinh động"
 msgid "Animated server icon"
 msgstr "Biểu tượng máy chủ động"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Anonymous file names"
+msgstr ""
+
 #: crates/yapfast-iced/src/switcher.rs
 msgid "ANSWERS"
 msgstr "Câu trả lời"
@@ -1349,6 +1377,10 @@ msgstr "Ứng dụng và bot được phép sử dụng tài khoản Discord c�
 msgid "Apps Permissions"
 msgstr "Quyền Hạn Ứng Dụng"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Archive messages xpire sees"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/roles/mod.rs
 msgid "Are you sure you want to delete the {} role? This action cannot be undone."
 msgstr "Bạn có chắc muốn xóa vai trò {}? Hành động này không thể hoàn tác."
@@ -1405,9 +1437,17 @@ msgstr "Đính kèm tập tin"
 msgid "Audio"
 msgstr "âm thanh"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Audit entries you load are copied to xpire's local log."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Audit Log"
 msgstr "Nhật Ký Chỉnh Sửa"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Audit log watch"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Authorized apps"
@@ -1709,7 +1749,7 @@ msgstr "Trước khi sử dụng máy ảnh"
 msgid "CAMERAS"
 msgstr "CAMERA"
 
-#: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/call/dm.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/dialogs.rs crates/yapfast-iced/src/friends/requests.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/polls.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/server_settings/roles/mod.rs crates/yapfast-iced/src/server_settings/soundboard.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/games.rs crates/yapfast-iced/src/settings/updates.rs crates/yapfast-iced/src/status.rs crates/yapfast-iced/src/switcher.rs crates/yapfast-iced/src/unreads.rs
+#: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/call/dm.rs crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/dialogs.rs crates/yapfast-iced/src/friends/requests.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/polls.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/members.rs crates/yapfast-iced/src/server_settings/roles/mod.rs crates/yapfast-iced/src/server_settings/soundboard.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs crates/yapfast-iced/src/settings/pages/games.rs crates/yapfast-iced/src/settings/pages/xpire.rs crates/yapfast-iced/src/settings/updates.rs crates/yapfast-iced/src/status.rs crates/yapfast-iced/src/switcher.rs crates/yapfast-iced/src/unreads.rs
 msgid "Cancel"
 msgstr "Hủy bỏ"
 
@@ -1813,6 +1853,10 @@ msgstr "Thay đổi tên hiển thị của {}"
 msgid "Changes apply immediately"
 msgstr "Thay đổi áp dụng ngay lập tức"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Changes the text others see. Code-quoted links go as written."
+msgstr ""
+
 #: crates/yapfast-iced/src/forward.rs crates/yapfast-iced/src/switcher.rs
 msgid "Channel"
 msgstr "Kênh"
@@ -1848,6 +1892,10 @@ msgstr "Kênh"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Channels you read in xpire show as read in the Discord apps too."
 msgstr "Các kênh bạn đã đọc trên xpire sẽ được hiển thị là đã đọc trên các ứng dụng Discord."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Character counter"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Chat message display"
@@ -2181,6 +2229,10 @@ msgstr "Sao chép"
 msgid "Copy diagnostics"
 msgstr "Sao chép thông tin chẩn đoán"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Copy emoji markdown, user links, sticker links and bios."
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Copy ID"
 msgstr "Sao chép ID"
@@ -2208,6 +2260,10 @@ msgstr "Sao Chép Đường Dẫn Tin Nhắn"
 #: crates/yapfast-iced/src/menus.rs
 msgid "Copy selection"
 msgstr "Sao chép phần đã chọn"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Copy suite"
+msgstr ""
 
 #: crates/yapfast-iced/src/menus.rs
 msgid "Copy text"
@@ -2465,9 +2521,17 @@ msgstr "Hiện tại: {}"
 msgid "Custom"
 msgstr "Tùy biến"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Custom activity"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/games.rs
 msgid "Custom games"
 msgstr "Trò chơi tùy chỉnh"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Custom idle time"
+msgstr ""
 
 #: crates/yapfast-iced/src/sidebar/boosts.rs
 msgid "Custom invite link"
@@ -2572,6 +2636,10 @@ msgstr "Đang huỷ ủy quyền..."
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Decline"
 msgstr "Từ chối"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Decor decorations"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "DeepFilterNet"
@@ -2750,6 +2818,10 @@ msgid "Desktop notifications are off."
 msgstr "Thông báo trên máy tính đã tắt."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Desktop, mobile, web, console or VR, as Discord reports."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Developer"
 msgstr "Nhà phát triển"
 
@@ -2760,6 +2832,10 @@ msgstr "Chế Độ Nhà Phát Triển"
 #: src/build_info.rs
 msgid "Development build"
 msgstr "Bản phát triển"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Device indicators"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Devices"
@@ -2947,6 +3023,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Downloads Discord's own sounds and makes them your sound set."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Drafts are written on this device and restored."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
@@ -3245,6 +3325,10 @@ msgstr "Quyền Hạn trong Sự Kiện"
 msgid "EVERY COLOUR"
 msgstr "MỌI MÀU"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Every message you send notifies nobody."
+msgstr ""
+
 #: crates/yapfast-iced/src/suggest.rs
 msgid "Everyone in this channel"
 msgstr "Tất cả thành viên trong kênh này"
@@ -3348,6 +3432,18 @@ msgid "EXPRESSION"
 msgstr "Biểu Cảm"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Extra copy rows in message and profile menus."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Extra read-only details: permissions, ids and locked channels."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fake deafen"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Fake messages, edits, typing and a fake DM."
 msgstr ""
 
@@ -3371,6 +3467,14 @@ msgstr "Mục Nổi Bật Trên Trang Chủ"
 msgid "Felt piano"
 msgstr "Piano cảm giác"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fetches from the USRBG service by user id. It sees your address and whose profile you opened."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "FILE"
 msgstr "Tệp"
@@ -3378,6 +3482,10 @@ msgstr "Tệp"
 #: crates/yapfast-iced/src/server_settings/expressions.rs
 msgid "File should be APNG, JPG, PNG or GIF (512 KB max)"
 msgstr "Tệp phải là APNG, JPG, PNG hoặc GIF (tối đa 512 KB)"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Files you send are renamed to file plus extension."
+msgstr ""
 
 #: crates/yapfast-iced/src/window_bar.rs
 msgid "Filter"
@@ -3454,6 +3562,10 @@ msgstr "Hoàn thành việc liên kết {} trong trình duyệt, đăng nhập v
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Finish this server's onboarding questions to customize your channels and roles."
 msgstr "Hoàn thành các câu hỏi chào mừng của server để tùy chỉnh các kênh và vai trò của bạn."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fix Spotify and YouTube links"
+msgstr ""
 
 #: crates/yapfast-core/src/emoji.rs
 msgid "Flags"
@@ -3595,6 +3707,14 @@ msgstr "Ô miễn phí"
 msgid "Frequently Used"
 msgstr "Thường được sử dụng"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Friend and server joins and leaves are logged on this device."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Friend and server log"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/look.rs crates/yapfast-iced/src/timeline/view.rs
 msgid "Friend Request Sent"
 msgstr "Đã Gửi Yêu Cầu Kết Bạn"
@@ -3606,6 +3726,10 @@ msgstr "Yêu cầu bạn bè và tin nhắn từ những người bạn không b
 #: crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/profile/look.rs crates/yapfast-iced/src/sidebar/channels.rs crates/yapfast-iced/src/window_bar.rs
 msgid "Friends"
 msgstr "Bạn bè"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Friends show which clients they are signed in on."
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/body.rs
 msgid "Friends Since"
@@ -3694,6 +3818,10 @@ msgstr "Đang nhận mã..."
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
 msgstr "Gg"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "GIF collections"
+msgstr ""
 
 #: crates/yapfast-iced/src/picker/kit.rs
 msgid "GIFs"
@@ -3810,6 +3938,10 @@ msgstr "Đây là một liên kết "
 #: crates/yapfast-iced/src/settings/pages/account.rs
 msgid "Hidden by streamer mode"
 msgstr "Ẩn bởi chế độ streamer"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hidden channels use Discord settings' own switch too."
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "Hide Activity Cards"
@@ -3962,6 +4094,10 @@ msgstr "Biểu tượng từ Solar bởi 480 Design (CC BY 4.0), nhiều biểu 
 #: crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/status.rs
 msgid "Idle"
 msgstr "Chờ"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Idle after"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs
 msgid "If you do not have access to any other methods, the button below will activate in {} seconds."
@@ -4176,6 +4312,10 @@ msgid "It holds whatever Performance is set to."
 msgstr "Giữ giá trị tương ứng với cài đặt Hiệu suất."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "It sends when the wait ends."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, xpire encodes on the processor."
 msgstr "Tiêu tốn gần như không thời gian xử lý và có vẻ đẹp hơn ở tốc độ bit thấp. Khi tắt hoặc không có, xpire mã hóa trên bộ xử lý."
 
@@ -4263,6 +4403,10 @@ msgstr "Tham Gia Thoại"
 msgid "Join Voice Call"
 msgstr "Tham Gia Cuộc Gọi Thoại"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Join voice muted"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Join {0} to watch {1}'s stream?"
 msgstr "Tham gia {0} để xem trực tiếp {1}?"
@@ -4331,6 +4475,10 @@ msgstr "Giữ Các Quyền Hiện Tại"
 msgid "Keep deleted messages"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Keep drafts across restarts"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Keep Editing"
 msgstr "Tiếp tục chỉnh sửa"
@@ -4346,6 +4494,10 @@ msgstr "Giữ con trỏ chuột của bạn khỏi các màn hình và cửa s�
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Keeps your voice steady as you lean towards the microphone or away from it."
 msgstr "Giữ giọng nói của bạn ổn định khi bạn nghiêng về loa hoặc xa loa."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Kept on this device across restarts. Sends when xpire is running."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Keybinds"
@@ -4499,6 +4651,10 @@ msgstr "Cấp độ {}"
 msgid "Light"
 msgstr "Sáng"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Like starting each message with @silent."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "Link"
 msgstr "Liên kết"
@@ -4533,6 +4689,10 @@ msgstr "Liên kết"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Links you send get the form Discord unfurls reliably."
 msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
@@ -4647,6 +4807,10 @@ msgstr "Đang tải…"
 msgid "Loading…"
 msgstr "Đang tải…"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Local log"
+msgstr ""
+
 #: crates/yapfast-iced/src/account.rs
 msgid "Local only"
 msgstr "Chỉ cục bộ"
@@ -4658,6 +4822,10 @@ msgstr "Xem trước cục bộ: dữ liệu mẫu. Không có gì rời khỏi 
 #: crates/yapfast-iced/src/settings/pages/advanced.rs
 msgid "Log"
 msgstr "Nhật ký"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Log and archive cap"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Log level"
@@ -5235,6 +5403,10 @@ msgstr "Tên"
 msgid "Name a game by its executable, a file name or a full path (Browse finds one), and what to show after Playing. These come before the games xpire knows, but a game's Rich Presence comes first."
 msgstr "Tên một trò chơi bằng tên file, tên tệp hoặc đường dẫn đầy đủ (Browse tìm thấy một), và nội dung hiển thị sau khi đang chơi. Những điều này xuất hiện trước các trò chơi mà xpire biết, nhưng thông tin hiện tại của trò chơi (Rich Presence) sẽ xuất hiện trước."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Name, bio, pronouns and avatar changes, when a profile is fetched."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Nameplate"
 msgstr "Bảng Tên"
@@ -5247,7 +5419,7 @@ msgstr "Neon"
 msgid "Network"
 msgstr "Mạng"
 
-#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/pages/accessibility.rs crates/yapfast-iced/src/status.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/pages/accessibility.rs crates/yapfast-iced/src/settings/pages/xpire.rs crates/yapfast-iced/src/status.rs
 msgid "Never"
 msgstr "Không bao giờ"
 
@@ -5302,6 +5474,10 @@ msgstr "Chủ Đề Mới"
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Newer messages"
 msgstr "Tin nhắn mới"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Newest first. Only on this device, never sent anywhere."
+msgstr ""
 
 #: crates/yapfast-iced/src/onboarding.rs crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Next"
@@ -5615,9 +5791,17 @@ msgstr "Không tìm thấy"
 msgid "None of your friends are around right now."
 msgstr "Không ai trong danh sách bạn bè của bạn đang trực tuyến hiện tại."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "None yet. Snapshot your favourites below."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/colour.rs crates/yapfast-iced-kit/src/form.rs
 msgid "Not a colour"
 msgstr "Không phải màu sắc"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Not active yet: deferred, see PHASE1.md. The switch only records intent."
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
 msgid "Not all members are shown, use Search to find specific members"
@@ -5678,6 +5862,10 @@ msgstr "Không có gì có tên đó."
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "Nothing going on right now."
 msgstr "Hiện tại không có gì đang diễn ra."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Nothing logged yet. Turn a log on above."
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "Nothing on the board yet."
@@ -5856,6 +6044,10 @@ msgid "Only @mentions"
 msgstr "Chỉ @mentions"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Only messages in conversations you open. Capped, clearable, never sent anywhere."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Only messages xpire has seen can be kept. Kept rows are written on this device, in xpire's own folder, and shown again after a restart. Hide one from its menu to forget it for good."
 msgstr ""
 
@@ -5902,6 +6094,10 @@ msgstr "CT"
 #: src/notify.rs crates/yapfast-iced/src/browse_channels.rs crates/yapfast-iced/src/discover.rs crates/yapfast-iced/src/profile/activity.rs
 msgid "Open"
 msgstr "Mở"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Open a server channel to see them."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Open beside"
@@ -5988,6 +6184,14 @@ msgid "Other sounds are sent when they're 18 dB louder still. The bar is your mi
 msgstr "Các âm thanh khác sẽ được gửi khi chúng lớn hơn 18 dB. Biểu đồ là loa của bạn sau khi xử lý tiếng ồn và ở mức âm lượng hiện tại, như xpire nghe để quyết định."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Others see it, like a game. The text below is its name."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Others see you deafened. You still hear them."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Others still show here when they type."
 msgstr "Các người khác vẫn hiển thị khi họ gõ."
 
@@ -6071,6 +6275,10 @@ msgstr "Mọi người"
 msgid "People & body"
 msgstr "Người & cơ thể"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Per conversation. Cleared when sent or emptied."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/profiles.rs
 msgid "Per-server Profiles"
 msgstr "Hồ Sơ Theo Máy Chủ"
@@ -6148,6 +6356,10 @@ msgstr "Ghim tin nhắn"
 msgid "Pin Messages"
 msgstr "Ghim Tin Nhắn"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Ping and loss live in the call details, as upstream."
+msgstr ""
+
 #: crates/yapfast-iced/src/sidebar/channels.rs
 msgid "PINNED CHANNELS"
 msgstr "Kênh được ghim"
@@ -6195,6 +6407,10 @@ msgstr "Đang chơi"
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Playing back your beautiful voice"
 msgstr "Đang phát lại giọng nói ngọt ngào của bạn đó"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Playing something"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Plays to everyone in a voice channel or DM call as you join it."
@@ -6372,9 +6588,17 @@ msgstr "Đang xử lý..."
 msgid "Profile"
 msgstr "Hồ sơ"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Profile changes xpire sees are logged on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Profile Effect & Frame"
 msgstr "Hiệu Ứng & Khung Hồ Sơ"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Profile history"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Profile theme"
@@ -6596,9 +6820,17 @@ msgstr "Ghi Đè Khu Vực"
 msgid "Region:"
 msgstr "Vùng vực:"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Rejoin from this page. xpire never fights a move or disconnect."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "RELATED EMOJI"
 msgstr "Emoji Liên Quan"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Remember the last voice channel and offer rejoin."
+msgstr ""
 
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/people.rs crates/yapfast-iced/src/server_settings/roles/mod.rs crates/yapfast-iced/src/settings/font.rs crates/yapfast-iced/src/settings/pages/games.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Remove"
@@ -6695,6 +6927,10 @@ msgstr "Gỡ bỏ {}"
 #: crates/yapfast-iced/src/person_menu.rs
 msgid "Remove {} as a friend?"
 msgstr "Xóa {} khỏi danh sách bạn bè?"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Removed, banned, or the server was deleted. Also logged."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Render with the GPU"
@@ -6928,6 +7164,18 @@ msgstr "Quét bằng ứng dụng Discord"
 msgid "Scanned"
 msgstr "Đã quét"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Schedule the open room's draft from below."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Scheduled message"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Scheduled messages"
+msgstr ""
+
 #: crates/yapfast-iced/src/discover.rs
 msgid "Science & Tech"
 msgstr "Khoa Học & Công Nghệ"
@@ -7068,6 +7316,10 @@ msgstr "Minh bạch"
 msgid "See-through window"
 msgstr "Cửa sổ thấu kính"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Seen messages are kept in a local archive on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/composer.rs
 msgid "Select All"
 msgstr "Chọn Tất Cả"
@@ -7179,6 +7431,10 @@ msgstr "Việc gửi bị khóa cho đến khi thiết bị này được xác m
 #: crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/message/mod.rs crates/yapfast-iced/src/thread.rs
 msgid "Sending..."
 msgstr "Đang gửi..."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Sends wait five seconds. Undo from this page."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Sends your microphone as it comes, for a mic you already process yourself."
@@ -7308,6 +7564,10 @@ msgstr "Máy chủ"
 msgid "Servers who reach Boosting Level 1 and above get unique invite embeds with custom Server Invite Backgrounds. The recommended minimum size is 1920x1080 and recommended aspect ratio is 16:9."
 msgstr "Các server đạt cấp nâng cấp 1 trở lên sẽ có lời mời tùy chỉnh với nền hình nền lời mời server riêng. Kích thước tối thiểu được khuyến nghị là 1920x1080 và tỷ lệ chiều cao được khuyến nghị là 16:9."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Session voice time and connection stats on this page."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/status.rs
 msgid "Set a custom status"
 msgstr "Đặt trạng thái tùy chỉnh"
@@ -7359,6 +7619,10 @@ msgstr "Chế độ chậm ngắn hơn"
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Show"
 msgstr "Hiện"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show a custom activity on your presence."
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "Show Activity Cards"
@@ -7419,6 +7683,14 @@ msgstr "Hiển thị thanh Discord trong nó"
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Show Discord's bar under it"
 msgstr "Hiển thị thanh Discord dưới nó"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show hidden things"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show idle after this long without input."
+msgstr ""
 
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "Show it"
@@ -7573,6 +7845,10 @@ msgid "Signs xpire out of Discord on this computer."
 msgstr "Đăng xuất xpire khỏi Discord trên máy tính này."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Silent messages"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Silent typing"
 msgstr ""
 
@@ -7597,6 +7873,14 @@ msgid "SLOWMODE"
 msgstr "Chế độ chậm"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Slowmode queue"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Slowmode-held message"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Small avatars before names in the Compact message display."
 msgstr "Hình đại diện nhỏ trước tên trong chế độ hiển thị tin nhắn rút gọn"
 
@@ -7606,6 +7890,14 @@ msgstr "Biểu tượng & cảm xúc"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Smooth scrolling"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Snapshot favourites"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7871,6 +8163,10 @@ msgstr "Sticker"
 #: crates/yapfast-iced/src/server_settings/expressions.rs
 msgid "Stickers can be static (JPG, PNG) or animated (APNG, GIF). Stickers must be exactly 320 x 320 pixels and no larger than 512 KB. We will automatically resize static JPG, PNG and animated GIF stickers for you."
 msgstr "Các sticker có thể là tĩnh (JPG, PNG) hoặc động (APNG, GIF). Các sticker phải có kích thước chính xác 320 x 320 pixel và không vượt quá 512 KB. Chúng tôi sẽ tự động điều chỉnh kích thước các sticker tĩnh JPG, PNG và sticker động GIF cho bạn."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Sticky voice"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Stills themes' animations and effects, and GIFs, emoji and stickers. Accessibility has it too."
@@ -8168,6 +8464,10 @@ msgstr "Bản sao tạm thời trống rỗng."
 msgid "The colours that run across a name with a gradient or holographic role colour."
 msgstr "Các màu sắc dọc theo tên với màu sắc gradient hoặc màu sắc vai trò 3D."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The composer counts characters against the limit."
+msgstr ""
+
 #: crates/yapfast-core/src/discord_link.rs
 msgid "The Discord token is stored in a file on this computer that only your user can read."
 msgstr "Token Discord được lưu trong một tệp trên máy tính này và chỉ người dùng của bạn mới có thể đọc."
@@ -8179,6 +8479,10 @@ msgstr "Token Discord được lưu trong kho thông tin hệ điều hành."
 #: src/update/install.rs
 msgid "The download of {} couldn't be verified, so it wasn't installed."
 msgstr "Tệp {} không thể được xác minh, do đó không được cài đặt."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The draft comes back if you undo."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The fonts and colours people give their display names."
@@ -8252,6 +8556,10 @@ msgstr "Phiên bản mới không thể khởi động: {}."
 msgid "The new version's start-up check took too long."
 msgstr "Kiểm tra khởi động của phiên bản mới mất quá lâu."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The oldest entries go past this many."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "The oldest kept rows go past this many."
 msgstr ""
@@ -8259,6 +8567,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The order of the day, month and year."
 msgstr "Thứ tự ngày, tháng và năm."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The original name never leaves this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "the other channel"
@@ -8776,6 +9088,10 @@ msgstr "Bật Máy Ảnh"
 msgid "Turn on noise suppression"
 msgstr "Bật giảm tiếng ồn"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Turn on show hidden things to see them."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Turn on your microphone when you join a call"
 msgstr "Bật loa khi tham gia cuộc gọi"
@@ -8843,6 +9159,10 @@ msgstr "Bỏ tắt tiếng"
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Undeafening"
 msgstr "Bỏ im lặng"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Undo send"
+msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Unencrypted room. Reading only in this build."
@@ -9300,6 +9620,10 @@ msgstr "Sử dụng khoảng {} KB dữ liệu tải lên mỗi giây, và kết
 msgid "Uses more resources and applies to the next stream."
 msgstr "Sử dụng nhiều tài nguyên hơn và áp dụng cho stream tiếp theo."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "USRBG banners"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Vampyre"
 msgstr "Vampire"
@@ -9448,6 +9772,18 @@ msgstr "Đã Kết Nối Giọng Nói"
 msgid "Voice disconnected"
 msgstr "Ngắt Kết Nối Giọng Nói"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Voice joins start muted."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Voice log"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "voice minutes this session"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/details.rs
 msgid "Voice Privacy Code"
 msgstr "Mã Bảo Mật Giọng Nói"
@@ -9460,9 +9796,17 @@ msgstr "Đang Xử Lý Giọng Nói"
 msgid "Voice Settings"
 msgstr "Cài Đặt Giọng Nói"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Voice stats"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Voice stays connected while you browse other conversations."
 msgstr "Âm thanh vẫn giữ kết nối khi bạn duyệt các cuộc trò chuyện khác."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Voice time"
+msgstr ""
 
 #: crates/yapfast-iced/src/polls.rs
 msgid "Vote"
@@ -9556,6 +9900,10 @@ msgstr "Chúng tôi đã tạm dừng bản xem trước này để tiết kiệ
 msgid "what happened to all the beans"
 msgstr "chuyện gì đã xảy ra với tất cả hạt đậu"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "What others see after Playing."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "What people in the server are playing, above its member list."
 msgstr "Những gì các thành viên trong server đang phát, nằm trên danh sách thành viên."
@@ -9619,6 +9967,10 @@ msgstr "Khi xpire đang được tập trung"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Whispers and shouts still come through as they are."
 msgstr "Những tin nhắn riêng và tiếng hét vẫn được truyền đi như bình thường."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Who joins and leaves voice with you is logged on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Window"
@@ -10002,6 +10354,10 @@ msgid "Your Matrix notification rules decide"
 msgstr "Quy tắc thông báo của bạn trên Matrix quyết định"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your microphone follows your real mute state."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your microphone's volume still applies after. A boost goes past what the microphone can reach, so loud sounds clip."
 msgstr "Độ to của loa vẫn áp dụng sau đó. Một mức tăng vượt quá giới hạn mà loa có thể đạt được, nên âm thanh lớn sẽ bị cắt."
 
@@ -10016,6 +10372,10 @@ msgstr "Quản lý gói của bạn"
 #: crates/yapfast-iced/src/picker/gifs.rs
 msgid "Your perfect GIF is in another castle. Try the suggested keywords below!"
 msgstr "Ảnh GIF bạn muốn tìm nằm ở chỗ khác cơ. Hãy thử các từ khóa gợi ý dưới đây!"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Your permissions here"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "Your profile in {}"
