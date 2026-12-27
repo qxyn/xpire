@@ -75,13 +75,23 @@ and permission prompts. Decide per feature in phase 2.
   wayland/dbus dev). No Nix. VM glibc 2.39, same as Zorin OS 18.
 - `cargo check --profile fast -p yapfast-core -p yapfast-iced` passes
   (2 pre-existing warnings in untouched files).
-- Full `cargo build --profile fast` produces `xpire` +
-  `yapfast-plugins`; see the tarball in `dist/`.
-- Unit tests written for xpire core (fake rows local + clear,
-  tombstone + edit history + hide, deletion without the setting)
-  and clean-links code/signed guards. Test-binary compilation on
-  this VM was still running when packaging started; results are
-  recorded in the handoff, not assumed here.
+- Full `cargo build --locked --profile fast` succeeds and produces
+  `xpire` + `yapfast-plugins`; stripped copies are in the tarball
+  in `dist/`. First link failed on missing libpulse dev symlinks
+  (runtime libs only on this VM); fixed with `libpulse.so` /
+  `libpulse-simple.so` symlinks to the runtime `.so.0`, no code
+  change. Binary needs at most GLIBC 2.39, same as Zorin OS 18.
+  Direct runtime libs: glib/gobject/gio, libstdc++, libpulse,
+  libpulse-simple, libc/libm. X11/Wayland/xkbcommon/ALSA load
+  dynamically at runtime.
+- `./xpire --version` prints `xpire v0.5.1 (Yapfast base)` and
+  `--help` usage says xpire.
+- Targeted unit tests pass: `cargo test --locked --profile fast
+  -p yapfast-core --lib -- xpire links retention` — 38 passed,
+  0 failed. Covers the new xpire tests (fake rows local + clear,
+  tombstone + edit history, deletion without the setting), the
+  clean-links code/signed guard, and upstream retention/links
+  tests. Full workspace test suite and clippy were not run.
 - Not tested: anything needing a Discord login or a display. No
   account was used.
 

@@ -220,7 +220,7 @@ fn main() -> Result<()> {
 
             Ok(())
         }
-        _ => bail!("unknown argument; run yapfast --help"),
+        _ => bail!("unknown argument; run xpire --help"),
     }
 }
 
@@ -278,18 +278,18 @@ fn help() -> String {
         ""
     };
     format!(
-        "Usage: yapfast [--preview] [--data-dir PATH] [--renderer gpu|software] [--background] [--no-plugins] [--default-theme] [--theme-dev FOLDER] [LINK]\n\
-         \x20      yapfast [--smoke-test | --version | --help{links}]\n\
-         \x20      yapfast --call-experiment [--resume PATH]\n\
-         \x20      yapfast [--voice-demo | --audio-devices]\n\
-         \x20      yapfast theme check FOLDER [--marketplace]\n\
-         \x20      yapfast theme install FOLDER [--data-dir PATH]\n\
-         \x20      yapfast theme new NAME [--light] [--from THEME] [--author NAME]\n\
-         \x20      yapfast theme export CUSTOM-THEME FOLDER\n\
-         \x20      yapfast session login --homeserver URL --user USER --password-stdin [--data-dir PATH]\n\
-         \x20      yapfast session status [--data-dir PATH]\n\
-         \x20      yapfast session recover --key-stdin [--data-dir PATH]\n\
-         \x20      yapfast session logout [--data-dir PATH]\n\
+        "Usage: xpire [--preview] [--data-dir PATH] [--renderer gpu|software] [--background] [--no-plugins] [--default-theme] [--theme-dev FOLDER] [LINK]\n\
+         \x20      xpire [--smoke-test | --version | --help{links}]\n\
+         \x20      xpire --call-experiment [--resume PATH]\n\
+         \x20      xpire [--voice-demo | --audio-devices]\n\
+         \x20      xpire theme check FOLDER [--marketplace]\n\
+         \x20      xpire theme install FOLDER [--data-dir PATH]\n\
+         \x20      xpire theme new NAME [--light] [--from THEME] [--author NAME]\n\
+         \x20      xpire theme export CUSTOM-THEME FOLDER\n\
+         \x20      xpire session login --homeserver URL --user USER --password-stdin [--data-dir PATH]\n\
+         \x20      xpire session status [--data-dir PATH]\n\
+         \x20      xpire session recover --key-stdin [--data-dir PATH]\n\
+         \x20      xpire session logout [--data-dir PATH]\n\
          \n\
          {window}\
          --theme-dev FOLDER shows the theme in FOLDER and shows it again each time a file in it is saved.\n\
