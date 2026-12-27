@@ -167,3 +167,104 @@ ones and retry: `sudo apt install libpulse0 libasound2t64 libxkbcommon0 libwayla
 8. Scroll a busy server, join voice, share screen on X11, close to
    tray and reopen. Idle RAM in System Monitor vs stock Yapfast.
 9. Paste any error text exactly as it appears.
+
+## Phase 2 (2026-12-27)
+
+Native toggles in Settings → xpire, no bundled plugins. Default OFF
+for everything that logs/observes or changes what others see.
+Only harmless display defaults on: character counter, copy suite.
+
+Shipped:
+
+- Observation store (all off): message archive, profile history,
+  friend log, voice log, audit-log watch, alert-when-removed
+  (server/friend removal notice). Local only, plaintext JSON in
+  `<data>/xpire-observed/`, capped (default 2000 each, 0/500/2000/
+  10000), recent log on the settings page, export + clear-all
+  buttons. Never synced or sent. Archive only covers messages seen
+  in an open conversation, like keep-deleted.
+- Presence: custom activity (name field; reuses upstream's activity
+  plumbing natively, not a plugin), custom idle (0/1/5/10/30 min,
+  0 = never), device indicators in the friends list (desktop/
+  mobile/web as Discord reports), fake deafen (others see deafened,
+  you still hear; local hearing follows real deafen only).
+- Composer: drafts persist across restarts (`xpire-drafts.json`),
+  scheduled messages (schedule open draft in 5 min / 1 hour,
+  cancel list; sends only while xpire runs), undo send (5 second
+  hold, undo button on settings page; attachments are not held,
+  a send with files goes at once), slowmode queue (held message
+  sends when slowmode lifts, cancellable).
+- Server: show hidden things also flips upstream show-hidden-
+  channels; permissions viewer lists your permissions in the open
+  room (read-only, unknown reads as absent); clone emoji from a
+  message's right-click menu into the open room's server (needs
+  Manage Expressions + a free slot, Discord's refusal is shown);
+  emoji export (names + CDN links to a text file).
+- Media: embed fixes rewrite sent text (Spotify intl/embed links,
+  youtu.be and music.youtube.com to plain watch links; code spans
+  untouched; everyone sees the rewritten link, so default off);
+  GIF collections snapshot favourite GIF urls into a named local
+  collection (Discord's synced favourites are never rewritten);
+  export loaded messages to a text file. Single-file download/
+  save/copy image already upstream.
+- Voice: sticky/rejoin (last voice room remembered for the
+  session, rejoin button; xpire never fights a move or disconnect,
+  no auto-rejoin after explicit leave), join muted (drives
+  upstream unmute-on-join, both places agree), voice stats
+  (session voice minutes on the settings page; upstream call
+  details popout already has ping/loss).
+- Filler: character counter (len/2000 while writing, red over),
+  copy suite (copy emoji markdown/link, user link/ID from message
+  menu), anonymous file names (uploads renamed to file.<ext>),
+  silent message toggle (every send gets @silent semantics).
+
+Already upstream, verified parity, not rebuilt: show hidden
+channels, pause invites (server settings Security Actions),
+region picker (DM call + channel override + automatic latency
+ranking), join muted/deafen defaults, voice stats popout,
+GIF favourites sync, drafts per room in-session, slowmode wait,
+custom status, audit log UI, emoji upload plumbing.
+
+Deferred, with reasons:
+
+- Call recorder: no consent UX done properly in this run, so no
+  recorder shipped rather than a stealth one. Phase 3 candidate.
+- Decor / USRBG: external services fetched by user id; upstream
+  picture fetching refuses non-Discord hosts and the endpoint
+  shapes are not in this repo to verify. Switches exist and say
+  "not active yet" in their hint; they only record intent.
+- Bulk download / channel-history export: loaded-messages and
+  emoji-list text export shipped; bulk media download and full
+  history export deferred (rate/account risk, bigger UI).
+- GIF collection picker filtering, emoji folder-of-files export,
+  bulk/sticker clone, manual region pin, inbound per-user voice
+  stats: deferred, small slices shipped instead.
+- Sticky-as-fighting-moves/disconnects: refused, account-risk.
+
+Limits: scheduled/undo/slowmode sends need xpire running; undo
+hold is 5s and skips sends with attachments or command drafts;
+observation diffs seed on first list (no retroactive history);
+profile history only sees profiles actually opened; audit watch
+logs rows when the audit page loads; embed fixes change the text
+everyone sees; clone emoji is one at a time from a message menu.
+
+Verified: `cargo check --locked --profile fast -p yapfast-core
+-p yapfast-iced` passes; targeted tests
+`cargo test --locked --profile fast -p yapfast-core --lib --
+xpire retention links` 49 passed (incl. keep-deleted regression:
+only explicit deletion signals tombstone). `scripts/i18n update`
+added 90 texts to each of 18 catalogs, `scripts/i18n check`
+passes (94% translated, rest fall back to English). Not tested:
+anything needing a Discord login or a display.
+
+Phase 2 Zorin retest: settings page sections flip and survive
+restart; turn archive+friend log on, open a channel, check log
+lines + export file; custom activity shows on phone, off clears;
+fake deafen in voice (phone sees deafened, you still hear);
+draft survives restart; schedule draft 5 min; undo send holds
+then sends, undo button takes it back; slowmode queue in a
+slow channel; hidden channels appear, permissions list reads
+sane; clone an emoji from a message; embed fix link arrives
+rewritten; char counter counts; copy suite rows copy; anon
+file name on upload; silent toggle sends silent; rejoin voice
+button; join muted joins muted.
