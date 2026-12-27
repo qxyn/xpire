@@ -791,7 +791,6 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
             (FakeAct::Message, "Fake message below"),
             (FakeAct::System, "Fake system message below"),
             (FakeAct::Edit, "Fake edit (only here)"),
-            (FakeAct::Reaction, "Fake reaction (only here)"),
         ] {
             rows.push(MenuRow {
                 separated: act == FakeAct::Message,

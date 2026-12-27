@@ -2857,10 +2857,12 @@ pub enum Command {
         discord: bool,
     },
     /// This account is typing in a room, or stopped. Backends tell others no more
-    /// often than their network expects.
+    /// often than their network expects. `force` is xpire's fake typing: it
+    /// goes out even when silent typing withholds the real indicator.
     Typing {
         room: String,
         typing: bool,
+        force: bool,
     },
     /// Mark a room read up to its newest message. Matrix sends a read
     /// receipt; Discord marks it read in Yapfast, and on Discord with `sync`.

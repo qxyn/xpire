@@ -1,5 +1,5 @@
 //! xpire: the fork's own features, ported from doiksub and lustx-patches.
-//! All local-only; nothing here tells Discord anything new.
+//! Local-only, except fake typing, which sends a typing notice.
 
 use iced::Element;
 use yapfast_core::application::FakeAct;
@@ -36,9 +36,9 @@ impl<'a> Page<'a> {
             .small()
             .into()
         }));
-        let fake_button = |label: &'static str, act: FakeAct| {
+        let fake_button = |label: &'static str, hint: &'static str, act: FakeAct| {
             form::setting(tr(label))
-                .hint(tr("Only on this device."))
+                .hint(tr(hint))
                 .end(
                     controls::action(
                         theme,
@@ -78,9 +78,21 @@ impl<'a> Page<'a> {
                 prefs.xpire_fake_suite,
                 Pref::XpireFakeSuite,
             ))
-            .push(fake_button("Fake typing here", FakeAct::Typing))
-            .push(fake_button("Fake DM in the list", FakeAct::Dm))
-            .push(fake_button("Clear every fake", FakeAct::Clear));
+            .push(fake_button(
+                "Fake typing here",
+                "Others see you typing, even with silent typing on.",
+                FakeAct::Typing,
+            ))
+            .push(fake_button(
+                "Fake DM in the list",
+                "Only on this device.",
+                FakeAct::Dm,
+            ))
+            .push(fake_button(
+                "Clear every fake",
+                "Only on this device.",
+                FakeAct::Clear,
+            ));
         form::sections(card.view(look))
     }
 }

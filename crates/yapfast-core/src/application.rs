@@ -831,8 +831,6 @@ pub struct AppState {
     pub xpire_fakes: HashMap<String, Vec<(String, Arc<ChatMessage>)>>,
     /// xpire fake edits by item: the body only this device shows.
     pub xpire_fake_edits: HashMap<String, String>,
-    /// xpire fake reactions by item, added to the real ones on screen.
-    pub xpire_fake_reactions: HashMap<String, Vec<Reaction>>,
     /// Earlier bodies by item, as edits replaced them while
     /// keep-deleted was on.
     pub xpire_edit_history: HashMap<String, Vec<String>>,

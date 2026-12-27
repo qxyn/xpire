@@ -802,6 +802,7 @@ impl Application {
             Effect::Backend(Command::Typing {
                 room: room.clone(),
                 typing: false,
+                force: false,
             }),
             Effect::Backend(Command::SaveDraft {
                 room,

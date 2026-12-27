@@ -21,7 +21,7 @@ ungating rather than building from scratch:
 | Silent typing | Already upstream | `share_typing` pref gates the typing command in the window's effect loop (`crates/yapfast-iced/src/client.rs`). The xpire page exposes it as "Silent typing", inverted. Same switch as Messages. |
 | Clean links | Already upstream, one guard added | `strip_tracking` pref, send-path transform in `crates/yapfast-core/src/links.rs` (`without_tracking`), tracker list as data, signed/expiring parameters never listed. xpire added: links quoted in code spans/fences go as written. |
 | Keep deleted messages | Existed plugin-gated, ungated | A plugin with `messages.retain` already got tombstones. Retention moved out of the plugin module (`crates/yapfast-core/src/retention.rs`); xpire's setting uses the same merge with its own store at `<data>/xpire-retained/`, its own cap, edit history captured when a body changes under the same item (shown as "before: …" under the message, kept in the tombstone across restarts), and "Hide this deleted message" forgets a row for good. |
-| Fake suite | New | Fake message/system message rows, fake edit, fake reaction (message right-click menu), fake typing and fake DM (xpire settings page buttons), clear-all. Rows are marked `local` in the model, held in memory only, merged after the backend timeline. Never sent, never in the encrypted cache, never in search (search is Discord-API only), gone on restart. |
+| Fake suite | New | Fake message/system message rows, fake edit (message right-click menu), fake typing and fake DM (xpire settings page buttons), clear-all. Fake reaction was removed 2026-12-27 at the user's call: it was a screenshot-troll feature and xpire does not look like stock Discord. Rows are marked `local` in the model, held in memory only, merged after the backend timeline. Never sent, never in the encrypted cache, never in search (search is Discord-API only), gone on restart. |
 | Pin DMs | Already upstream, parity confirmed | Local pin from the DM menu, first-pinned-first ordering, persisted in `layout.json`. Discord Favorites is the separate synced thing. No code change. |
 
 Rebrand: app id `io.github.qxyn.xpire`, own data folder (fresh
@@ -54,12 +54,21 @@ and permission prompts. Decide per feature in phase 2.
   upstream's plugin retention. The message cache itself stays sealed.
 - Edit history is captured only while keep-deleted is on and the
   conversation is open; at most 10 earlier bodies per message.
-- Fake edit replaces the body with "<body> (fake edit)" and toggles
-  off from the same menu row; there is no text editor for fakes yet.
-  Fake reaction is 👍, stacking per click. Fake typing shows your
-  own name typing until toggled off or a real typing event replaces
-  it. Fake DM needs at least one real DM in the list to copy its
-  shape; opening it shows an empty conversation, sending there does
+- Tombstones stay through later arrivals: a second deletion or an
+  unrelated timeline refresh does not clear an earlier tombstone
+  (fixed 2026-12-27; `retention::keep` used to drop already-flagged
+  rows, and the on-disk restore only re-added them inside the
+  arriving window, so they flickered and vanished).
+- Fake edit appends a zero-width space to the local copy and sets
+  the edited marker, so it looks edited with no visible change,
+  matching the lustx/doiksub behaviour. It toggles off from the
+  same menu row and is never sent.
+  Fake typing sends a real typing notice for the open room that
+  bypasses silent typing, so others see you typing for about ten
+  seconds per press; real typing packets stay withheld while silent
+  typing is on. The two are not exclusive. Fake DM needs at least
+  one real DM in the list to copy its shape; opening it shows an
+  empty conversation, sending there does
   nothing useful. Fakes anchor under the message they were made on;
   if that message leaves the loaded window, they collect at the end.
 - The aside/thread timeline does not get retention or fakes

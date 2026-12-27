@@ -1,7 +1,8 @@
 //! xpire's own features, ported from doiksub and lustx-patches as native
 //! toggles: keep deleted messages, and the fake suite.
 //!
-//! Everything here is local-only. Fake rows live in memory in
+//! Everything here is local-only except fake typing, which sends a
+//! typing notice past silent typing. Fake rows live in memory in
 //! [`AppState`](super::AppState), are marked `local`, and are merged into
 //! the shown timeline after the backend's list arrives; they never enter
 //! the backend, the encrypted message cache, or search, and they go when
@@ -11,7 +12,7 @@
 use std::sync::Arc;
 
 use super::{Application, Effect};
-use crate::chat::{ChatMessage, Reaction};
+use crate::chat::{ChatMessage, Command};
 use crate::retention;
 
 /// One fake-suite action, from a message menu or xpire's settings page.
@@ -23,9 +24,9 @@ pub enum FakeAct {
     System,
     /// The message's body replaced on this device only.
     Edit,
-    /// A reaction on the message that only this device shows.
-    Reaction,
-    /// Someone typing in the open room, only here; again to stop.
+    /// A typing notice for the open room that others see, sent even
+    /// when silent typing withholds the real one. One notice per press;
+    /// Discord shows it for about ten seconds.
     Typing,
     /// A fake DM in the DM list; again to take it away.
     Dm,
@@ -40,7 +41,7 @@ pub const FAKE_DM_ROOM: &str = "xpire:fake-dm";
 impl Application {
     /// The arriving timeline for the selected room with xpire's local
     /// work applied: edit history recorded, deleted rows kept when asked,
-    /// fake edits, reactions and rows merged in.
+    /// fake edits and rows merged in.
     pub(super) fn xpire_timeline(
         &mut self,
         room: &str,
@@ -176,13 +177,12 @@ impl Application {
         kept
     }
 
-    /// Fake edits and reactions overlaid on real rows, fake rows put
-    /// after the row they were made under.
+    /// Fake edits overlaid on real rows, fake rows put after the row
+    /// they were made under.
     fn apply_fakes(&self, room: &str, messages: Vec<Arc<ChatMessage>>) -> Vec<Arc<ChatMessage>> {
         let edits = &self.state.xpire_fake_edits;
-        let reactions = &self.state.xpire_fake_reactions;
         let rows = self.state.xpire_fakes.get(room);
-        if edits.is_empty() && reactions.is_empty() && rows.is_none_or(|rows| rows.is_empty()) {
+        if edits.is_empty() && rows.is_none_or(|rows| rows.is_empty()) {
             return messages;
         }
         let mut out: Vec<Arc<ChatMessage>> = Vec::with_capacity(messages.len());
@@ -191,25 +191,10 @@ impl Application {
             let mut row = message;
             if let Some(body) = edits.get(&anchor) {
                 let mut edited = (*row).clone();
-                edited.previous.push(edited.body.clone());
                 edited.body = body.clone();
                 edited.edited = true;
                 edited.local = true;
                 row = Arc::new(edited);
-            }
-            if let Some(extra) = reactions.get(&anchor) {
-                let mut reacted = (*row).clone();
-                for reaction in extra {
-                    match reacted
-                        .reactions
-                        .iter_mut()
-                        .find(|known| known.key == reaction.key)
-                    {
-                        Some(known) => known.count += reaction.count,
-                        None => reacted.reactions.push(reaction.clone()),
-                    }
-                }
-                row = Arc::new(reacted);
             }
             out.push(row);
             if let Some(rows) = rows {
@@ -236,7 +221,7 @@ impl Application {
     }
 
     /// A fake-suite action. `item` is the message it was asked on, where
-    /// it needs one. Nothing here reaches a backend.
+    /// it needs one. Only fake typing reaches a backend.
     pub(super) fn xpire_fake(&mut self, act: FakeAct, item: Option<String>) -> Vec<Effect> {
         if !self.state.xpire_fake_suite && act != FakeAct::Clear {
             return vec![];
@@ -245,7 +230,6 @@ impl Application {
             FakeAct::Clear => {
                 self.state.xpire_fakes.clear();
                 self.state.xpire_fake_edits.clear();
-                self.state.xpire_fake_reactions.clear();
                 self.state.xpire_fake_dm = false;
                 self.drop_fake_dm();
                 self.refresh_timeline()
@@ -263,21 +247,11 @@ impl Application {
                 let Some(room) = self.state.selected.clone() else {
                     return vec![];
                 };
-                let name = self
-                    .state
-                    .account_name
-                    .clone()
-                    .unwrap_or_else(|| "someone".to_owned());
-                let names = self.state.typing.entry(room.clone()).or_default();
-                if names.contains(&name) {
-                    names.retain(|known| known != &name);
-                    if names.is_empty() {
-                        self.state.typing.remove(&room);
-                    }
-                } else {
-                    names.push(name);
-                }
-                vec![]
+                vec![Effect::Backend(Command::Typing {
+                    room,
+                    typing: true,
+                    force: true,
+                })]
             }
             FakeAct::Message | FakeAct::System => {
                 let (Some(room), Some(item)) = (self.state.selected.clone(), item) else {
@@ -338,21 +312,8 @@ impl Application {
                     None => {
                         self.state
                             .xpire_fake_edits
-                            .insert(item, format!("{} (fake edit)", source.body));
+                            .insert(item, format!("{}\u{200b}", source.body));
                     }
-                }
-                self.refresh_timeline()
-            }
-            FakeAct::Reaction => {
-                let Some(item) = item else { return vec![] };
-                let extra = self.state.xpire_fake_reactions.entry(item).or_default();
-                match extra.iter_mut().find(|reaction| reaction.key == "👍") {
-                    Some(reaction) => reaction.count += 1,
-                    None => extra.push(Reaction {
-                        key: "👍".to_owned(),
-                        count: 1,
-                        mine: true,
-                    }),
                 }
                 self.refresh_timeline()
             }
@@ -464,17 +425,30 @@ mod tests {
         let mut app = app();
         app.dispatch(Action::XpireFakeSuite(true));
         app.dispatch(Action::XpireFake(FakeAct::Message, Some("d:1".into())));
-        app.dispatch(Action::XpireFake(FakeAct::Reaction, Some("d:1".into())));
         let shown = &app.state.messages;
         assert_eq!(shown.len(), 2);
         assert!(shown[1].local);
-        assert_eq!(shown[0].reactions.len(), 1);
         // A fresh timeline from the backend keeps the fake, once.
         let again = app.xpire_timeline("room", vec![row("d:1", "hello")]);
         assert_eq!(again.len(), 2);
         app.dispatch(Action::XpireFake(FakeAct::Clear, None));
         assert_eq!(app.state.messages.len(), 1);
         assert!(!app.state.messages[0].local);
+    }
+
+    #[test]
+    fn fake_typing_forces_a_typing_notice() {
+        let mut app = app();
+        app.dispatch(Action::XpireFakeSuite(true));
+        let effects = app.dispatch(Action::XpireFake(FakeAct::Typing, None));
+        assert!(matches!(
+            effects.as_slice(),
+            [Effect::Backend(Command::Typing {
+                typing: true,
+                force: true,
+                ..
+            })]
+        ));
     }
 
     #[test]
@@ -496,6 +470,38 @@ mod tests {
         app.state.messages = Arc::new(gone);
         app.dispatch(Action::XpireHideDeleted("d:1".into()));
         assert!(app.state.messages.is_empty());
+    }
+
+    #[test]
+    fn sequential_deletions_both_stay_through_a_refresh() {
+        let mut app = app();
+        app.dispatch(Action::XpireKeepDeleted(true));
+        app.state.messages = Arc::new(vec![
+            row("d:1", "one"),
+            row("d:2", "two"),
+            row("d:3", "three"),
+        ]);
+        // d:2 is deleted, then d:3 is deleted in a later arrival, then an
+        // unrelated refresh brings a new row. Neither tombstone may clear
+        // itself or be evicted by the other deletion.
+        let first = app.xpire_timeline("room", vec![row("d:1", "one"), row("d:3", "three")]);
+        app.state.messages = Arc::new(first);
+        let second = app.xpire_timeline("room", vec![row("d:1", "one")]);
+        app.state.messages = Arc::new(second);
+        let refreshed = app.xpire_timeline("room", vec![row("d:1", "one"), row("d:4", "four")]);
+        let items: Vec<(&str, bool)> = refreshed
+            .iter()
+            .map(|message| (message.item.as_str(), message.deleted))
+            .collect();
+        assert_eq!(
+            items,
+            vec![
+                ("d:1", false),
+                ("d:2", true),
+                ("d:3", true),
+                ("d:4", false)
+            ]
+        );
     }
 
     #[test]

@@ -516,7 +516,7 @@ impl Matrix {
                     }
                 }
             }
-            Command::Typing { room, typing } => typing_notice(client, &room, typing),
+            Command::Typing { room, typing, .. } => typing_notice(client, &room, typing),
             Command::MarkRead { room, .. } => mark_read(client, &room),
             Command::FindPeople { query } => find_people(client, query, events),
             Command::StartDm { id, .. } => start_dm(client, id, events),

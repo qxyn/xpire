@@ -79,7 +79,11 @@ impl Application {
                 for_plugin(&plugin, effects)
             }
             News::Notice(Notice::Typing { room, .. }) => {
-                vec![AppEffect::Backend(Command::Typing { room, typing: true })]
+                vec![AppEffect::Backend(Command::Typing {
+                    room,
+                    typing: true,
+                    force: false,
+                })]
             }
             News::Notice(Notice::Attachment { id, name, blocked }) => {
                 self.plugins_upload_answered(id, name, blocked)

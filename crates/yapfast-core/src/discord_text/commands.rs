@@ -58,7 +58,7 @@ pub fn command(
         }
         return;
     }
-    if let Command::Typing { room, typing } = &command
+    if let Command::Typing { room, typing, .. } = &command
         && Network::of(room) == Network::Discord
     {
         let now = Instant::now();

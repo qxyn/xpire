@@ -56,9 +56,10 @@ const KEPT_ROWS: usize = 200;
 /// A kept row goes where it was: after the nearest row before it that is still
 /// there, so a deletion leaves a gap in the conversation rather than a message
 /// at the end. Nothing is kept that the arriving list already has, a row that
-/// was already flagged deleted stays flagged rather than being flagged twice,
-/// and a list that dropped more than `KEPT_ROWS` rows keeps the newest of
-/// them.
+/// was already flagged deleted stays flagged in its place on every later
+/// arrival (a second deletion, or any refresh, must not evict the first
+/// tombstone), and a list that dropped more than `KEPT_ROWS` rows keeps the
+/// newest of them.
 pub fn keep(
     arriving: Vec<Arc<ChatMessage>>,
     current: &[Arc<ChatMessage>],
@@ -75,7 +76,7 @@ pub fn keep(
     // ones let go.
     let mut over = current
         .iter()
-        .filter(|old| !old.deleted && !old.local && !present.contains(old.item.as_str()))
+        .filter(|old| !old.local && !present.contains(old.item.as_str()))
         .count()
         .saturating_sub(KEPT_ROWS);
     let mut kept: Vec<Arc<ChatMessage>> = Vec::with_capacity(arriving.len());
@@ -95,11 +96,15 @@ pub fn keep(
             }
             continue;
         }
-        if old.deleted || old.local {
+        if old.local {
             continue;
         }
         if over > 0 {
             over -= 1;
+            continue;
+        }
+        if old.deleted {
+            kept.push(Arc::clone(old));
             continue;
         }
         let mut gone = (**old).clone();
@@ -420,6 +425,50 @@ mod tests {
         // and a row that arrives is never replaced by a kept copy.
         let again = keep(kept.clone(), &kept);
         assert_eq!(again.len(), 2);
+    }
+
+    #[test]
+    fn sequential_deletions_and_a_refresh_keep_every_tombstone() {
+        let current = vec![
+            message("1", false),
+            message("2", false),
+            message("3", false),
+            message("4", false),
+        ];
+        // "2" goes, then "3" goes in a later arrival, then an unrelated
+        // refresh (a new row, nothing deleted) arrives. Both tombstones
+        // stay, in place, through all of it.
+        let first = keep(
+            vec![
+                message("1", false),
+                message("3", false),
+                message("4", false),
+            ],
+            &current,
+        );
+        let second = keep(vec![message("1", false), message("4", false)], &first);
+        let refreshed = keep(
+            vec![
+                message("1", false),
+                message("4", false),
+                message("5", false),
+            ],
+            &second,
+        );
+        let items: Vec<(&str, bool)> = refreshed
+            .iter()
+            .map(|message| (message.item.as_str(), message.deleted))
+            .collect();
+        assert_eq!(
+            items,
+            vec![
+                ("1", false),
+                ("2", true),
+                ("3", true),
+                ("4", false),
+                ("5", false)
+            ]
+        );
     }
 
     #[test]

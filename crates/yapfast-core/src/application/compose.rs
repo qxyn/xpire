@@ -178,6 +178,7 @@ impl Application {
                 effects.push(Effect::Backend(Command::Typing {
                     room: id.clone(),
                     typing,
+                    force: false,
                 }));
             }
             effects.push(Effect::Backend(Command::SaveDraft { room: id, body }));

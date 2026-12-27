@@ -260,8 +260,8 @@ impl Client {
                     #[cfg(feature = "plugins")]
                     self.start_plugins();
                 }
-                Effect::Backend(yapfast_core::chat::Command::Typing { .. })
-                    if !self.share_typing => {}
+                Effect::Backend(yapfast_core::chat::Command::Typing { force, .. })
+                    if !self.share_typing && !force => {}
                 Effect::Backend(command) => {
                     #[cfg(test)]
                     self.sent.push(command.clone());

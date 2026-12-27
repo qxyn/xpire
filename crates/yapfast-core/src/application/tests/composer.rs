@@ -8,7 +8,11 @@ fn failed_sends_keep_the_draft_and_newer_drafts_survive_confirmation() {
     assert!(matches!(
         app.dispatch(Action::SetDraft("First".into())).as_slice(),
         [
-            Effect::Backend(Command::Typing { room: typing, typing: true }),
+            Effect::Backend(Command::Typing {
+                room: typing,
+                typing: true,
+                force: false
+            }),
             Effect::Backend(Command::SaveDraft { room, body }),
         ] if typing == "dm" && room == "dm" && body == "First"
     ));
