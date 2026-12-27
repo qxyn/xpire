@@ -183,7 +183,14 @@ mod tests {
 
     #[test]
     fn a_name_that_spells_yapfast_is_reserved() {
-        for name in ["xpire", "xpire security", "Yapfast", "yapfast security", "Yap-Fast Update", "YAP FAST"] {
+        for name in [
+            "xpire",
+            "xpire security",
+            "Yapfast",
+            "yapfast security",
+            "Yap-Fast Update",
+            "YAP FAST",
+        ] {
             assert!(reserved(name), "{name} isn't reserved");
         }
         for name in ["Word Filter", "Fast Yap", "Yap"] {

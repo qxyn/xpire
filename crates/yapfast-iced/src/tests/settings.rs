@@ -507,7 +507,10 @@ fn appearance_filters_the_tiles_and_opens_the_import_menu() {
     assert!(shows(&app, "Catppuccin"));
     assert!(shows(&app, "Latte"));
     assert!(!shows(&app, "Macchiato"));
-    assert!(shows(&app, "Current: Bonfire"), "selection survives the filter");
+    assert!(
+        shows(&app, "Current: Bonfire"),
+        "selection survives the filter"
+    );
 
     interact(&mut app, |ui| {
         ui.click("Dark").expect("the dark filter");
