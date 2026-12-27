@@ -1,0 +1,85 @@
+name: xpire build
+
+on:
+  push:
+    branches: [main, xpire-phase1]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xpire-build-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  # The build is memory-hungry; keep parallelism modest on the runner.
+  CARGO_BUILD_JOBS: 3
+
+jobs:
+  build:
+    name: linux x86_64 (ubuntu 24.04, glibc 2.39)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            nasm clang libclang-dev protobuf-compiler \
+            libasound2-dev libpulse-dev libfontconfig1-dev libfreetype6-dev \
+            libglib2.0-dev libxkbcommon-dev libxkbcommon-x11-dev libssl-dev \
+            libwayland-dev libgl1-mesa-dev libx11-dev libxcursor-dev \
+            libxi-dev libxrandr-dev libxcb1-dev libpipewire-0.3-dev \
+            libdrm-dev libgbm-dev libxfixes-dev libxdamage-dev \
+            libxcomposite-dev libxext-dev
+
+      - name: install pinned rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          rustc --version
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: xpire-${{ runner.os }}-${{ hashFiles('Cargo.lock', 'rust-toolchain.toml') }}
+          restore-keys: xpire-${{ runner.os }}-
+
+      - name: cargo check
+        run: cargo check --locked --profile fast -p yapfast-core -p yapfast-iced
+
+      - name: xpire tests
+        run: cargo test --locked --profile fast -p yapfast-core --lib -- xpire links retention
+
+      - name: build xpire and the plugin helper
+        run: cargo build --locked --profile fast -p xpire -p yapfast-plugin-host
+
+      - name: package tarball
+        run: |
+          mkdir -p dist/xpire-phase1
+          cp target/fast/xpire target/fast/yapfast-plugins dist/xpire-phase1/
+          strip dist/xpire-phase1/xpire dist/xpire-phase1/yapfast-plugins
+          cp PHASE1.md LICENSE README.md dist/xpire-phase1/
+          cp packaging/linux/io.github.qxyn.xpire.desktop \
+             packaging/linux/io.github.qxyn.xpire.svg dist/xpire-phase1/
+          dist/xpire-phase1/xpire --version
+          tar -czf dist/xpire-phase1-linux-x86_64.tar.gz -C dist xpire-phase1
+          sha256sum dist/xpire-phase1-linux-x86_64.tar.gz
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: xpire-phase1-linux-x86_64
+          path: dist/xpire-phase1-linux-x86_64.tar.gz
+          if-no-files-found: error
