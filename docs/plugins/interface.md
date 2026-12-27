@@ -818,7 +818,7 @@ A plugin that declares `messages.retain` keeps a deleted row on screen. When a
 backend's timeline no longer holds a message the timeline had, the parent keeps
 the row it had, in place, flagged `deleted`, with its text and without its
 reactions or its actions
-([`plugins/retention.rs`](../../crates/yapfast-core/src/plugins/retention.rs)).
+([`retention.rs`](../../crates/yapfast-core/src/retention.rs)).
 The merge is one pass over the messages already in memory, and nothing at all
 while no plugin declares the capability. A plugin stores what a message said from
 the `message_delete` event it is already sent, and draws it as a decoration.

@@ -495,12 +495,7 @@ mod tests {
             .collect();
         assert_eq!(
             items,
-            vec![
-                ("d:1", false),
-                ("d:2", true),
-                ("d:3", true),
-                ("d:4", false)
-            ]
+            vec![("d:1", false), ("d:2", true), ("d:3", true), ("d:4", false)]
         );
     }
 
