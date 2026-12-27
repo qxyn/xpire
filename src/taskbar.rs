@@ -67,7 +67,7 @@ fn update(bus: &Connection, launcher: &str, count: i64) -> zbus::Result<()> {
     ]);
     bus.emit_signal(
         None::<()>,
-        "/io/github/yapfast/Yapfast/LauncherEntry",
+        "/io/github/qxyn/xpire/LauncherEntry",
         "com.canonical.Unity.LauncherEntry",
         "Update",
         &(launcher, properties),

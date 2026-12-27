@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use crate::i18n::later;
 
-const SERVICE: &str = "io.github.yapfast.Yapfast";
+const SERVICE: &str = "io.github.qxyn.xpire";
 
 #[derive(Clone, Copy, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
