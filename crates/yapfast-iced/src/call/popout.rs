@@ -238,7 +238,7 @@ pub fn title(app: &App, id: window::Id) -> String {
         .privacy
         .covers(crate::privacy::Detail::DisplayNames)
     {
-        return "Yapfast".to_owned();
+        return "xpire".to_owned();
     }
     let voice = &app.client.state().voice;
     let name_of = |found: Option<&yapfast_core::voice::Participant>| {
@@ -255,7 +255,7 @@ pub fn title(app: &App, id: window::Id) -> String {
             .map(|name| i18n::fill(tr("{}'s Stream"), &[&name])),
         Focus::Person(user) => name_of(voice.participants.iter().find(|person| &person.id == user)),
     });
-    named.unwrap_or_else(|| "Yapfast".to_owned())
+    named.unwrap_or_else(|| "xpire".to_owned())
 }
 
 /// The window's view: its tile filling it, and a menu opened in it.

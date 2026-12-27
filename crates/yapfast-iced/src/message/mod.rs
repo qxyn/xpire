@@ -221,31 +221,23 @@ pub fn message_content<'a>(
             .align_y(Alignment::Center),
         );
     }
-    // A deleted row a plugin kept is drawn as that plugin chose: red, faded,
-    // both or neither.
-    #[cfg(feature = "plugins")]
+    // A kept deleted row is drawn as the retaining plugin chose, or
+    // xpire's default: red, faded, both or neither.
     let retained = message.deleted.then_some(ctx.state.retained_look);
-    #[cfg(not(feature = "plugins"))]
-    let retained: Option<()> = None;
-    let ink = if let Some(_look) = retained {
-        #[cfg(feature = "plugins")]
-        {
-            let ink = if _look.red_text {
-                theme.danger
-            } else {
-                theme.text
-            };
-            if _look.faded {
-                iced::Color {
-                    a: ink.a * 0.55,
-                    ..ink
-                }
-            } else {
-                ink
+    let ink = if let Some(look) = retained {
+        let ink = if look.red_text {
+            theme.danger
+        } else {
+            theme.text
+        };
+        if look.faded {
+            iced::Color {
+                a: ink.a * 0.55,
+                ..ink
             }
+        } else {
+            ink
         }
-        #[cfg(not(feature = "plugins"))]
-        theme.muted
     } else if message.deleted || message.delivery != chat::Delivery::default() {
         theme.muted
     } else if message.notice.is_some() {
@@ -299,11 +291,8 @@ pub fn message_content<'a>(
                 content.push(ctx.cover_message(fold(column(rest).width(Length::Fill).into())));
         }
     } else if !look.body.is_empty() {
-        // A kept deleted row the plugin asked struck through is, every word.
-        #[cfg(feature = "plugins")]
+        // A kept deleted row asked struck through is, every word.
         let strike = retained.is_some_and(|look| look.strike);
-        #[cfg(not(feature = "plugins"))]
-        let strike = false;
         let body = crate::markdown::struck(strike, || {
             ctx.body_view(&look.body, index, FIRST_PART, body_look)
         });
@@ -339,6 +328,25 @@ pub fn message_content<'a>(
                 .font(theme.font("small", REGULAR))
                 .color(theme.muted),
         );
+    }
+    // xpire: what the message said before its edits, as they were seen.
+    if !editing {
+        for previous in &message.previous {
+            content = content.push(
+                text(format!("before: {previous}"))
+                    .size(theme.type_size("small", 11.0))
+                    .font(theme.font("small", REGULAR))
+                    .color(theme.muted),
+            );
+        }
+        if message.local {
+            content = content.push(
+                text(tr("(fake, only on this device)"))
+                    .size(theme.type_size("small", 10.0))
+                    .font(theme.font("small", REGULAR))
+                    .color(theme.muted),
+            );
+        }
     }
     let link_previews = ctx.layout.prefs.link_previews.unwrap_or(true);
     // Invite cards come before the files and the link previews, as in
@@ -1865,9 +1873,7 @@ fn author_name_line<'a>(
     {
         line = line.push(ctx.blurple_tag(tr("OP"), 1.0));
     }
-    // A kept deleted row's tag, when its plugin wants one: when it went, on
-    // hover.
-    #[cfg(feature = "plugins")]
+    // A kept deleted row's tag: when it went, on hover.
     let line = if message.deleted && ctx.state.retained_look.tag {
         let tip = match ctx.state.retained_at.get(&message.item) {
             Some(at) => chrono::DateTime::from_timestamp_millis(*at as i64)

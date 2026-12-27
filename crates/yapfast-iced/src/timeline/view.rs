@@ -1340,15 +1340,9 @@ impl crate::widgets::Hooks<Message> for Noted<'_> {
     }
 }
 
-/// Whether a row is a kept deleted one whose plugin wants it on a red ground.
+/// Whether a row is a kept deleted one drawn on a red ground.
 fn retained_ground(ctx: crate::ctx::Ctx<'_>, message: &yapfast_core::chat::ChatMessage) -> bool {
-    #[cfg(feature = "plugins")]
-    return message.deleted && ctx.state.retained_look.red_ground;
-    #[cfg(not(feature = "plugins"))]
-    {
-        let _ = (ctx, message);
-        false
-    }
+    message.deleted && ctx.state.retained_look.red_ground
 }
 
 /// Whether the message is drawn as a theme's bubble, which takes no row

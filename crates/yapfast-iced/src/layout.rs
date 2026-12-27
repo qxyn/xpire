@@ -381,6 +381,12 @@ pub struct Prefs {
     pub strip_tracking: Option<bool>,
     pub split_long_messages: bool,
     pub share_typing: Option<bool>,
+    /// xpire: keep deleted messages, flagged, with edit history.
+    pub xpire_keep_deleted: bool,
+    /// xpire: the fake suite's menus and rows.
+    pub xpire_fake_suite: bool,
+    /// xpire: deleted rows kept per conversation on disk; none is 500.
+    pub xpire_retention_cap: Option<usize>,
     pub animate: Animate,
     pub animate_gifs: Option<bool>,
     pub animate_stickers: Option<bool>,
@@ -1162,6 +1168,9 @@ impl Layout {
             Action::StripTracking(self.prefs.strip_tracking.unwrap_or(true)),
             Action::SplitLongMessages(self.prefs.split_long_messages),
             Action::HideNameplates(!self.prefs.nameplates.unwrap_or(true)),
+            Action::XpireKeepDeleted(self.prefs.xpire_keep_deleted),
+            Action::XpireFakeSuite(self.prefs.xpire_fake_suite),
+            Action::XpireRetentionCap(self.prefs.xpire_retention_cap.unwrap_or(500)),
         ]
     }
 }

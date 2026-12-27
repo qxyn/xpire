@@ -67,6 +67,7 @@ pub enum Card {
     DiscordSync,
     Games,
     Updates,
+    Xpire,
 }
 
 impl Card {
@@ -108,6 +109,7 @@ impl Card {
             Card::DiscordSync => later("Privacy and sync"),
             Card::Games => later("Sharing"),
             Card::Updates => later("Updates"),
+            Card::Xpire => later("xpire"),
         }
     }
 
@@ -135,6 +137,7 @@ impl Card {
             Card::DiscordSync => Section::Discord,
             Card::Games => Section::Games,
             Card::Updates => Section::About,
+            Card::Xpire => Section::Xpire,
         }
     }
 
@@ -488,6 +491,27 @@ catalog! {
     // About.
     CheckUpdates in Updates: later("Check for updates"), later("Checks for new versions every 6 hours."), "", "upgrade";
     Nightlies in Updates: later("Include nightly builds"), later("Get the newest features before release. Expect some bugs."), "", "beta prerelease";
+
+    // xpire.
+    XpireSilentTyping in Xpire: later("Silent typing"),
+        later("Nobody sees \"typing...\" while you write. You still see theirs."),
+        later("The same switch as Messages' typing one, said the other way round."),
+        "silent typing hide typing indicator";
+    XpireKeepDeleted in Xpire: later("Keep deleted messages"),
+        later("A deleted message stays, flagged, with what it said before its edits."),
+        later("Only messages xpire has seen can be kept. Kept rows are written on this device, in xpire's own folder, and shown again after a restart. Hide one from its menu to forget it for good."),
+        "message logger deleted keep tombstone edit history";
+    XpireRetention in Xpire: later("Deleted messages kept per conversation"),
+        later("The oldest kept rows go past this many."),
+        "", "retention cap limit storage";
+    XpireCleanLinks in Xpire: later("Clean links you send"),
+        later("Tracking parameters come out of links in messages you send."),
+        later("Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."),
+        "clean links clear urls tracking utm";
+    XpireFakeSuite in Xpire: later("Fake suite"),
+        later("Fake messages, edits, reactions, typing and a fake DM, only on this device."),
+        later("Fakes are never sent, never written to the message cache, and go when xpire closes. Right-click a message for the fake rows."),
+        "fake dm edit reaction typing system message";
 }
 
 impl Key {
@@ -826,6 +850,15 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::ShareTyping => back_on(prefs.share_typing, Pref::ShareTyping),
         Key::ReplyPing => back_on(prefs.reply_ping, Pref::ReplyPing),
         Key::StripTracking => back_on(prefs.strip_tracking, Pref::StripTracking),
+        Key::XpireSilentTyping if prefs.share_typing == Some(false) => {
+            pref(Pref::ShareTyping(true))
+        }
+        Key::XpireKeepDeleted => back_off(prefs.xpire_keep_deleted, Pref::XpireKeepDeleted),
+        Key::XpireRetention if prefs.xpire_retention_cap.is_some_and(|cap| cap != 500) => {
+            pref(Pref::XpireRetentionCap(500))
+        }
+        Key::XpireCleanLinks => back_on(prefs.strip_tracking, Pref::StripTracking),
+        Key::XpireFakeSuite => back_off(prefs.xpire_fake_suite, Pref::XpireFakeSuite),
         Key::SplitLongMessages => back_off(prefs.split_long_messages, Pref::SplitLongMessages),
         Key::PeekChannels => back_off(layout.peek_channels, Pref::PeekChannels),
         Key::ReactionDigits => back_off(layout.reaction_digits, Pref::ReactionDigits),

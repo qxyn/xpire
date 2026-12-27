@@ -367,6 +367,9 @@ impl App {
         for action in layout.actions() {
             client.dispatch(action);
         }
+        client.dispatch(yapfast_core::application::Action::XpireDataDir(
+            client.root().to_owned(),
+        ));
         layout.remember(&mut client.app);
         // Restore voice, language and clock settings before drawing the window.
         layout.voice.apply();

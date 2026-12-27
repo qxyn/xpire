@@ -1268,7 +1268,7 @@ impl App {
             .map(|room| room.mentions)
             .sum();
         let title = match waiting {
-            0 => "Yapfast".to_owned(),
+            0 => "xpire".to_owned(),
             1..=99 => format!("({waiting}) Yapfast"),
             _ => "(99+) Yapfast".to_owned(),
         };

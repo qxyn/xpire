@@ -245,8 +245,9 @@ pub struct Context {
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub enum MenuAct {
     /// Takes a kept deleted row off the timeline.
-    #[cfg(feature = "plugins")]
     HideDeleted,
+    /// xpire's fake suite, on this message, only on this device.
+    Fake(yapfast_core::application::FakeAct),
     /// A row a plugin added, telling it what was chosen.
     #[cfg(feature = "plugins")]
     Plugin(yapfast_core::plugins::Input),
@@ -647,33 +648,25 @@ fn deleted_menu(
     message: &yapfast_core::chat::ChatMessage,
     at: Point,
 ) -> Task<Message> {
-    #[cfg(feature = "plugins")]
-    {
-        let row = MenuRow::new;
-        let mut rows = Vec::new();
-        if !message.body.is_empty() {
-            rows.push(row(MenuAct::CopyText, "Copy text", Icon::Copy));
-        }
-        rows.push(row(MenuAct::CopyId, "Copy Message ID", Icon::Id));
-        rows.push(MenuRow {
-            separated: true,
-            ..row(
-                MenuAct::HideDeleted,
-                "Hide this deleted message",
-                Icon::EyeOff,
-            )
-        });
-        app.win.menu = Some(Menu {
-            item: Some(message.item.clone()),
-            ..Menu::new(at, rows)
-        });
-        return iced::widget::operation::focus(crate::app::NOBODY);
+    let row = MenuRow::new;
+    let mut rows = Vec::new();
+    if !message.body.is_empty() {
+        rows.push(row(MenuAct::CopyText, "Copy text", Icon::Copy));
     }
-    #[cfg(not(feature = "plugins"))]
-    {
-        let _ = (app, message, at);
-        Task::none()
-    }
+    rows.push(row(MenuAct::CopyId, "Copy Message ID", Icon::Id));
+    rows.push(MenuRow {
+        separated: true,
+        ..row(
+            MenuAct::HideDeleted,
+            "Hide this deleted message",
+            Icon::EyeOff,
+        )
+    });
+    app.win.menu = Some(Menu {
+        item: Some(message.item.clone()),
+        ..Menu::new(at, rows)
+    });
+    iced::widget::operation::focus(crate::app::NOBODY)
 }
 
 pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
@@ -790,6 +783,21 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
             separated: true,
             ..row(MenuAct::CopyId, tr("Copy Message ID"), Icon::Id)
         });
+    }
+    // xpire's fake suite, under a line: local-only copies and overlays.
+    if state.xpire_fake_suite && !message.local {
+        use yapfast_core::application::FakeAct;
+        for (act, label) in [
+            (FakeAct::Message, "Fake message below"),
+            (FakeAct::System, "Fake system message below"),
+            (FakeAct::Edit, "Fake edit (only here)"),
+            (FakeAct::Reaction, "Fake reaction (only here)"),
+        ] {
+            rows.push(MenuRow {
+                separated: act == FakeAct::Message,
+                ..row(MenuAct::Fake(act), label, Icon::Copy)
+            });
+        }
     }
     // The rows plugins add to a message's menu, under a line, after its own.
     #[cfg(feature = "plugins")]
@@ -1475,12 +1483,17 @@ pub fn act(
             app.client.dispatch(Action::Reply(item));
             Task::batch([app.sync(), focus])
         }
-        #[cfg(feature = "plugins")]
         MenuAct::HideDeleted => {
+            app.client.dispatch(Action::XpireHideDeleted(item.clone()));
+            #[cfg(feature = "plugins")]
             app.client
                 .dispatch(yapfast_core::application::Action::Plugin(
                     yapfast_core::application::plugins::Action::HideRetained(item),
                 ));
+            Task::batch([app.sync(), focus])
+        }
+        MenuAct::Fake(act) => {
+            app.client.dispatch(Action::XpireFake(act, Some(item)));
             Task::batch([app.sync(), focus])
         }
         MenuAct::CopyText => {

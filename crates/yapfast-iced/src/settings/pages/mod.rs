@@ -40,6 +40,7 @@ mod notifications;
 mod plugins;
 pub(super) mod profiles;
 mod streamer;
+mod xpire;
 #[cfg(all(test, feature = "plugins"))]
 pub use plugins::BringEvent;
 #[cfg(all(test, feature = "plugins"))]
@@ -109,6 +110,11 @@ pub enum Pref {
     ShareTyping(bool),
     ReplyPing(bool),
     StripTracking(bool),
+    XpireKeepDeleted(bool),
+    XpireFakeSuite(bool),
+    XpireRetentionCap(usize),
+    /// A fake-suite button on xpire's page.
+    XpireFake(yapfast_core::application::FakeAct),
     SplitLongMessages(bool),
     Notifications(bool),
     NotificationText(bool),
@@ -413,6 +419,24 @@ impl Settings {
                 prefs.strip_tracking = Some(on);
                 cx.keep("strip_tracking", on);
                 cx.dispatch(Action::StripTracking(on));
+            }
+            Pref::XpireKeepDeleted(on) => {
+                prefs.xpire_keep_deleted = on;
+                cx.keep("xpire_keep_deleted", on);
+                cx.dispatch(Action::XpireKeepDeleted(on));
+            }
+            Pref::XpireFakeSuite(on) => {
+                prefs.xpire_fake_suite = on;
+                cx.keep("xpire_fake_suite", on);
+                cx.dispatch(Action::XpireFakeSuite(on));
+            }
+            Pref::XpireRetentionCap(cap) => {
+                prefs.xpire_retention_cap = Some(cap);
+                cx.keep("xpire_retention_cap", cap);
+                cx.dispatch(Action::XpireRetentionCap(cap));
+            }
+            Pref::XpireFake(act) => {
+                cx.dispatch(Action::XpireFake(act, None));
             }
             Pref::SplitLongMessages(on) => {
                 prefs.split_long_messages = on;

@@ -180,6 +180,8 @@ pub enum Section {
     /// What streamer mode covers, how, and when it comes on.
     StreamerMode,
     About,
+    /// xpire's own features, from doiksub and lustx-patches.
+    Xpire,
 }
 
 impl Section {
@@ -200,6 +202,7 @@ impl Section {
             "games" => Section::Games,
             "keybinds" => Section::Keybinds,
             "plugins" => Section::Plugins,
+            "xpire" => Section::Xpire,
             "about" => Section::About,
             _ => return None,
         })
@@ -235,6 +238,7 @@ impl Section {
             Section::Plugins => tr("Plugins"),
             Section::StreamerMode => tr("Streamer Mode"),
             Section::About => tr("About"),
+            Section::Xpire => "xpire",
         }
     }
 
@@ -259,6 +263,7 @@ impl Section {
             Section::Plugins => Icon::Plugins,
             Section::StreamerMode => Icon::EyeOff,
             Section::About => Icon::Help,
+            Section::Xpire => Icon::EyeOff,
         }
     }
 }
@@ -287,6 +292,7 @@ const GROUPS: [(&str, &[Section]); 4] = [
             Section::Keybinds,
             Section::Accessibility,
             Section::LanguageTime,
+            Section::Xpire,
         ],
     ),
     (
@@ -1451,6 +1457,7 @@ impl<'a> Page<'a> {
             Section::Plugins => self.plugins_page(),
             Section::StreamerMode => self.streamer_page(),
             Section::About => self.about_page(),
+            Section::Xpire => self.xpire_page(),
         };
         let line = bar(theme.line, Length::Fill, 1);
         let bar_over = (section == Section::Profiles && !searching)
