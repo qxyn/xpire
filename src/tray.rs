@@ -114,14 +114,10 @@ impl Tray {
     }
 }
 
-/// Yapfast's logo with the Windows taskbar count cut into its corner.
+/// The app icon with the Windows taskbar count in its corner.
 #[cfg(windows)]
 pub(crate) fn taskbar_badge(size: u32, count: u8) -> Option<crate::icon::Rgba> {
-    let svg = include_str!("../assets/icons/ui/logo.svg").replacen(
-        r##"fill="#fff" mask"##,
-        r##"fill="#ffbf47" mask"##,
-        1,
-    );
+    let svg = include_str!("../assets/icons/app/icon.svg");
     // Stroked digits stay readable at small sizes and need no font.
     const DIGITS: [&str; 9] = [
         "M2 4L7 0V16M3 16H11",
@@ -136,16 +132,21 @@ pub(crate) fn taskbar_badge(size: u32, count: u8) -> Option<crate::icon::Rgba> {
     ];
     let digit = DIGITS[usize::from(count.min(9) - 1)];
     let (left, x, plus) = if count > 9 {
-        (47, 52.0, "M16 8H27M21.5 2.5V13.5")
+        (30, 33.0, "M16 8H27M21.5 2.5V13.5")
     } else {
-        (57, 66.5, "")
+        (38, 43.0, "")
     };
     let badge = format!(
-        r#"<rect x="{left}" y="12" width="{}" height="31" rx="15.5""#,
-        90 - left
+        r#"<rect x="{left}" y="38" width="{}" height="24" rx="12" fill="#d12c43" stroke="#101014" stroke-width="3"/>"#,
+        62 - left
     );
-    let svg = svg.replacen("</mask>", &format!(r##"{badge} stroke="#000" stroke-width="6"/></mask>"##), 1)
-        .replacen("</svg>", &format!(r##"{badge} fill="#d12c43"/><path transform="translate({x} 18) scale(1.18)" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"##), 1);
+    let svg = svg.replacen(
+        "</svg>",
+        &format!(
+            r##"{badge}<path transform="translate({x} 42) scale(0.85)" d="{digit}{plus}" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
+        ),
+        1,
+    );
     crate::icon::rasterize(svg.as_bytes(), size)
 }
 
@@ -680,7 +681,7 @@ mod none {
 mod tests {
     #[cfg(any(target_os = "linux", windows))]
     #[test]
-    fn call_icons_replace_the_logo_until_disconnected() {
+    fn call_icons_replace_the_icon_until_disconnected() {
         use super::{Artwork, ICON_STATES, Shown, TrayVoice};
         for (index, (voice, unread)) in ICON_STATES.into_iter().enumerate() {
             assert_eq!(
@@ -759,11 +760,11 @@ mod tests {
     }
 
     #[test]
-    fn the_logo_is_marigold_and_unread_adds_a_red_dot() {
+    fn the_icon_is_the_hourglass_and_unread_adds_a_red_dot() {
         let plain = super::Artwork::Default.tray(32, false).unwrap();
         let unread = super::Artwork::Default.tray(32, true).unwrap();
         assert_eq!((plain.width, plain.height), (32, 32));
-        let marigold = |pixel: &[u8]| pixel == [0xff, 0xbf, 0x47, 255];
+        let hourglass_red = |pixel: &[u8]| pixel == [0xc8, 0x10, 0x20, 255];
         let red = |pixel: &[u8]| pixel == [0xf0, 0x54, 0x5e, 255];
         assert!(
             plain
@@ -771,7 +772,7 @@ mod tests {
                 .as_chunks::<4>()
                 .0
                 .iter()
-                .any(|pixel| marigold(pixel))
+                .any(|pixel| hourglass_red(pixel))
         );
         assert!(
             !plain
@@ -787,7 +788,7 @@ mod tests {
                 .as_chunks::<4>()
                 .0
                 .iter()
-                .any(|pixel| marigold(pixel))
+                .any(|pixel| hourglass_red(pixel))
         );
         // The dot is in the bottom-right corner.
         let corner = (24 * 32 + 24) * 4;

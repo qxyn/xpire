@@ -104,8 +104,8 @@ github.svg is GitHub's mark from Simple Icons 16.34.0 (CC0 1.0), filled
 white. It marks the GitHub link in About, and GitHub's logo guidelines apply to
 it rather than the ISC licence.
 
-logo.svg is the app's own mark, the Shout balloon from the Yapfast logo
-sketches: a comic shout balloon with typing dots cut out of it.
+logo.svg is the app's own mark as a single-colour glyph: the hourglass
+from the app icon, drawn for xpire.
 
 - Drawn for Yapfast: circle-info-filled, ellipsis-vertical (three dots), message-circle-plus
   (a message-circle with a plus in a cut-out corner) and user-check.

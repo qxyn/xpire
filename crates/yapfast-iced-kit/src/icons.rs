@@ -210,6 +210,8 @@ pub enum Icon {
     Video,
     Trophy,
     Logo,
+    /// The app icon in its own colours: the hourglass on its tile.
+    AppMark,
     TriangleAlert,
     Check,
     Lock,
@@ -512,7 +514,9 @@ impl Icon {
             Self::Refresh => "refresh-cw",
             Self::Send => "send-horizontal",
             Self::GitHub => "github",
-            Self::ChevronUp | Self::ReplySpine | Self::Connection(_) => return None,
+            Self::ChevronUp | Self::ReplySpine | Self::AppMark | Self::Connection(_) => {
+                return None;
+            }
             _ => return Some(Cow::Owned(kebab(&format!("{self:?}")))),
         };
         Some(Cow::Borrowed(special))
@@ -599,6 +603,7 @@ impl Icon {
             Icon::Video => icon!("video.svg"),
             Icon::Trophy => icon!("trophy.svg"),
             Icon::Logo => icon!("logo.svg"),
+            Icon::AppMark => include_str!("../../../assets/icons/app/icon.svg"),
             Icon::TriangleAlert => icon!("triangle-alert.svg"),
             Icon::Check => icon!("check.svg"),
             Icon::Square => icon!("square.svg"),

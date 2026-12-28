@@ -370,9 +370,10 @@ changes what it serves.
 
 ## The app icon
 
-`assets/icons/app/icon.svg` is Yapfast's icon: the logo in marigold, its dots in
-on-accent ink, so it reads on a light taskbar as well as a dark one. The UI
-keeps drawing `assets/icons/ui/logo.svg`.
+`assets/icons/app/icon.svg` is xpire's icon: the hourglass, red over white
+on a black tile. The UI draws it on the home tile and sign-in screen, and
+`assets/icons/ui/logo.svg` is the same hourglass as a single-colour glyph
+for small tinted spots.
 
 On Linux the window's app ID is `io.github.yapfast.Yapfast` (`src/icon.rs`).
 Wayland desktops show a window's icon only through the desktop entry of that

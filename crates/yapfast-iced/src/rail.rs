@@ -2196,11 +2196,17 @@ impl<'a> View<'a> {
         } else {
             theme.surface_paint("raised")
         };
-        self.cx
-            .look
-            .glyph(icon, 24, ink)
-            .boxed(Length::Fill)
-            .width(width)
+        // The home tile is the app icon itself, in its own colours; the
+        // ground showing around its tile carries hover and selected.
+        let face = if icon == Icon::Logo && !tiled {
+            self.cx
+                .look
+                .drawn(Icon::AppMark, width.max(height) as u32)
+                .boxed(Length::Fill)
+        } else {
+            self.cx.look.glyph(icon, 24, ink).boxed(Length::Fill)
+        };
+        face.width(width)
             .height(height)
             .style(move |_| container::Style {
                 background: Some(paint),

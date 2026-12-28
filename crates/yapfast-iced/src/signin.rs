@@ -309,14 +309,10 @@ pub fn view<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
         discord_form(cx)
     };
     let divider = bar(theme.line, 1, Length::Fill);
-    let mark = cx
-        .look
-        .glyph(Icon::Logo, 44, theme.accent)
-        .boxed(72)
-        .style({
-            let raised = theme.raised;
-            move |_| rounded(raised, 24)
-        });
+    let mark = cx.look.drawn(Icon::AppMark, 72).boxed(72).style({
+        let raised = theme.raised;
+        move |_| rounded(raised, 24)
+    });
     let preview = column![
         mark,
         text(tr("Just looking?"))
