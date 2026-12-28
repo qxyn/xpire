@@ -180,7 +180,7 @@ pub enum Section {
     /// What streamer mode covers, how, and when it comes on.
     StreamerMode,
     About,
-    /// xpire's own features, from doiksub and lustx-patches.
+    /// xpire's own features.
     Xpire,
 }
 

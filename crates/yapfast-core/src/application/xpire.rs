@@ -1,5 +1,5 @@
-//! xpire's own features, ported from doiksub and lustx-patches as native
-//! toggles: keep deleted messages, and the fake suite.
+//! xpire's own features as native toggles: keep deleted messages,
+//! and the fake suite.
 //!
 //! Everything here is local-only except fake typing, which sends a
 //! typing notice past silent typing. Fake rows live in memory in

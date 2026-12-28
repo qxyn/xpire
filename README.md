@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>xpire</b> is a personal fork of <a href="https://github.com/yapfast/yapfast">Yapfast</a>
-  (GPL-3.0), carrying doiksub/lustx-patches features as native toggles.
+  (GPL-3.0), with extra features as native toggles.
   Upstream's README follows.
 </p>
 

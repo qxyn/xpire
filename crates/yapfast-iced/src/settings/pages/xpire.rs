@@ -1,4 +1,4 @@
-//! xpire: the fork's own features, ported from doiksub and lustx-patches.
+//! xpire: the fork's own features.
 //! Local-only except fake typing; anything that logs or changes what
 //! others see is off until asked here.
 
