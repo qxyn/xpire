@@ -11931,6 +11931,7 @@ dependencies = [
  "pulldown-cmark",
  "rand 0.10.5",
  "realfft",
+ "reqwest 0.13.5",
  "resvg",
  "rustls",
  "serde",

@@ -66,6 +66,7 @@ mod threads;
 mod unreads;
 mod xpire;
 mod xpire2;
+mod xpire3;
 
 pub use arrange::{Landing, MoveSync};
 pub use browse::{BrowseChannels, BrowsedChannel, BrowsedKind};
@@ -882,6 +883,10 @@ pub struct AppState {
     pub xpire_seen_friends: std::collections::HashMap<String, String>,
     pub xpire_seen_profiles: std::collections::HashMap<String, String>,
     pub xpire_seen_voice: Vec<String>,
+    /// When call recording started, for the indicator. Local only.
+    pub xpire_recording_since: Option<u64>,
+    /// Bulk-delete queue: room, item, due ms. One at a time, slowly.
+    pub xpire_bulk_queue: Vec<(String, String, u64)>,
     /// Send Discord drafts over the account's limit in separate messages.
     pub split_long_messages: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the

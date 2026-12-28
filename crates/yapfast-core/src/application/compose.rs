@@ -380,6 +380,10 @@ impl Application {
             if xp.auto_spoiler {
                 body = super::xpire2::auto_spoiler(&body);
             }
+            if xp.secret_messages && !xp.secret_passphrase.is_empty() && !body.trim().is_empty() {
+                let seed = crate::clock::now_ms() ^ self.state.xpire_fake_next.wrapping_mul(0x9e37);
+                body = super::xpire3::secret_encrypt(&body, &xp.secret_passphrase, seed);
+            }
             owned = Some(body);
         }
         let text: std::borrow::Cow<'_, str> = std::borrow::Cow::Owned(owned.unwrap_or_default());
@@ -605,6 +609,7 @@ impl Application {
                 if self.state.xpire2.anon_filenames {
                     out.name = super::xpire2::anonymous_name(&out.name);
                 }
+                self.xpire3_transform_file(&mut out);
                 out
             })
             .collect()
@@ -894,4 +899,70 @@ fn unambiguous(kept: Vec<Candidate>) -> Vec<Candidate> {
         .zip(keep)
         .filter_map(|(candidate, keep)| keep.then_some(candidate))
         .collect()
+}
+
+impl Application {
+    /// Local file tools on an outgoing file, bounded: metadata strip,
+    /// watermark, GIF re-encode, compression. The transformed copy
+    /// lives in xpire's data folder; the original is untouched.
+    fn xpire3_transform_file(&self, out: &mut chat::OutgoingFile) {
+        let xp = &self.state.xpire2;
+        if !xp.strip_exif && !xp.watermark_uploads && !xp.make_gif && !xp.compress_uploads {
+            return;
+        }
+        let Some(root) = self.state.xpire_data_dir.clone() else {
+            return;
+        };
+        let Ok(bytes) = std::fs::read(&out.path) else {
+            return;
+        };
+        if bytes.len() > 64_000_000 {
+            return;
+        }
+        let mut current = bytes;
+        let mut name = out.name.clone();
+        if xp.strip_exif
+            && let Some(stripped) = super::xpire3::strip_metadata(&current)
+        {
+            current = stripped;
+        }
+        if xp.watermark_uploads
+            && let Some(marked) = super::xpire3::watermark_image(&current, &xp.watermark_text)
+        {
+            current = marked;
+            name = format!(
+                "{}.jpg",
+                name.rsplit_once('.')
+                    .map_or(name.as_str(), |(stem, _)| stem)
+            );
+        }
+        if xp.make_gif
+            && let Some(gif) = super::xpire3::make_gif(&current)
+        {
+            current = gif;
+            name = format!(
+                "{}.gif",
+                name.rsplit_once('.')
+                    .map_or(name.as_str(), |(stem, _)| stem)
+            );
+        } else if xp.compress_uploads
+            && current.len() > 2_000_000
+            && let Some(smaller) = super::xpire3::compress_image(&current, 1920)
+        {
+            current = smaller;
+            name = format!(
+                "{}.jpg",
+                name.rsplit_once('.')
+                    .map_or(name.as_str(), |(stem, _)| stem)
+            );
+        }
+        let dir = root.join("xpire-outgoing");
+        if std::fs::create_dir_all(&dir).is_ok() {
+            let path = dir.join(&name);
+            if std::fs::write(&path, &current).is_ok() {
+                out.path = path;
+                out.name = name;
+            }
+        }
+    }
 }

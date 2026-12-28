@@ -50,6 +50,7 @@ impl Application {
             self.record_edits(&current, &messages);
         }
         let messages = self.keep_deleted(room, messages, &current, deleted);
+        let messages = self.xpire3_decrypt(messages);
         let messages = self.apply_edit_history(messages);
         if self.state.xpire_fake_suite {
             self.apply_fakes(room, messages)
@@ -355,6 +356,31 @@ impl Application {
         };
         self.state.messages = Arc::new(shown);
         vec![]
+    }
+
+    /// Secret messages decrypt for display when the passphrase is
+    /// set; the stored row stays encrypted.
+    fn xpire3_decrypt(&self, messages: Vec<Arc<ChatMessage>>) -> Vec<Arc<ChatMessage>> {
+        let xp = &self.state.xpire2;
+        if !xp.secret_messages || xp.secret_passphrase.is_empty() {
+            return messages;
+        }
+        messages
+            .into_iter()
+            .map(|message| {
+                if super::xpire3::is_secret(&message.body)
+                    && let Some(plain) =
+                        super::xpire3::secret_decrypt(&message.body, &xp.secret_passphrase)
+                {
+                    let mut row = (*message).clone();
+                    row.body = plain;
+                    row.local = true;
+                    Arc::new(row)
+                } else {
+                    message
+                }
+            })
+            .collect()
     }
 
     /// One kept deleted row goes for good: off screen, out of xpire's

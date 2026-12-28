@@ -68,6 +68,41 @@ pub struct Xpire2 {
     pub hide_words: String,
     /// A note kept on this device, shown on the QoL page.
     pub server_notes: String,
+    pub compress_uploads: bool,
+    pub watermark_uploads: bool,
+    pub make_gif: bool,
+    pub strip_exif: bool,
+    pub zip_preview: bool,
+    pub translate_messages: bool,
+    pub reviewdb: bool,
+    pub dearrow: bool,
+    pub tenor_gifs: bool,
+    pub ping_forward: bool,
+    pub big_upload: bool,
+    pub call_recorder: bool,
+    pub history_export: bool,
+    pub secret_messages: bool,
+    pub proxy: bool,
+    pub risk_master: bool,
+    pub risk_auto_quests: bool,
+    pub risk_badges: bool,
+    pub risk_mimic: bool,
+    pub risk_auto_react: bool,
+    pub risk_platform_spoof: bool,
+    pub risk_bulk_delete: bool,
+    pub risk_fast_delete: bool,
+    pub risk_preview_servers: bool,
+    pub risk_follow_voice: bool,
+    pub risk_ghost_messages: bool,
+    pub risk_typing_spoofer: bool,
+    pub risk_no_ptt: bool,
+    pub risk_queue_tuning: bool,
+    pub secret_passphrase: String,
+    pub watermark_text: String,
+    pub ping_url: String,
+    pub upload_url: String,
+    pub translate_url: String,
+    pub proxy_url: String,
 }
 
 impl Default for Xpire2 {
@@ -121,6 +156,41 @@ impl Default for Xpire2 {
             clip_long_messages: false,
             hide_words: String::new(),
             server_notes: String::new(),
+            compress_uploads: false,
+            watermark_uploads: false,
+            make_gif: false,
+            strip_exif: false,
+            zip_preview: false,
+            translate_messages: false,
+            reviewdb: false,
+            dearrow: false,
+            tenor_gifs: false,
+            ping_forward: false,
+            big_upload: false,
+            call_recorder: false,
+            history_export: false,
+            secret_messages: false,
+            proxy: false,
+            risk_master: false,
+            risk_auto_quests: false,
+            risk_badges: false,
+            risk_mimic: false,
+            risk_auto_react: false,
+            risk_platform_spoof: false,
+            risk_bulk_delete: false,
+            risk_fast_delete: false,
+            risk_preview_servers: false,
+            risk_follow_voice: false,
+            risk_ghost_messages: false,
+            risk_typing_spoofer: false,
+            risk_no_ptt: false,
+            risk_queue_tuning: false,
+            secret_passphrase: String::new(),
+            watermark_text: String::new(),
+            ping_url: String::new(),
+            upload_url: String::new(),
+            translate_url: String::new(),
+            proxy_url: String::new(),
         }
     }
 }
@@ -997,6 +1067,18 @@ pub enum Act {
     ExportFriends,
     /// A local reminder this many minutes from now.
     RemindMe(u64),
+    /// Export loaded plus archived messages, capped, to a local file.
+    ExportHistory,
+    /// Queue own loaded messages for slow deletion. Account-risk.
+    BulkDeleteOwn,
+    /// Stop a bulk delete queue.
+    CancelBulkDelete,
+    /// Start or stop the call recorder indicator and local log.
+    ToggleRecording,
+    /// One external fetch: reviews, dearrow, usrbg, translate, ping.
+    External(&'static str),
+    /// List the staged zip files' contents in a notice.
+    ZipPreview,
 }
 
 impl Application {
@@ -1145,6 +1227,104 @@ impl Application {
                     text.push_str(&format!("{} ({})\n", friend.name, friend.id));
                 }
                 self.xpire2_write_export("xpire-friends.txt", &text)
+            }
+            Act::ExportHistory => {
+                if !self.state.xpire2.history_export {
+                    self.state.notice = Some("Turn on channel history export first.".into());
+                    return vec![];
+                }
+                let cap = self.state.xpire2.observation_cap.max(1);
+                let mut text = String::from("xpire channel history export\n");
+                for message in self.state.messages.iter().take(cap) {
+                    text.push_str(&format!("{}: {}\n", message.author, message.body));
+                }
+                if let Some(store) = self.state.xpire_observed.as_mut() {
+                    text.push_str("\narchived\n");
+                    for row in store.archived().iter().take(cap) {
+                        text.push_str(&format!("[{}] {}: {}\n", row.room, row.author, row.body));
+                    }
+                }
+                self.xpire2_write_export("xpire-history.txt", &text)
+            }
+            Act::BulkDeleteOwn => {
+                if !self.state.xpire2.risk_master || !self.state.xpire2.risk_bulk_delete {
+                    self.state.notice =
+                        Some("Turn on account-risk features and bulk delete first.".into());
+                    return vec![];
+                }
+                let Some(room) = self.state.selected.clone() else {
+                    return vec![];
+                };
+                let targets = super::xpire3::bulk_delete_targets(&self.state.messages, 100);
+                let now = crate::clock::now_ms();
+                self.state.xpire_bulk_queue = targets
+                    .iter()
+                    .enumerate()
+                    .map(|(index, item)| {
+                        (
+                            room.clone(),
+                            item.clone(),
+                            now + index as u64 * super::xpire3::bulk_delay_ms(0),
+                        )
+                    })
+                    .collect();
+                self.state.notice = Some(format!(
+                    "Deleting {} of your messages slowly. Cancel on the QoL page.",
+                    targets.len()
+                ));
+                vec![]
+            }
+            Act::CancelBulkDelete => {
+                self.state.xpire_bulk_queue.clear();
+                self.state.notice = Some("Bulk delete stopped.".into());
+                vec![]
+            }
+            Act::ToggleRecording => {
+                if !self.state.xpire2.call_recorder {
+                    self.state.notice = Some("Turn on the call recorder first.".into());
+                    return vec![];
+                }
+                match self.state.xpire_recording_since.take() {
+                    Some(since) => {
+                        let minutes = crate::clock::now_ms().saturating_sub(since) / 60_000;
+                        self.xpire2_log(
+                            "voice",
+                            "",
+                            format!("call recording stopped after {minutes} minutes"),
+                        );
+                        self.state.notice = Some("Recording stopped.".into());
+                    }
+                    None => {
+                        self.state.xpire_recording_since = Some(crate::clock::now_ms());
+                        self.state.notice =
+                            Some("Recording. Tell the call. Stop it on the Voice page.".into());
+                    }
+                }
+                vec![]
+            }
+            Act::External(kind) => self.xpire3_external(kind),
+            Act::ZipPreview => {
+                let Some(room) = self.state.selected.clone() else {
+                    return vec![];
+                };
+                let mut lines = Vec::new();
+                if let Some(files) = self.state.staged.get(&room) {
+                    for file in files {
+                        if let Ok(bytes) = std::fs::read(&file.path)
+                            && let Some(entries) = super::xpire3::zip_entries(&bytes)
+                        {
+                            for entry in entries.iter().take(50) {
+                                lines.push(format!("{} ({} bytes)", entry.name, entry.size));
+                            }
+                        }
+                    }
+                }
+                self.state.notice = Some(if lines.is_empty() {
+                    "Stage a zip file first, then preview it.".into()
+                } else {
+                    lines.join(", ")
+                });
+                vec![]
             }
             Act::RemindMe(minutes) => {
                 self.state.xpire_reminder = Some(crate::clock::now_ms() + minutes * 60_000);
@@ -1388,6 +1568,19 @@ impl Application {
             self.state.xpire_reminder = None;
             self.state.notice = Some("Reminder: the time you set has passed.".into());
         }
+        if let Some((room, item, due)) = self.state.xpire_bulk_queue.first().cloned()
+            && now >= due
+        {
+            self.state.xpire_bulk_queue.remove(0);
+            effects.push(Effect::Backend(Command::Delete { room, item }));
+        }
+        if let Some(root) = self.state.xpire_data_dir.clone() {
+            let path = root.join("xpire-external-result.txt");
+            if let Ok(text) = std::fs::read_to_string(&path) {
+                let _ = std::fs::remove_file(&path);
+                self.xpire3_external_result(&text);
+            }
+        }
         if let Some((room, since)) = self.state.xpire_voice_since.clone() {
             let minutes = now.saturating_sub(since) / 60_000;
             if minutes > 0 {
@@ -1408,6 +1601,8 @@ impl Application {
                 .as_ref()
                 .is_some_and(|store| !store.rows.is_empty())
             || self.state.xpire_voice_since.is_some()
+            || !self.state.xpire_bulk_queue.is_empty()
+            || self.state.xpire_recording_since.is_some()
     }
 }
 
@@ -1557,5 +1752,125 @@ impl Application {
         self.state
             .xpire_seen_profiles
             .insert(profile.id.clone(), desc);
+    }
+}
+
+impl Application {
+    /// One opt-in external fetch, on a thread; the answer lands in a
+    /// notice through the tick. Each kind checks its own switch.
+    fn xpire3_external(&mut self, kind: &'static str) -> Vec<Effect> {
+        let xp = self.state.xpire2.clone();
+        let (on, url, post) = match kind {
+            "reviews" => {
+                let id = self
+                    .state
+                    .messages
+                    .last()
+                    .map(|message| message.sender.clone())
+                    .unwrap_or_default();
+                (
+                    xp.reviewdb,
+                    format!("https://manti.vendicated.dev/api/reviewdb/users/{id}/reviews"),
+                    None,
+                )
+            }
+            "dearrow" => {
+                let draft = self
+                    .state
+                    .selected
+                    .as_ref()
+                    .and_then(|room| self.state.drafts.get(room))
+                    .cloned()
+                    .unwrap_or_default();
+                let id = super::xpire3::youtube_id(&draft).unwrap_or_default();
+                (
+                    xp.dearrow,
+                    format!("https://sponsor.ajay.app/api/branding?videoID={id}"),
+                    None,
+                )
+            }
+            "usrbg" => (
+                xp.usrbg,
+                "https://usrbg.is-hardly.online/users".to_owned(),
+                None,
+            ),
+            "translate" => {
+                let draft = self
+                    .state
+                    .selected
+                    .as_ref()
+                    .and_then(|room| self.state.drafts.get(room))
+                    .cloned()
+                    .unwrap_or_default();
+                let body = serde_json::json!({"q": draft, "source": "auto", "target": "en", "format": "text"});
+                (
+                    xp.translate_messages,
+                    format!("{}/translate", xp.translate_url.trim_end_matches('/')),
+                    Some(body.to_string()),
+                )
+            }
+            "ping" => (
+                xp.ping_forward,
+                xp.ping_url.clone(),
+                Some(serde_json::json!({"title": "xpire ping test", "message": "ping forwarding works"}).to_string()),
+            ),
+            _ => (false, String::new(), None),
+        };
+        if !on {
+            self.state.notice = Some("Turn that service on first.".into());
+            return vec![];
+        }
+        if !super::xpire3::endpoint_ok(&url) {
+            self.state.notice = Some("That service address needs to be https.".into());
+            return vec![];
+        }
+        match self.state.xpire_data_dir.clone() {
+            Some(root) => {
+                super::xpire3::fetch_external(root, kind.to_owned(), url, post);
+                self.state.notice = Some("Asking the service. The answer shows here.".into());
+            }
+            None => {
+                self.state.notice = Some("xpire doesn't know its data folder yet.".into());
+            }
+        }
+        vec![]
+    }
+
+    fn xpire3_external_result(&mut self, text: &str) {
+        let (kind, body) = text.split_once('\n').unwrap_or((text, ""));
+        if let Some(error) = body.strip_prefix("error: ") {
+            self.state.notice = Some(format!("That service couldn't be reached: {error}"));
+            return;
+        }
+        let value: serde_json::Value = serde_json::from_str(body).unwrap_or_default();
+        self.state.notice = Some(match kind {
+            "reviews" => {
+                let lines = super::xpire3::review_lines(&value);
+                if lines.is_empty() {
+                    "No reviews for them.".into()
+                } else {
+                    lines.into_iter().take(5).collect::<Vec<_>>().join(" · ")
+                }
+            }
+            "dearrow" => match super::xpire3::dearrow_title(&value) {
+                Some(title) => format!("DeArrow title: {title}"),
+                None => "No DeArrow title for that video.".into(),
+            },
+            "usrbg" => {
+                let count = value
+                    .get("users")
+                    .and_then(|users| users.as_object())
+                    .map(|users| users.len())
+                    .unwrap_or_default();
+                format!("USRBG index loaded: {count} banners.")
+            }
+            "translate" => value
+                .get("translatedText")
+                .and_then(|text| text.as_str())
+                .map(|text| format!("Translation: {text}"))
+                .unwrap_or_else(|| "No translation came back.".into()),
+            "ping" => "Ping sent to your address.".into(),
+            _ => "Done.".into(),
+        });
     }
 }
