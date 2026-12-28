@@ -591,24 +591,16 @@ catalog! {
         later("It sends when the wait ends."),
         "slowmode queue";
     XpireHiddenThings in XpireServerMedia: later("Show hidden things"),
-        later("Extra read-only details: permissions, ids and locked channels."),
+        later("Extra read-only details: permissions and locked channels."),
         later("Hidden channels use Discord settings' own switch too."),
         "hidden things permissions viewer";
     XpireEmbedFixes in XpireServerMedia: later("Fix Spotify and YouTube links"),
         later("Links you send get the form Discord unfurls reliably."),
         later("Changes the text others see. Code-quoted links go as written."),
         "spotify youtube embed fix links";
-    XpireDecor in XpireServerMedia: later("Decor decorations"),
-        later("Not active yet. The switch only records intent. Not wired yet"),
-        later("Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."),
-        "decor decorations avatar";
-    XpireUsrbg in XpireServerMedia: later("USRBG banners"),
-        later("Banners from USRBG on profiles without one. Not wired yet: only the index count loads, no banners show."),
-        later("Fetches the USRBG index from usrbg.is-hardly.online. It sees your address."),
-        "usrbg banner background";
     XpireGifCollections in XpireServerMedia: later("GIF collections"),
         later("Snapshot favourite GIFs into a named collection on this device."),
-        later("Discord favourites are never rewritten. Collections stay on this device."),
+        later("Discord favourites are never rewritten. Collections stay on this device; copy their links or clear them below."),
         "gif collections folders favourites";
     XpireStickyVoice in XpireVoice: later("Sticky voice"),
         later("Remember the last voice channel and offer rejoin."),
@@ -628,8 +620,8 @@ catalog! {
         "character counter limit";
     XpireCopySuite in XpireQol: later("Copy suite"),
         later("Extra copy rows in message and profile menus."),
-        later("Copy emoji markdown, user links, sticker links and bios."),
-        "copy emoji markdown user link sticker bio";
+        later("Copy emoji markdown and user links."),
+        "copy emoji markdown user link";
     XpireAnonFiles in XpireGhost: later("Anonymous file names"),
         later("Files you send are renamed to file plus extension."),
         later("The original name never leaves this device."),
@@ -713,69 +705,54 @@ catalog! {
     XpireDearrow in XpireServerMedia: later("DeArrow titles"),
         later("YouTube video ids go to sponsor.ajay.app for calmer titles. It sees your address and the video id."),
         "", "dearrow youtube title clickbait";
-    XpireTenorGifs in XpireServerMedia: later("Tenor GIFs"),
-        later("GIF searches go to Tenor. It sees your address and search words. Not wired yet"),
-        "", "tenor gif search";
     XpirePingForward in XpireQol: later("Forward pings"),
-        later("Mentions post to your ntfy or webhook address below. It sees the ping text. Not wired yet: only the test button posts, mentions are not forwarded."),
+        later("Mentions post to your ntfy or webhook address below. It sees the ping text."),
         "", "ping forward ntfy webhook mention";
     XpireBigUpload in XpireComposer: later("Big-file upload host"),
-        later("Files too large for Discord go to your upload address below instead. Not wired yet"),
+        later("Upload a staged file to your upload address below and put the returned link in your draft."),
         "", "big file upload host";
     XpireCallRecorder in XpireVoice: later("Call recorder"),
-        later("Record calls locally, indicator showing. Tell the call first. Not wired yet: indicator and log only, no audio is recorded."),
-        "", "call recorder record voice";
+        later("Record what you hear in calls to a local WAV file. Tell the call first."),
+        later("Your microphone is not recorded. The indicator shows the whole time."),
+        "call recorder record voice";
     XpireHistoryExport in XpireLogs: later("Channel history export"),
         later("Export loaded and archived messages, capped, to a local file."),
         "", "history export download archive bulk";
     XpireSecretMessages in XpireGhost: later("Secret messages"),
-        later("Messages encrypt with your passphrase below. Weak passphrases can be guessed offline. The passphrase is stored on this device in plain text; anyone with the data folder can read it."),
-        "", "secret encrypt passphrase private";
-    XpireProxy in XpireQol: later("Proxy"),
-        later("Route xpire traffic through your HTTP or SOCKS proxy below. Not wired yet"),
-        "", "proxy socks http";
+        later("Messages encrypt with your passphrase below."),
+        later("The passphrase is stored on this device in plain text; anyone with the data folder can read it."),
+        "secret encrypt passphrase private";
     XpireRiskMaster in XpireQol: later("Account-risk features"),
-        later("Master switch below. These can get the account flagged or banned."),
+        later("Master switch for the account-risk switches below. These can get the account flagged or banned."),
         "", "account risk automation warning";
-    XpireRiskAutoQuests in XpireQol: later("Auto-complete quests"),
-        later("Completes quests automatically. Account risk. Not wired yet"),
-        "", "quests auto complete rewards";
-    XpireRiskBadges in XpireQol: later("Complete badges"),
-        later("Completes badge tasks automatically. Account risk. Not wired yet"),
-        "", "badges complete";
     XpireRiskMimic in XpireQol: later("Mimic"),
-        later("Copy another user's messages as your own. Account risk. Not wired yet"),
+        later("Copy another user's new messages as your own in the open room. Account risk. Set who below."),
         "", "mimic copy user";
     XpireRiskAutoReact in XpireQol: later("Auto react"),
-        later("React to new messages automatically. Account risk. Not wired yet"),
+        later("React to new messages from others in the open room. Account risk."),
         "", "auto react reaction";
     XpireRiskPlatformSpoof in XpireQol: later("Platform spoof"),
-        later("Show a different platform than this client. Account risk. Not wired yet"),
+        later("Show as Android on Discord. Applies on next reconnect. Account risk."),
         "", "platform device spoof";
     XpireRiskBulkDelete in XpireQol: later("Bulk delete own messages"),
         later("Delete your loaded messages in a room, slowly, cancellable. Account risk."),
         "", "bulk delete own messages purge";
     XpireRiskFastDelete in XpireQol: later("Fast delete channels"),
-        later("Delete channels you manage with fewer prompts. Account risk. Not wired yet"),
+        later("Delete channels you manage with no confirmation. Account risk."),
         "", "fast delete channels";
-    XpireRiskPreviewServers in XpireQol: later("Preview servers"),
-        later("Look at servers without joining, where the protocol allows. Account risk. Not wired yet"),
-        "", "preview server without joining";
     XpireRiskFollowVoice in XpireQol: later("Follow voice user"),
-        later("Move with a user between voice channels. Account risk. Not wired yet"),
+        later("Move with a user between voice channels. Account risk. Set their user id below."),
         "", "follow voice user";
     XpireRiskGhostMessages in XpireQol: later("Ghost messages"),
-        later("Messages that delete themselves after sending. Account risk. Not wired yet"),
+        later("Messages you send delete themselves about ten seconds after they appear. Account risk."),
         "", "ghost messages self delete";
     XpireRiskTypingSpoofer in XpireQol: later("Typing spoofer"),
-        later("Show typing when you are not. Account risk. Not wired yet"),
+        later("Show typing in the open room when you are not. Account risk."),
         "", "typing spoofer fake";
     XpireRiskNoPtt in XpireQol: later("No push-to-talk override"),
-        later("Ignore push-to-talk requirements. Account risk. Not wired yet"),
-        "", "push to talk override";
-    XpireRiskQueueTuning in XpireQol: later("Queue tuning"),
-        later("Tighter send queue timing, still inside rate limits. Account risk. Not wired yet"),
-        "", "queue rate limit tuning";
+        later("Voice activity even in push-to-talk mode. Account risk."),
+        later("A server push-to-talk requirement is ignored locally."),
+        "push to talk override";
 }
 
 impl Key {
@@ -1211,12 +1188,6 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireEmbedFixes if prefs.xpire2.get(crate::layout::Xpire2Field::EmbedFixes) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::EmbedFixes, false))
         }
-        Key::XpireDecor if prefs.xpire2.get(crate::layout::Xpire2Field::Decor) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::Decor, false))
-        }
-        Key::XpireUsrbg if prefs.xpire2.get(crate::layout::Xpire2Field::Usrbg) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::Usrbg, false))
-        }
         Key::XpireGifCollections
             if prefs.xpire2.get(crate::layout::Xpire2Field::GifCollections) =>
         {
@@ -1401,9 +1372,6 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireDearrow if prefs.xpire2.get(crate::layout::Xpire2Field::Dearrow) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::Dearrow, false))
         }
-        Key::XpireTenorGifs if prefs.xpire2.get(crate::layout::Xpire2Field::TenorGifs) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::TenorGifs, false))
-        }
         Key::XpirePingForward if prefs.xpire2.get(crate::layout::Xpire2Field::PingForward) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::PingForward, false))
         }
@@ -1430,22 +1398,8 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireProxy if prefs.xpire2.get(crate::layout::Xpire2Field::Proxy) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::Proxy, false))
-        }
         Key::XpireRiskMaster if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMaster) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMaster, false))
-        }
-        Key::XpireRiskAutoQuests
-            if prefs.xpire2.get(crate::layout::Xpire2Field::RiskAutoQuests) =>
-        {
-            pref(Pref::Xpire2(
-                crate::layout::Xpire2Field::RiskAutoQuests,
-                false,
-            ))
-        }
-        Key::XpireRiskBadges if prefs.xpire2.get(crate::layout::Xpire2Field::RiskBadges) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskBadges, false))
         }
         Key::XpireRiskMimic if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMimic) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMimic, false))
@@ -1482,16 +1436,6 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireRiskPreviewServers
-            if prefs
-                .xpire2
-                .get(crate::layout::Xpire2Field::RiskPreviewServers) =>
-        {
-            pref(Pref::Xpire2(
-                crate::layout::Xpire2Field::RiskPreviewServers,
-                false,
-            ))
-        }
         Key::XpireRiskFollowVoice
             if prefs
                 .xpire2
@@ -1524,16 +1468,6 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         }
         Key::XpireRiskNoPtt if prefs.xpire2.get(crate::layout::Xpire2Field::RiskNoPtt) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskNoPtt, false))
-        }
-        Key::XpireRiskQueueTuning
-            if prefs
-                .xpire2
-                .get(crate::layout::Xpire2Field::RiskQueueTuning) =>
-        {
-            pref(Pref::Xpire2(
-                crate::layout::Xpire2Field::RiskQueueTuning,
-                false,
-            ))
         }
         Key::XpireCharCounter if !prefs.xpire2.char_counter => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::CharCounter, true))

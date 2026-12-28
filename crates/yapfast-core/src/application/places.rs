@@ -1243,6 +1243,16 @@ impl Application {
         if !self.menu_choices(&room).contains(&choice) {
             return vec![];
         }
+        // xpire's fast delete: no confirmation dialog, account-risk
+        // master and its own switch both on.
+        if matches!(ask, ChannelAsk::Delete(_))
+            && self.state.xpire2.risk_master
+            && self.state.xpire2.risk_fast_delete
+        {
+            return vec![Effect::Backend(Command::Discord(
+                DiscordCommand::DeleteChannel { room },
+            ))];
+        }
         let kind = self.channel_kind(&room);
         let name = self.channel_title(&room);
         #[cfg(feature = "discord")]

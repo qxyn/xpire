@@ -52,14 +52,23 @@ fn unb64(text: &str) -> Option<Vec<u8>> {
     Some(out)
 }
 
-/// Stretch a passphrase into a key: many SHA-256 rounds over the
-/// passphrase and a salt. Not a substitute for a real KDF against a
-/// determined attacker with the ciphertext, and Settings says so.
-fn derive(passphrase: &str, salt: &[u8]) -> [u8; 32] {
+/// Stretch a passphrase into a key, the old way: many SHA-256
+/// rounds. Kept only so messages written before the scrypt form
+/// still decrypt.
+fn derive_v1(passphrase: &str, salt: &[u8]) -> [u8; 32] {
     let mut key = sha256(&[b"xpire-secret-v1", salt, passphrase.as_bytes()]);
     for _ in 0..50_000 {
         key = sha256(&[&key, salt]);
     }
+    key
+}
+
+/// Stretch a passphrase into a key with scrypt (log_n 15, r 8, p 1).
+fn derive_v2(passphrase: &str, salt: &[u8]) -> [u8; 32] {
+    let mut key = [0u8; 32];
+    let params = scrypt::Params::new(15, 8, 1, 32).expect("scrypt parameters are valid");
+    scrypt::scrypt(passphrase.as_bytes(), salt, &params, &mut key)
+        .expect("scrypt output length is valid");
     key
 }
 
@@ -75,13 +84,13 @@ fn keystream(key: &[u8; 32], nonce: &[u8], len: usize) -> Vec<u8> {
 }
 
 /// Encrypt a message body with a passphrase. The wire form is
-/// `xpire-secret:v1:<salt>.<nonce>.<tag>.<cipher>` in base64url, so a
-/// reader without xpire sees only that. Salt and nonce come from the
-/// caller's seed, which must differ per message.
+/// `xpire-secret2:salt.nonce.tag.cipher`, each part base64url; a
+/// reader without xpire sees only that. Salt and nonce come from
+/// the caller's seed, which must differ per message.
 pub fn secret_encrypt(body: &str, passphrase: &str, seed: u64) -> String {
     let salt = &sha256(&[b"salt", &seed.to_be_bytes(), body.as_bytes()])[..16];
     let nonce = &sha256(&[b"nonce", &seed.to_be_bytes()])[..16];
-    let key = derive(passphrase, salt);
+    let key = derive_v2(passphrase, salt);
     let stream = keystream(&key, nonce, body.len());
     let cipher: Vec<u8> = body
         .bytes()
@@ -90,7 +99,7 @@ pub fn secret_encrypt(body: &str, passphrase: &str, seed: u64) -> String {
         .collect();
     let tag = &sha256(&[&key, nonce, &cipher])[..16];
     format!(
-        "xpire-secret:v1:{}.{}.{}.{}",
+        "xpire-secret2:{}.{}.{}.{}",
         b64(salt),
         b64(nonce),
         b64(tag),
@@ -98,10 +107,14 @@ pub fn secret_encrypt(body: &str, passphrase: &str, seed: u64) -> String {
     )
 }
 
-/// Decrypt a body [`secret_encrypt`] made. `None` for anything else,
-/// a wrong passphrase, or a tampered body.
+/// Decrypt a body [`secret_encrypt`] made, in either wire form.
+/// `None` for anything else, a wrong passphrase, or a tampered body.
 pub fn secret_decrypt(body: &str, passphrase: &str) -> Option<String> {
-    let rest = body.trim().strip_prefix("xpire-secret:v1:")?;
+    let trimmed = body.trim();
+    let (rest, v2) = match trimmed.strip_prefix("xpire-secret2:") {
+        Some(rest) => (rest, true),
+        None => (trimmed.strip_prefix("xpire-secret:")?, false),
+    };
     let mut parts = rest.split('.');
     let salt = unb64(parts.next()?)?;
     let nonce = unb64(parts.next()?)?;
@@ -110,7 +123,11 @@ pub fn secret_decrypt(body: &str, passphrase: &str) -> Option<String> {
     if parts.next().is_some() {
         return None;
     }
-    let key = derive(passphrase, &salt);
+    let key = if v2 {
+        derive_v2(passphrase, &salt)
+    } else {
+        derive_v1(passphrase, &salt)
+    };
     if sha256(&[&key, &nonce, &cipher])[..16] != tag[..] {
         return None;
     }
@@ -123,9 +140,10 @@ pub fn secret_decrypt(body: &str, passphrase: &str) -> Option<String> {
     String::from_utf8(plain).ok()
 }
 
-/// Whether a body is a secret message.
+/// Whether a body is a secret message, in either wire form.
 pub fn is_secret(body: &str) -> bool {
-    body.trim_start().starts_with("xpire-secret:v1:")
+    let body = body.trim_start();
+    body.starts_with("xpire-secret2:") || body.starts_with("xpire-secret:")
 }
 
 /// Strip photo metadata: JPEG APP1 (EXIF/XMP) segments and PNG
@@ -458,19 +476,6 @@ pub fn review_lines(response: &serde_json::Value) -> Vec<String> {
         .unwrap_or_default()
 }
 
-/// A USRBG banner address for a user, from the service's index.
-pub fn usrbg_url(index: &serde_json::Value, user_id: &str) -> Option<String> {
-    let etag = index.get("users")?.get(user_id)?.as_str()?;
-    Some(format!(
-        "{}/{}/{}{}?{}",
-        index.get("endpoint")?.as_str()?,
-        index.get("bucket")?.as_str()?,
-        index.get("prefix")?.as_str()?,
-        user_id,
-        etag
-    ))
-}
-
 /// Whether a user-configured endpoint is one xpire will talk to:
 /// https anywhere, http only on this machine.
 pub fn endpoint_ok(url: &str) -> bool {
@@ -522,6 +527,30 @@ mod tests {
         let tampered = format!("{}x", &wire[..wire.len() - 1]);
         assert_eq!(secret_decrypt(&tampered, "correct horse"), None);
         assert_eq!(secret_decrypt("plain", "correct horse"), None);
+        assert!(wire.starts_with("xpire-secret2:"));
+        // A message in the old wire form still decrypts.
+        let salt = [7u8; 16];
+        let nonce = [9u8; 16];
+        let key = derive_v1("correct horse", &salt);
+        let stream = keystream(&key, &nonce, 5);
+        let cipher: Vec<u8> = b"hello"
+            .iter()
+            .zip(stream)
+            .map(|(b, pad)| b ^ pad)
+            .collect();
+        let tag = &sha256(&[&key, &nonce, &cipher])[..16];
+        let old = format!(
+            "xpire-secret:{}.{}.{}.{}",
+            b64(&salt),
+            b64(&nonce),
+            b64(tag),
+            b64(&cipher)
+        );
+        assert!(is_secret(&old));
+        assert_eq!(
+            secret_decrypt(&old, "correct horse").as_deref(),
+            Some("hello")
+        );
     }
 
     #[test]
@@ -601,12 +630,6 @@ mod tests {
         );
         let reviews = serde_json::json!({"reviews": [{"comment": "kind", "star": 5, "sender": {"username": "sam"}}]});
         assert_eq!(review_lines(&reviews), vec!["5 stars, sam: kind"]);
-        let index = serde_json::json!({"endpoint": "https://cdn.example", "bucket": "b", "prefix": "p/", "users": {"42": "etag1"}});
-        assert_eq!(
-            usrbg_url(&index, "42").as_deref(),
-            Some("https://cdn.example/b/p/42?etag1")
-        );
-        assert_eq!(usrbg_url(&index, "43"), None);
         assert!(endpoint_ok("https://ntfy.sh/topic"));
         assert!(endpoint_ok("http://127.0.0.1:8080/up"));
         assert!(!endpoint_ok("http://example.com/up"));
@@ -669,6 +692,99 @@ fn fetch_blocking(url: &str, post_json: Option<&str>) -> Result<String, String> 
         None => client.get(url),
     };
     let response = request.send().map_err(|error| error.to_string())?;
+    if response.status().as_u16() == 429 {
+        return Err("rate limited, try later".into());
+    }
+    if !response.status().is_success() {
+        return Err(format!("the service answered {}", response.status()));
+    }
+    let bytes = response.bytes().map_err(|error| error.to_string())?;
+    if bytes.len() > 2_000_000 {
+        return Err("the answer was too large".into());
+    }
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+/// Post JSON to a user-configured endpoint on a thread and forget
+/// it: no result file, so it never clobbers a fetch still out.
+/// Https only, except a local endpoint.
+pub fn post_external(url: String, post_json: String) {
+    std::thread::spawn(move || {
+        let _ = fetch_blocking(&url, Some(&post_json));
+    });
+}
+
+/// Upload one file to a user-configured endpoint as a multipart
+/// form field named `file`, on a thread; the answer lands in the
+/// external result file under kind `upload`, like a fetch's.
+/// Https only, except a local endpoint. Files over 200 MB are
+/// refused before anything is sent.
+pub fn upload_external(
+    dir: std::path::PathBuf,
+    url: String,
+    path: std::path::PathBuf,
+    name: String,
+) {
+    std::thread::spawn(move || {
+        let result = upload_blocking(&url, &path, &name);
+        let text = match result {
+            Ok(body) => format!("upload\n{body}"),
+            Err(error) => format!("upload\nerror: {error}"),
+        };
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(dir.join("xpire-external-result.txt"), text);
+    });
+}
+
+fn upload_blocking(url: &str, path: &std::path::Path, name: &str) -> Result<String, String> {
+    if !endpoint_ok(url) {
+        return Err("that address is not https".into());
+    }
+    let size = std::fs::metadata(path)
+        .map_err(|error| error.to_string())?
+        .len();
+    if size > 200_000_000 {
+        return Err("that file is over 200 MB".into());
+    }
+    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    // The name goes in a header, so only plain characters stay.
+    let safe_name: String = name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let boundary = "xpire-upload-boundary-7f3a9c1e";
+    let head = format!(
+        "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{safe_name}\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+    );
+    let tail = format!("\r\n--{boundary}--\r\n");
+    let total = head.len() as u64 + size + tail.len() as u64;
+    let reader = std::io::Read::chain(
+        std::io::Read::chain(std::io::Cursor::new(head.into_bytes()), file),
+        std::io::Cursor::new(tail.into_bytes()),
+    );
+    rustls::crypto::aws_lc_rs::default_provider()
+        .install_default()
+        .ok();
+    let client = reqwest::blocking::Client::builder()
+        .user_agent(concat!("xpire/", env!("CARGO_PKG_VERSION")))
+        .timeout(std::time::Duration::from_secs(120))
+        .build()
+        .map_err(|error| error.to_string())?;
+    let response = client
+        .post(url)
+        .header(
+            "Content-Type",
+            format!("multipart/form-data; boundary={boundary}"),
+        )
+        .body(reqwest::blocking::Body::sized(reader, total))
+        .send()
+        .map_err(|error| error.to_string())?;
     if response.status().as_u16() == 429 {
         return Err("rate limited, try later".into());
     }

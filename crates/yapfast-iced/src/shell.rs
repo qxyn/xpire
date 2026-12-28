@@ -1163,6 +1163,25 @@ impl App {
             );
         }
         let prefs = &self.layout.prefs;
+        // xpire's ping forwarding: mentions post to the person's own
+        // address, fire and forget. Private notifications and
+        // streamer mode keep the text out of it.
+        if alert.mention
+            && prefs.xpire2.ping_forward
+            && !kept_back
+            && yapfast_core::application::xpire_endpoint_ok(&prefs.xpire2.ping_url)
+        {
+            let (title, message) = if prefs.xpire2.private_notifications || anonymous {
+                ("xpire".to_owned(), "You were mentioned.".to_owned())
+            } else {
+                (alert.title.clone(), alert.body.clone())
+            };
+            let body = serde_json::json!({"title": title, "message": message});
+            yapfast_core::application::xpire_post_external(
+                prefs.xpire2.ping_url.clone(),
+                body.to_string(),
+            );
+        }
         let mut task = Task::none();
         if flashes(alert.call, prefs.flash_taskbar)
             && let Some(id) = self.shell.window

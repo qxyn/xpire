@@ -456,6 +456,10 @@ pub(super) fn command(
         }
         return None;
     }
+    if let Command::Discord(DiscordCommand::XpirePlatformSpoof(on)) = command {
+        yapfast_discord::client::set_platform_spoof(on);
+        return None;
+    }
     if let Command::Discord(DiscordCommand::XpireActivity(rpc)) = command {
         if let Ok(discord) = discord {
             let activity = rpc.map(|rpc| yapfast_discord::plugin_activity::PluginActivity {

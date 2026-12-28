@@ -133,6 +133,10 @@ pub enum Pref {
     XpireText(&'static str, String),
     /// Snapshot favourite GIF urls into a named local collection.
     XpireGifSnapshot(String, Vec<String>),
+    /// Copy every GIF collection link to the clipboard.
+    XpireGifCopy,
+    /// Forget every GIF collection.
+    XpireGifClear,
     SplitLongMessages(bool),
     Notifications(bool),
     NotificationText(bool),
@@ -517,11 +521,12 @@ impl Settings {
                 match which {
                     "hide_words" => prefs.xpire2.hide_words = text,
                     "secret_passphrase" => prefs.xpire2.secret_passphrase = text,
+                    "mimic_user" => prefs.xpire2.mimic_user = text,
+                    "follow_user" => prefs.xpire2.follow_user = text,
                     "watermark_text" => prefs.xpire2.watermark_text = text,
                     "ping_url" => prefs.xpire2.ping_url = text,
                     "upload_url" => prefs.xpire2.upload_url = text,
                     "translate_url" => prefs.xpire2.translate_url = text,
-                    "proxy_url" => prefs.xpire2.proxy_url = text,
                     _ => prefs.xpire2.server_notes = text,
                 }
                 let kept = prefs.xpire2.clone();
@@ -529,11 +534,53 @@ impl Settings {
                 cx.dispatch(Action::Xpire2Settings(kept.to_core()));
             }
             Pref::XpireGifSnapshot(name, urls) => {
-                if !urls.is_empty() {
+                if urls.is_empty() {
+                    cx.dispatch(Action::Xpire2Act(
+                        yapfast_core::application::Xpire2Act::Notice(
+                            "No favourite GIFs to snapshot yet.",
+                        ),
+                    ));
+                } else {
                     prefs.xpire2.gif_collections_map.insert(name, urls);
                     let kept = prefs.xpire2.clone();
                     cx.keep("xpire2", &kept);
+                    cx.dispatch(Action::Xpire2Act(
+                        yapfast_core::application::Xpire2Act::Notice(
+                            "GIF collection saved on this device.",
+                        ),
+                    ));
                 }
+            }
+            Pref::XpireGifCopy => {
+                let links: Vec<String> = prefs
+                    .xpire2
+                    .gif_collections_map
+                    .values()
+                    .flatten()
+                    .cloned()
+                    .collect();
+                if links.is_empty() {
+                    cx.dispatch(Action::Xpire2Act(
+                        yapfast_core::application::Xpire2Act::Notice(
+                            "No GIF collection links to copy yet.",
+                        ),
+                    ));
+                } else {
+                    cx.request(Request::CopyText(links.join("\n")));
+                    cx.dispatch(Action::Xpire2Act(
+                        yapfast_core::application::Xpire2Act::Notice(
+                            "GIF collection links copied.",
+                        ),
+                    ));
+                }
+            }
+            Pref::XpireGifClear => {
+                prefs.xpire2.gif_collections_map.clear();
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Act(
+                    yapfast_core::application::Xpire2Act::Notice("GIF collections cleared."),
+                ));
             }
             Pref::SplitLongMessages(on) => {
                 prefs.split_long_messages = on;

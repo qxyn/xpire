@@ -512,8 +512,6 @@ impl<'a> Page<'a> {
                     true,
                 ))
                 .push(flip2!(Key::XpireEmbedFixes, Xpire2Field::EmbedFixes))
-                .push(flip2!(Key::XpireDecor, Xpire2Field::Decor))
-                .push(flip2!(Key::XpireUsrbg, Xpire2Field::Usrbg))
                 .push(flip2!(
                     Key::XpireGifCollections,
                     Xpire2Field::GifCollections
@@ -585,11 +583,15 @@ impl<'a> Page<'a> {
                     "Rejoin last voice channel",
                     "The last voice room joined this session.",
                     Xpire2Act::RejoinVoice,
-                    state.xpire_last_voice.is_some(),
+                    prefs.xpire2.sticky_voice && state.xpire_last_voice.is_some(),
                 ))
                 .push(flip2!(Key::XpireJoinMuted, Xpire2Field::JoinMuted))
                 .push(flip2!(Key::XpireVoiceStats, Xpire2Field::VoiceStats))
-                .push(form::setting(tr("Voice time")).hint(voice_stats).view(look)),
+                .push(if prefs.xpire2.voice_stats {
+                    form::setting(tr("Voice time")).hint(voice_stats).view(look)
+                } else {
+                    iced::widget::Space::new().height(0).into()
+                }),
             Section::XpireLogs => self
                 .card(Card::XpireLogs)
                 .push(self.flip(
@@ -651,8 +653,8 @@ impl<'a> Page<'a> {
                     Xpire2Field::SkipDeleteConfirm
                 ))
                 .push(
-                    form::setting(tr("Server notes"))
-                        .hint(tr("Kept on this device."))
+                    form::setting(tr("Notes"))
+                        .hint(tr("One global note, kept on this device."))
                         .below(
                             form::field(
                                 theme,
@@ -760,9 +762,6 @@ impl<'a> Page<'a> {
         if section == Section::XpireServerMedia {
             card = card.push(flip2!(Key::XpireDearrow, Xpire2Field::Dearrow));
         }
-        if section == Section::XpireServerMedia {
-            card = card.push(flip2!(Key::XpireTenorGifs, Xpire2Field::TenorGifs));
-        }
         if section == Section::XpireQol {
             card = card.push(flip2!(Key::XpirePingForward, Xpire2Field::PingForward));
         }
@@ -782,19 +781,12 @@ impl<'a> Page<'a> {
             ));
         }
         if section == Section::XpireQol {
-            card = card.push(flip2!(Key::XpireProxy, Xpire2Field::Proxy));
-        }
-        if section == Section::XpireQol {
+            card = card.push(
+                form::setting(tr("Account-risk warning"))
+                    .hint(tr("The switches below automate account actions. Discord can flag or ban the account for them. Every one is off, and the master switch must be on too."))
+                    .view(look),
+            );
             card = card.push(flip2!(Key::XpireRiskMaster, Xpire2Field::RiskMaster));
-        }
-        if section == Section::XpireQol {
-            card = card.push(flip2!(
-                Key::XpireRiskAutoQuests,
-                Xpire2Field::RiskAutoQuests
-            ));
-        }
-        if section == Section::XpireQol {
-            card = card.push(flip2!(Key::XpireRiskBadges, Xpire2Field::RiskBadges));
         }
         if section == Section::XpireQol {
             card = card.push(flip2!(Key::XpireRiskMimic, Xpire2Field::RiskMimic));
@@ -822,12 +814,6 @@ impl<'a> Page<'a> {
         }
         if section == Section::XpireQol {
             card = card.push(flip2!(
-                Key::XpireRiskPreviewServers,
-                Xpire2Field::RiskPreviewServers
-            ));
-        }
-        if section == Section::XpireQol {
-            card = card.push(flip2!(
                 Key::XpireRiskFollowVoice,
                 Xpire2Field::RiskFollowVoice
             ));
@@ -846,12 +832,6 @@ impl<'a> Page<'a> {
         }
         if section == Section::XpireQol {
             card = card.push(flip2!(Key::XpireRiskNoPtt, Xpire2Field::RiskNoPtt));
-        }
-        if section == Section::XpireQol {
-            card = card.push(flip2!(
-                Key::XpireRiskQueueTuning,
-                Xpire2Field::RiskQueueTuning
-            ));
         }
         if section == Section::XpireGhost {
             card = card.push(
@@ -903,6 +883,38 @@ impl<'a> Page<'a> {
                     .view(look),
             );
         }
+        if section == Section::XpireQol {
+            card = card.push(
+                form::setting(tr("Mimic user"))
+                    .hint(tr("A user id or exact author name. Their new messages in the open room are sent as yours. Account risk."))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-mimic-user",
+                            tr("Mimic user"),
+                            &prefs.xpire2.mimic_user,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("mimic_user", text))),
+                    )
+                    .view(look),
+            );
+            card = card.push(
+                form::setting(tr("Follow voice user id"))
+                    .hint(tr(
+                        "xpire joins the voice channel this user is in. Account risk.",
+                    ))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-follow-user",
+                            tr("Follow voice user id"),
+                            &prefs.xpire2.follow_user,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("follow_user", text))),
+                    )
+                    .view(look),
+            );
+        }
         if section == Section::XpireComposer {
             card = card.push(
                 form::setting(tr("Upload address"))
@@ -918,6 +930,14 @@ impl<'a> Page<'a> {
                     )
                     .view(look),
             );
+        }
+        if section == Section::XpireComposer {
+            card = card.push(act_button(
+                "Upload staged file to host",
+                "The open room's first staged file goes to your upload address; the returned link joins your draft.",
+                Xpire2Act::UploadStaged,
+                prefs.xpire2.big_upload && !prefs.xpire2.upload_url.trim().is_empty(),
+            ));
         }
         if section == Section::XpireServerMedia {
             card = card.push(
@@ -935,30 +955,6 @@ impl<'a> Page<'a> {
                     .view(look),
             );
         }
-        if section == Section::XpireQol {
-            card = card.push(
-                form::setting(tr("Proxy address"))
-                    .hint(tr("http:// or socks5:// address of your proxy."))
-                    .below(
-                        form::field(
-                            theme,
-                            "settings-xpire-proxy-url",
-                            tr("Proxy address"),
-                            &prefs.xpire2.proxy_url,
-                        )
-                        .on_input(|text| pref(Pref::XpireText("proxy_url", text))),
-                    )
-                    .view(look),
-            );
-        }
-        if section == Section::XpireQol {
-            card = card.push(
-                form::setting(tr("Account-risk warning"))
-                    .hint(tr("The switches below automate account actions. Discord can flag or ban the account for them. Every one is off, and the master switch must be on too."))
-                    .view(look),
-            );
-        }
-
         if section == Section::XpireLogs {
             card = card.push(act_button(
                 "Export channel history",
@@ -970,14 +966,19 @@ impl<'a> Page<'a> {
         if section == Section::XpireVoice {
             card = card.push(act_button(
                 "Start or stop recording",
-                "Recording shows in xpire the whole time. Tell the call first.",
+                "Records what you hear, not your microphone. Recording shows in xpire the whole time. Tell the call first.",
                 Xpire2Act::ToggleRecording,
                 prefs.xpire2.call_recorder,
             ));
             if state.xpire_recording_since.is_some() {
                 card = card.push(
                     form::setting(tr("Recording now"))
-                        .hint(tr("The call recorder is on. Stop it above."))
+                        .hint(match &state.xpire_recording_path {
+                            Some(path) => {
+                                format!("{} {}", tr("Recording what you hear to"), path.display())
+                            }
+                            None => tr("The call recorder is on. Stop it above.").to_owned(),
+                        })
                         .view(look),
                 );
             }
@@ -1016,17 +1017,43 @@ impl<'a> Page<'a> {
                 prefs.xpire2.dearrow,
             ));
             card = card.push(act_button(
-                "Load USRBG index",
-                "Fetches the banner index from usrbg.is-hardly.online.",
-                Xpire2Act::External("usrbg"),
-                prefs.xpire2.usrbg,
-            ));
-            card = card.push(act_button(
                 "Translate draft",
                 "Sends the draft to your translation service.",
                 Xpire2Act::External("translate"),
                 prefs.xpire2.translate_messages,
             ));
+            card = card.push(
+                form::setting(tr("Copy collection links"))
+                    .hint(tr(
+                        "Every GIF collection link, one per line, to the clipboard.",
+                    ))
+                    .end(
+                        controls::action(
+                            theme,
+                            tr("Do it"),
+                            controls::Kind::Ghost,
+                            (!prefs.xpire2.gif_collections_map.is_empty())
+                                .then(|| pref(Pref::XpireGifCopy)),
+                        )
+                        .small(),
+                    )
+                    .view(look),
+            );
+            card = card.push(
+                form::setting(tr("Clear collection"))
+                    .hint(tr("Forget every GIF collection on this device."))
+                    .end(
+                        controls::action(
+                            theme,
+                            tr("Do it"),
+                            controls::Kind::Ghost,
+                            (!prefs.xpire2.gif_collections_map.is_empty())
+                                .then(|| pref(Pref::XpireGifClear)),
+                        )
+                        .small(),
+                    )
+                    .view(look),
+            );
             card = card.push(act_button(
                 "Preview staged zip",
                 "Lists a staged zip file's contents without unpacking.",

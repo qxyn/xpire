@@ -21,6 +21,8 @@ pub const DEFAULT_RELEASE_DELAY: u32 = 20;
 pub const MOST_RELEASE_DELAY: u32 = 2000;
 
 static ON: AtomicBool = AtomicBool::new(false);
+/// xpire: push-to-talk is ignored, so voice activity decides.
+static OVERRIDE: AtomicBool = AtomicBool::new(false);
 static HELD: AtomicBool = AtomicBool::new(false);
 static MUTING: AtomicBool = AtomicBool::new(false);
 static DELAY: AtomicU32 = AtomicU32::new(DEFAULT_RELEASE_DELAY);
@@ -53,9 +55,18 @@ pub fn set_on(on: bool) {
     }
 }
 
-/// Whether calls are in push-to-talk.
+/// Whether calls are in push-to-talk. xpire's override makes this
+/// false, so the voice gate decides even in push-to-talk mode and
+/// a server's push-to-talk requirement is ignored locally.
 pub fn on() -> bool {
-    ON.load(Ordering::Relaxed)
+    ON.load(Ordering::Relaxed) && !OVERRIDE.load(Ordering::Relaxed)
+}
+
+/// xpire: ignore push-to-talk while this is set.
+pub fn set_override(on: bool) {
+    if OVERRIDE.swap(on, Ordering::Relaxed) != on {
+        CHANGES.send_replace(());
+    }
 }
 
 /// Sets how long the microphone keeps sending after the key comes up, in
@@ -250,6 +261,12 @@ mod tests {
         hold_mute(false);
         assert!(sending());
         hold(false);
+        // xpire's override: voice activity even in push-to-talk.
+        set_override(true);
+        assert!(!on());
+        assert!(sending());
+        set_override(false);
+        assert!(on());
         set_on(false);
     }
 

@@ -148,6 +148,7 @@ impl Listener for Hearing {
             &mut frame,
         );
         drop(sounds);
+        crate::recorder::tap(&frame);
         // A full queue means the speakers are behind; dropping a frame keeps
         // the delay from growing.
         match output.try_send(frame) {

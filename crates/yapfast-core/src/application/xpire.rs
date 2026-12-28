@@ -44,6 +44,7 @@ impl Application {
         messages: Vec<Arc<ChatMessage>>,
         deleted: &[String],
     ) -> Vec<Arc<ChatMessage>> {
+        self.xpire_risk_timeline(room, &messages);
         self.xpire2_archive(room, &messages);
         let current: Vec<Arc<ChatMessage>> = self.current_timeline();
         if self.state.xpire_keep_deleted {

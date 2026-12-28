@@ -81,6 +81,7 @@ pub mod playback;
 #[cfg(feature = "plugins")]
 pub mod plugins;
 pub mod push_to_talk;
+pub mod recorder;
 pub mod retention;
 #[cfg(feature = "discord")]
 pub mod ring;

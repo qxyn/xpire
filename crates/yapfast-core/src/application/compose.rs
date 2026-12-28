@@ -784,6 +784,7 @@ impl Application {
         };
         let split_delay = (self.state.split_long_messages && Network::of(&id) == Network::Discord)
             .then(|| std::time::Duration::from_millis(self.slowmode_ms(&id)));
+        self.xpire_ghost_sent(&id, &body);
         effects.push(Effect::Backend(Command::Send {
             room: id,
             body,

@@ -152,6 +152,8 @@ pub enum Request {
     Focus(Focus),
     /// A preference changed that others show: each screen hears of it.
     Changed(Pref),
+    /// Put this text on the clipboard.
+    CopyText(String),
     /// A different theme was deliberately applied. Unlike a live preview or
     /// option refresh, this also emits the package's applied cue/effect.
     ThemeApplied,

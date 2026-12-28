@@ -4469,6 +4469,9 @@ pub enum DiscordCommand {
         id: String,
         animated: bool,
     },
+    /// xpire: present as Android to Discord, or as this client.
+    /// Applies on the next reconnect.
+    XpirePlatformSpoof(bool),
     /// Connect the Discord account that is active on this device, in place
     /// of the one running: after linking another, which becomes the active
     /// one. [`Event::DiscordAccounts`] follows.

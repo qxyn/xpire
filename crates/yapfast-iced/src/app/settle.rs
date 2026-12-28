@@ -248,6 +248,7 @@ impl App {
                         self.focus_asked = true;
                         focus = Some(to);
                     }
+                    Request::CopyText(text) => tasks.push(iced::clipboard::write(text)),
                     Request::Changed(pref) => {
                         if !heard.contains(&pref) {
                             heard.push(pref);

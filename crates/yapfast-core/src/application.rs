@@ -134,6 +134,7 @@ pub use xpire2::{
     Act as Xpire2Act, Archived, Observed, Scheduled, Xpire2,
     clean_channel_name as xpire_clean_channel_name,
 };
+pub use xpire3::{endpoint_ok as xpire_endpoint_ok, post_external as xpire_post_external};
 
 use calls::call_sounds;
 use compose::has_markdown;
@@ -890,6 +891,27 @@ pub struct AppState {
     /// An external fetch still out: its kind and when to give up on
     /// it, in ms. The tick runs while one waits, so its answer shows.
     pub xpire_external_pending: Option<(&'static str, u64)>,
+    /// A big-file upload still out: its room and the staged file's
+    /// path, so its answer lands in that room's draft.
+    pub xpire_upload_pending: Option<(String, PathBuf)>,
+    /// Where the call recorder is writing, while it records.
+    pub xpire_recording_path: Option<PathBuf>,
+    /// Ghost messages sent and not yet seen back: room, wire body,
+    /// own items that already matched when sent, and when to give up.
+    pub xpire_ghost_pending: Vec<(String, String, Vec<String>, u64)>,
+    /// Ghost deletes waiting: room, item, due ms.
+    pub xpire_ghost_queue: Vec<(String, String, u64)>,
+    /// Auto reacts waiting: room, item, due ms.
+    pub xpire_react_queue: Vec<(String, String, u64)>,
+    /// Mimic sends waiting: room, body, due ms.
+    pub xpire_mimic_queue: Vec<(String, String, u64)>,
+    /// Timeline items auto react and mimic have already seen, and
+    /// the room they were seen in; a new room seeds without acting.
+    pub xpire_seen_items: std::collections::HashSet<String>,
+    pub xpire_seen_room: Option<String>,
+    /// When the typing spoofer and follow-voice last acted, in ms.
+    pub xpire_typing_last: u64,
+    pub xpire_follow_last: u64,
     /// Send Discord drafts over the account's limit in separate messages.
     pub split_long_messages: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the

@@ -186,8 +186,39 @@ fn heartbeat_session_id() -> String {
         .unwrap_or_default()
 }
 
+/// xpire: present as Android instead of this client.
+static PLATFORM_SPOOF: AtomicBool = AtomicBool::new(false);
+
+/// xpire: whether the platform shown to Discord is spoofed. Takes
+/// effect on the next identify and the next HTTP request.
+pub fn set_platform_spoof(on: bool) {
+    PLATFORM_SPOOF.store(on, Ordering::Relaxed);
+}
+
 /// The `properties` object sent when identifying on the gateway.
 pub fn properties() -> Value {
+    if PLATFORM_SPOOF.load(Ordering::Relaxed) {
+        return json!({
+            "os": "Android",
+            "browser": "Discord Android",
+            "device": "",
+            "system_locale": "en-US",
+            "has_client_mods": false,
+            "browser_user_agent": "",
+            "browser_version": "",
+            "os_version": "",
+            "referrer": "",
+            "referring_domain": "",
+            "referrer_current": "",
+            "referring_domain_current": "",
+            "release_channel": "stable",
+            "client_build_number": build_number(),
+            "client_event_source": null,
+            "client_launch_id": launch_id(),
+            "launch_signature": launch_signature(),
+            "client_heartbeat_session_id": heartbeat_session_id(),
+        });
+    }
     json!({
         "os": "Linux",
         "browser": "Firefox",
@@ -245,6 +276,17 @@ mod tests {
         assert_eq!(bits & 0x0080_1010_0810_0800_2081_0040_0100_0800, 0);
         assert_eq!(launch_id().len(), 36);
         assert_eq!(&launch_id()[14..15], "4");
+    }
+
+    #[test]
+    fn platform_spoof_shows_android() {
+        set_platform_spoof(true);
+        let spoofed = properties();
+        assert_eq!(spoofed["os"], "Android");
+        assert_eq!(spoofed["browser"], "Discord Android");
+        assert_eq!(spoofed["device"], "");
+        set_platform_spoof(false);
+        assert_eq!(properties()["os"], "Linux");
     }
 
     #[test]
