@@ -1480,7 +1480,7 @@ msgid "Attach files"
 msgstr "إرفاق ملفات"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Attachments and embeds are not drawn in messages."
+msgid "Attachments are not drawn in messages. Embeds still show."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/settings/pages/sounds.rs
@@ -4340,7 +4340,7 @@ msgid "Images"
 msgstr "الصور"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Images over the size cap shrink before upload. On this device."
+msgid "Images over the size cap shrink before upload when they can. On this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
@@ -8462,7 +8462,7 @@ msgid "Stage Channel Permissions"
 msgstr "صلاحيات قناة المراقبة"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Staged images are re-encoded as GIFs before upload."
+msgid "Staged images are re-encoded as GIFs before upload when they can be."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs

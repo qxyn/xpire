@@ -479,12 +479,14 @@ pub fn review_lines(response: &serde_json::Value) -> Vec<String> {
 /// Whether a user-configured endpoint is one xpire will talk to:
 /// https anywhere, http only on this machine.
 pub fn endpoint_ok(url: &str) -> bool {
-    if url.starts_with("https://") {
-        return url.len() > 8;
+    if let Some(rest) = url.strip_prefix("https://") {
+        return !rest.is_empty() && !rest.starts_with('/');
     }
-    ["http://127.0.0.1", "http://localhost", "http://[::1]"]
-        .iter()
-        .any(|prefix| url.starts_with(prefix))
+    let Some(rest) = url.strip_prefix("http://") else {
+        return false;
+    };
+    let host = rest.split(['/', ':', '?', '#']).next().unwrap_or_default();
+    matches!(host, "127.0.0.1" | "localhost" | "[::1]")
 }
 
 /// How long to wait before the next bulk action: a floor between
@@ -633,6 +635,9 @@ mod tests {
         assert!(endpoint_ok("https://ntfy.sh/topic"));
         assert!(endpoint_ok("http://127.0.0.1:8080/up"));
         assert!(!endpoint_ok("http://example.com/up"));
+        assert!(!endpoint_ok("http://localhost.evil.example/up"));
+        assert!(!endpoint_ok("http://127.0.0.1.evil.example/up"));
+        assert!(endpoint_ok("http://localhost:8080/up"));
         assert_eq!(bulk_delay_ms(0), 1200);
         assert!(bulk_delay_ms(3) > bulk_delay_ms(1));
         assert_eq!(bulk_delay_ms(99), 38_400);

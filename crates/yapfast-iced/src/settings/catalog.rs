@@ -667,7 +667,7 @@ catalog! {
         later("Channel names show without decorative emoji."),
         "", "clean channel names emoji";
     XpireHideMedia in XpireServerMedia: later("Hide media"),
-        later("Attachments and embeds are not drawn in messages."),
+        later("Attachments are not drawn in messages. Embeds still show."),
         "", "hide media attachments images";
     XpireRevealSpoilers in XpireServerMedia: later("Reveal all spoilers"),
         later("Spoiler covers start revealed."),
@@ -682,13 +682,13 @@ catalog! {
         later("Long messages fold until opened."),
         "", "clip long read more collapse";
     XpireCompressUploads in XpireComposer: later("Compress big images"),
-        later("Images over the size cap shrink before upload. On this device."),
+        later("Images over the size cap shrink before upload when they can. On this device."),
         "", "compress shrink image upload";
     XpireWatermarkUploads in XpireComposer: later("Watermark sent pictures"),
         later("Your watermark text is stamped on images you send. On this device."),
         "", "watermark stamp image";
     XpireMakeGif in XpireComposer: later("Make GIFs from images"),
-        later("Staged images are re-encoded as GIFs before upload."),
+        later("Staged images are re-encoded as GIFs before upload when they can be."),
         "", "gif make convert image";
     XpireStripExif in XpireGhost: later("Strip photo metadata"),
         later("EXIF and text metadata come out of photos you send."),

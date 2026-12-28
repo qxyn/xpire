@@ -2285,7 +2285,14 @@ impl Application {
                     .state
                     .messages
                     .last()
-                    .map(|message| message.sender.clone())
+                    .map(|message| {
+                        message
+                            .sender
+                            .rsplit(':')
+                            .next()
+                            .unwrap_or_default()
+                            .to_owned()
+                    })
                     .unwrap_or_default();
                 (
                     xp.reviewdb,

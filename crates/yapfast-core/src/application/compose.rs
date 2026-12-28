@@ -1018,15 +1018,37 @@ impl Application {
                 None => return Err(refused("is not a JPEG or PNG that can be stripped")),
             }
         }
-        if xp.watermark_uploads
-            && let Some(marked) = super::xpire3::watermark_image(&current, &xp.watermark_text)
-        {
-            current = marked;
-            name = format!(
-                "{}.jpg",
-                name.rsplit_once('.')
-                    .map_or(name.as_str(), |(stem, _)| stem)
-            );
+        if xp.watermark_uploads {
+            let image_like = name.rsplit_once('.').is_some_and(|(_, ext)| {
+                matches!(
+                    ext.to_ascii_lowercase().as_str(),
+                    "jpg" | "jpeg" | "png" | "gif" | "webp"
+                )
+            });
+            if image_like {
+                if xp.watermark_text.trim().is_empty() {
+                    return Err(
+                        "Watermark sent pictures is on but no watermark text is set, so nothing was sent."
+                            .into(),
+                    );
+                }
+                match super::xpire3::watermark_image(&current, &xp.watermark_text) {
+                    Some(marked) => {
+                        current = marked;
+                        name = format!(
+                            "{}.jpg",
+                            name.rsplit_once('.')
+                                .map_or(name.as_str(), |(stem, _)| stem)
+                        );
+                    }
+                    None => {
+                        return Err(format!(
+                            "Watermark sent pictures is on and {} could not be marked, so nothing was sent.",
+                            out.name
+                        ));
+                    }
+                }
+            }
         }
         if xp.make_gif
             && let Some(gif) = super::xpire3::make_gif(&current)
