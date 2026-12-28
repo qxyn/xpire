@@ -3772,6 +3772,37 @@ pub struct ValidatedRpc {
     pub end_ms: Option<u64>,
 }
 
+/// One step of xpire's quest and badge automation. The core drives the
+/// state machine and never sees the account token; the Discord side
+/// carries the step out and answers with [`Event::XpireAuto`].
+#[derive(Clone, Debug, PartialEq)]
+pub enum XpireAutoStep {
+    /// A JSON request to one of the automation's own API paths.
+    /// `desktop` asks for the desktop client's description on this
+    /// request alone, whatever identity the rest of the client shows.
+    Request {
+        method: String,
+        path: String,
+        body: Option<String>,
+        desktop: bool,
+    },
+    /// Game-play events for Discord's analytics endpoint, as a JSON
+    /// array. The analytics token is added on the Discord side and
+    /// never reaches the core.
+    Science { events: String },
+    /// The detectable-games list, filtered down to the games the badge
+    /// rotation can show, as compact JSON.
+    Games,
+}
+
+/// What one [`XpireAutoStep`] came back with: Discord's status and its
+/// answer's body, unparsed.
+#[derive(Clone, Debug, PartialEq)]
+pub struct XpireAutoAnswer {
+    pub status: u16,
+    pub body: String,
+}
+
 /// Commands only the linked Discord account carries out.
 #[derive(Clone)]
 pub enum DiscordCommand {
@@ -4472,6 +4503,12 @@ pub enum DiscordCommand {
     /// xpire: present as Android to Discord, or as this client.
     /// Applies on the next reconnect.
     XpirePlatformSpoof(bool),
+    /// xpire: one step of the account-risk quest and badge automation;
+    /// [`Event::XpireAuto`] follows with the same `seq`.
+    XpireAuto {
+        seq: u64,
+        step: XpireAutoStep,
+    },
     /// Connect the Discord account that is active on this device, in place
     /// of the one running: after linking another, which becomes the active
     /// one. [`Event::DiscordAccounts`] follows.
@@ -5587,6 +5624,11 @@ pub enum Event {
     /// The Discord servers and channels the account used, by id, as fetched
     /// or as another client counted them; or why they couldn't be fetched.
     PlacesUsed(Result<Vec<(String, PlaceUses)>, String>),
+    /// The answer to one [`DiscordCommand::XpireAuto`] step, by its `seq`.
+    XpireAuto {
+        seq: u64,
+        result: Result<XpireAutoAnswer, String>,
+    },
     /// The account's favourite emoji and the emoji it uses, as fetched or as
     /// another client changed them.
     DiscordEmojis(DiscordEmojis),

@@ -246,6 +246,34 @@ pub fn super_properties() -> String {
     STANDARD.encode(properties().to_string())
 }
 
+/// xpire: the desktop client's properties, for the quest and badge
+/// automation's own requests. Those report desktop play, so they carry
+/// a desktop description whatever identity the rest of the client
+/// shows; nothing else changes.
+pub fn desktop_super_properties() -> String {
+    let properties = json!({
+        "os": "Windows",
+        "browser": "Discord Client",
+        "device": "",
+        "system_locale": "en-US",
+        "has_client_mods": false,
+        "browser_user_agent": "",
+        "browser_version": "",
+        "os_version": "10.0.22631",
+        "referrer": "",
+        "referring_domain": "",
+        "referrer_current": "",
+        "referring_domain_current": "",
+        "release_channel": "stable",
+        "client_build_number": build_number(),
+        "client_event_source": null,
+        "client_launch_id": launch_id(),
+        "launch_signature": launch_signature(),
+        "client_heartbeat_session_id": heartbeat_session_id(),
+    });
+    STANDARD.encode(properties.to_string())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

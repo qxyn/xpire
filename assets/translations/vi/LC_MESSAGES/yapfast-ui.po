@@ -433,6 +433,10 @@ msgstr "Nổi bật"
 msgid "Accept"
 msgstr "Chấp nhận"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Accept and run Discord quests one at a time. Account risk."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/look.rs
 msgid "Accept Friend Request"
 msgstr "Chấp Nhận Yêu Cầu Kết Bạn"
@@ -1506,6 +1510,10 @@ msgid "Auto follows your system's time format."
 msgstr "Chế độ tự động dùng định dạng giờ của hệ thống."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto quests"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto react"
 msgstr ""
 
@@ -1564,6 +1572,10 @@ msgstr "Mã dự phòng"
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Backup codes can only be used one time each and are for emergency access to your account!"
 msgstr "Các mã dự phòng chỉ được sử dụng một lần và dùng để truy cập tài khoản trong trường hợp khẩn cấp!"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Badge automation"
+msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Ban"
@@ -2236,6 +2248,10 @@ msgstr "Gọn gàng đặt mỗi tin nhắn trên một dòng: thời gian, tên
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "Hoàn thành"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Complete badges"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
@@ -3810,6 +3826,10 @@ msgstr "Với tin nhắn, hình ảnh, captcha và các cuộc gọi bắt đầ
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "For new messages while xpire isn't in front. Clicking one opens the conversation."
 msgstr "Thông báo tin nhắn mới khi xpire không đang hiển thị. Nhấn vào một tin nhắn để mở cuộc trò chuyện."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported."
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "for {} d"
@@ -6964,6 +6984,10 @@ msgstr "Độ ưu tiên gói cao cho dịch vụ chất lượng"
 msgid "Quality preset for the GPU encoder"
 msgstr "Cài đặt chất lượng cho bộ mã hóa GPU"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Quest automation"
+msgstr ""
+
 #: crates/yapfast-iced/src/switcher.rs
 msgid "QUESTION"
 msgstr "Câu hỏi"
@@ -7431,6 +7455,10 @@ msgstr "Vai trò – {}"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "ROLES/MEMBERS"
 msgstr "VAI TRÒ/THÀNH VIÊN"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Rotate detectable games as if playing them. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "RPC"
@@ -10087,6 +10115,10 @@ msgstr "Video"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Video and streams"
 msgstr "Video và stream"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Video, play and activity quests run in real time, soonest to expire first. Achievement quests are left for Discord itself, and rewards are never claimed for you: claim them in Discord."
+msgstr ""
 
 #: crates/yapfast-iced/src/browse_channels.rs crates/yapfast-iced/src/server_settings/roles/list.rs
 msgid "View"

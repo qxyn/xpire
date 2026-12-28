@@ -433,6 +433,10 @@ msgstr "颜色选择器"
 msgid "Accept"
 msgstr "接受"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Accept and run Discord quests one at a time. Account risk."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/look.rs
 msgid "Accept Friend Request"
 msgstr "接受好友请求"
@@ -1506,6 +1510,10 @@ msgid "Auto follows your system's time format."
 msgstr "自动模式使用系统时间格式。"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto quests"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto react"
 msgstr ""
 
@@ -1564,6 +1572,10 @@ msgstr "备用验证码"
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Backup codes can only be used one time each and are for emergency access to your account!"
 msgstr "备用验证码每次只能使用一次，用于紧急访问您的账户！"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Badge automation"
+msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Ban"
@@ -2236,6 +2248,10 @@ msgstr "紧凑模式将每条消息置于一行：时间、用户名和文本。
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "完成"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Complete badges"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
@@ -3810,6 +3826,10 @@ msgstr "用于 Discord 消息、图片、验证码以及通话连接的开始。
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "For new messages while xpire isn't in front. Clicking one opens the conversation."
 msgstr "未在界面时的新消息。点击即可查看聊天内容。"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported."
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "for {} d"
@@ -6964,6 +6984,10 @@ msgstr "服务质量高，优先传输数据包"
 msgid "Quality preset for the GPU encoder"
 msgstr "GPU 编码器的质量预设"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Quest automation"
+msgstr ""
+
 #: crates/yapfast-iced/src/switcher.rs
 msgid "QUESTION"
 msgstr "问题"
@@ -7431,6 +7455,10 @@ msgstr "身份组 – {}"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "ROLES/MEMBERS"
 msgstr "角色/成员"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Rotate detectable games as if playing them. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "RPC"
@@ -10087,6 +10115,10 @@ msgstr "视频"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Video and streams"
 msgstr "视频和直播"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Video, play and activity quests run in real time, soonest to expire first. Achievement quests are left for Discord itself, and rewards are never claimed for you: claim them in Discord."
+msgstr ""
 
 #: crates/yapfast-iced/src/browse_channels.rs crates/yapfast-iced/src/server_settings/roles/list.rs
 msgid "View"

@@ -3770,6 +3770,14 @@ impl Discord {
         ))
     }
 
+    /// xpire: one step of the quest and badge automation.
+    pub async fn xpire_auto(
+        &self,
+        step: crate::api::XpireAutoStep,
+    ) -> Result<crate::api::XpireAutoAnswer> {
+        self.api.xpire_auto(step).await
+    }
+
     /// The servers and channels this account used, by id, as Discord's
     /// clients counted them; see [`crate::frecency`].
     pub async fn places_used(&self) -> Result<Vec<(String, crate::frecency::Uses)>> {

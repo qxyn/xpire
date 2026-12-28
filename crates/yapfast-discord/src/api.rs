@@ -1,7 +1,10 @@
 //! Discord's HTTP API, called the way the web client calls it.
 
 use std::fmt::Write as _;
-use std::{path::Path, sync::Arc};
+use std::{
+    path::Path,
+    sync::{Arc, Mutex, PoisonError},
+};
 use tokio::{io::AsyncReadExt as _, sync::watch};
 
 use anyhow::{Context, Result, anyhow, bail};
@@ -45,6 +48,84 @@ pub struct DiscoverableGuild {
 pub struct DiscoveryPage {
     pub guilds: Vec<DiscoverableGuild>,
     pub total: u64,
+}
+
+/// One step of xpire's quest and badge automation, as the core asks
+/// for it. See [`Api::xpire_auto`].
+#[derive(Clone, Debug, PartialEq)]
+pub enum XpireAutoStep {
+    Request {
+        method: String,
+        path: String,
+        body: Option<String>,
+        desktop: bool,
+    },
+    Science {
+        events: String,
+    },
+    Games,
+}
+
+/// What one automation step came back with.
+#[derive(Clone, Debug, PartialEq)]
+pub struct XpireAutoAnswer {
+    pub status: u16,
+    pub body: String,
+}
+
+/// The games the badge rotation can show, out of Discord's
+/// detectable-games list: real games with a Windows executable that
+/// is not a launcher, an icon, and a distributor to name.
+fn badge_games(list: &Value) -> Vec<Value> {
+    const AVOID: [&str; 9] = [
+        "test", "launcher", "crash", "helper", "setup", "update", "install", "unins", "redist",
+    ];
+    let Some(list) = list.as_array() else {
+        return Vec::new();
+    };
+    let mut games = Vec::new();
+    for game in list {
+        if !matches!(game["type"].as_u64(), Some(0) | Some(5)) {
+            continue;
+        }
+        let (Some(id), Some(name)) = (game["id"].as_str(), game["name"].as_str()) else {
+            continue;
+        };
+        if game["icon"].is_null() && game["icon_hash"].is_null() {
+            continue;
+        }
+        let exe = game["executables"].as_array().and_then(|executables| {
+            executables.iter().find_map(|exe| {
+                if exe["os"].as_str() != Some("win32") || exe["is_launcher"].as_bool() == Some(true)
+                {
+                    return None;
+                }
+                let name = exe["name"].as_str()?.to_lowercase().replace('\\', "/");
+                let file = name.rsplit('/').next()?;
+                (file.ends_with(".exe") && !AVOID.iter().any(|word| file.contains(word)))
+                    .then_some(name.trim_start_matches('>').to_owned())
+            })
+        });
+        let Some(exe) = exe else {
+            continue;
+        };
+        let sku = game["third_party_skus"].as_array().and_then(|skus| {
+            skus.iter()
+                .find(|sku| sku["distributor"].as_str() == Some("steam"))
+                .or_else(|| skus.first())
+        });
+        let Some(distributor) = sku.and_then(|sku| sku["distributor"].as_str()) else {
+            continue;
+        };
+        games.push(json!({
+            "id": id,
+            "name": name,
+            "exe": exe,
+            "distributor": distributor,
+            "distributor_id": sku.and_then(|sku| sku["id"].as_str()),
+        }));
+    }
+    games
 }
 
 /// How a message goes, besides what it says.
@@ -310,6 +391,19 @@ impl std::fmt::Display for DiscordError {
 
 impl std::error::Error for DiscordError {}
 
+/// A request Discord answered with a refusal, kept whole, or one that
+/// never got an answer.
+enum Answered {
+    Refused(StatusCode, Value),
+    Failed(anyhow::Error),
+}
+
+impl From<anyhow::Error> for Answered {
+    fn from(error: anyhow::Error) -> Answered {
+        Answered::Failed(error)
+    }
+}
+
 /// The code Discord refused a request with, if it gave one.
 pub fn code(error: &anyhow::Error) -> Option<u64> {
     error
@@ -421,6 +515,10 @@ pub struct Api {
     /// Called with `Some(url)` when Discord asks for a captcha on any request
     /// and with `None` once waiting ends.
     on_captcha: Option<CaptchaCallback>,
+    /// xpire: the account's analytics token, once asked for. It goes
+    /// only to Discord's analytics endpoint and is never shown or
+    /// logged.
+    analytics_token: Arc<Mutex<Option<String>>>,
 }
 
 /// The most files Yapfast downloads from Discord at once. They share one HTTP/2
@@ -458,6 +556,7 @@ impl Api {
             asker: None,
             stall: STALL,
             on_captcha: None,
+            analytics_token: Arc::default(),
         })
     }
 
@@ -487,6 +586,7 @@ impl Api {
             asker: Some(asker),
             on_captcha: self.on_captcha.clone(),
             stall: self.stall,
+            analytics_token: Arc::clone(&self.analytics_token),
         }
     }
 
@@ -976,6 +1076,159 @@ impl Api {
             .json_without_captcha(with_json(self.request(Method::POST, "/activities"), body))
             .await?;
         Ok(answer["token"].as_str().map(str::to_owned))
+    }
+
+    /// xpire: one step of the quest and badge automation. The core
+    /// drives the state machine; this carries the step out and gives
+    /// back Discord's status and body unparsed, so a refusal's
+    /// `retry_after` reaches the core. Captchas are never solved in
+    /// the background and a 429 is never retried here: the core rests
+    /// the quest instead.
+    pub async fn xpire_auto(&self, step: XpireAutoStep) -> Result<XpireAutoAnswer> {
+        match step {
+            XpireAutoStep::Request {
+                method,
+                path,
+                body,
+                desktop,
+            } => {
+                self.xpire_request(&method, &path, body.as_deref(), desktop)
+                    .await
+            }
+            XpireAutoStep::Science { events } => self.xpire_science(&events).await,
+            XpireAutoStep::Games => self.xpire_games().await,
+        }
+    }
+
+    async fn xpire_request(
+        &self,
+        method: &str,
+        path: &str,
+        payload: Option<&str>,
+        desktop: bool,
+    ) -> Result<XpireAutoAnswer> {
+        // Only the automation's own paths, so a core bug cannot turn
+        // this into a general request as the account.
+        const PATHS: [&str; 3] = ["/quests/", "/applications/public", "/games/detectable"];
+        if !(PATHS.iter().any(|prefix| path.starts_with(prefix)) || path == "/activities")
+            || path.contains("..")
+            || !matches!(method, "GET" | "POST")
+        {
+            bail!("not an automation request");
+        }
+        let method = if method == "GET" {
+            Method::GET
+        } else {
+            Method::POST
+        };
+        let mut request = self.request(method, path);
+        if desktop {
+            request = request.header("X-Super-Properties", client::desktop_super_properties());
+        }
+        if let Some(payload) = payload {
+            let payload: Value =
+                serde_json::from_str(payload).context("could not build the request")?;
+            request = with_json(request, &payload);
+        }
+        match self.send_answered(request, false, false).await {
+            Ok(response) => {
+                let status = response.status().as_u16();
+                let body = body(response).await;
+                Ok(XpireAutoAnswer {
+                    status,
+                    body: if body.is_null() {
+                        String::new()
+                    } else {
+                        body.to_string()
+                    },
+                })
+            }
+            Err(Answered::Refused(status, body)) => Ok(XpireAutoAnswer {
+                status: status.as_u16(),
+                body: body.to_string(),
+            }),
+            Err(Answered::Failed(error)) => Err(error),
+        }
+    }
+
+    /// Game-play events to Discord's analytics endpoint, with the
+    /// account's analytics token, which is asked for once and kept
+    /// here: it never reaches the core, a log, or the screen.
+    async fn xpire_science(&self, events: &str) -> Result<XpireAutoAnswer> {
+        let events: Value = serde_json::from_str(events).context("could not build the request")?;
+        let cached = self
+            .analytics_token
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone();
+        let token = match cached {
+            Some(token) => token,
+            None => {
+                let me = self
+                    .json_without_captcha(
+                        self.request(Method::GET, "/users/@me?with_analytics_token=true"),
+                    )
+                    .await?;
+                let token = me["analytics_token"]
+                    .as_str()
+                    .context("Discord gave no analytics token")?
+                    .to_owned();
+                *self
+                    .analytics_token
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner) = Some(token.clone());
+                token
+            }
+        };
+        let body = json!({"token": token, "events": events});
+        let request = with_json(self.request(Method::POST, "/science"), &body)
+            .header("X-Super-Properties", client::desktop_super_properties());
+        match self.send_answered(request, false, false).await {
+            Ok(response) => Ok(XpireAutoAnswer {
+                status: response.status().as_u16(),
+                body: String::new(),
+            }),
+            Err(Answered::Refused(status, body)) => {
+                if status == StatusCode::UNAUTHORIZED || status == StatusCode::FORBIDDEN {
+                    // The kept token may have gone stale; ask again
+                    // next time.
+                    *self
+                        .analytics_token
+                        .lock()
+                        .unwrap_or_else(PoisonError::into_inner) = None;
+                }
+                Ok(XpireAutoAnswer {
+                    status: status.as_u16(),
+                    body: body.to_string(),
+                })
+            }
+            Err(Answered::Failed(error)) => Err(error),
+        }
+    }
+
+    /// The detectable-games list, filtered to the games the badge
+    /// rotation can show and given back compact: the whole list is
+    /// megabytes and only this much of it is ever used.
+    async fn xpire_games(&self) -> Result<XpireAutoAnswer> {
+        let answer = self
+            .xpire_request("GET", "/games/detectable", None, false)
+            .await?;
+        if !(200..300).contains(&answer.status) {
+            return Ok(answer);
+        }
+        let list: Value =
+            serde_json::from_str(&answer.body).context("could not understand Discord's answer")?;
+        let games = badge_games(&list);
+        if list.as_array().is_none_or(|list| list.len() <= 100) || games.is_empty() {
+            return Ok(XpireAutoAnswer {
+                status: 502,
+                body: String::new(),
+            });
+        }
+        Ok(XpireAutoAnswer {
+            status: 200,
+            body: Value::Array(games).to_string(),
+        })
     }
 
     /// Records a Spotify track the account played for Discord's
@@ -3042,6 +3295,22 @@ impl Api {
         again: bool,
         solve_captcha: bool,
     ) -> Result<Response> {
+        match self.send_answered(request, again, solve_captcha).await {
+            Ok(response) => Ok(response),
+            Err(Answered::Refused(status, body)) => Err(refusal(status, &body)),
+            Err(Answered::Failed(error)) => Err(error),
+        }
+    }
+
+    /// [`Self::send_request`], keeping a refusal's status and body for
+    /// a caller that reads them itself, as xpire's automation does for
+    /// a 429's `retry_after`.
+    async fn send_answered(
+        &self,
+        request: RequestBuilder,
+        again: bool,
+        solve_captcha: bool,
+    ) -> Result<Response, Answered> {
         let (client, request) = request
             .timeout(std::time::Duration::from_secs(60))
             .build_split();
@@ -3052,13 +3321,14 @@ impl Api {
         let captcha_cb = solve_captcha.then_some(self.on_captcha.as_ref()).flatten();
         loop {
             if self.login.borrow().rejected {
-                bail!(UNAUTHORIZED);
+                return Err(anyhow!(UNAUTHORIZED).into());
             }
             if let Some(wait) = self.refusals.wait() {
-                bail!(
+                return Err(anyhow!(
                     "Discord refused too many of xpire's requests lately, so xpire stopped asking. Try again in {} min.",
                     wait.as_secs().div_ceil(60)
-                );
+                )
+                .into());
             }
             let held_from = std::time::Instant::now();
             if let Err(wait) = self.limits.acquire(&route).await {
@@ -3068,10 +3338,11 @@ impl Api {
                     remaining: Some(0),
                     ..limits::RateNote::default()
                 });
-                bail!(
+                return Err(anyhow!(
                     "Discord asks xpire to slow down. Try again in {} s.",
                     wait.as_secs()
-                );
+                )
+                .into());
             }
             let held = held_from.elapsed();
             // The credential can change while waiting for a bucket or a captcha.
@@ -3079,10 +3350,10 @@ impl Api {
             let sent = if let Some(header) = request.headers_mut().get_mut(header::AUTHORIZATION) {
                 let login = self.login.borrow();
                 if login.rejected {
-                    bail!(UNAUTHORIZED);
+                    return Err(anyhow!(UNAUTHORIZED).into());
                 }
                 if header.as_bytes() != login.token.as_bytes() {
-                    *header = HeaderValue::from_str(&login.token)?;
+                    *header = HeaderValue::from_str(&login.token).map_err(anyhow::Error::from)?;
                 }
                 header.set_sensitive(true);
                 Some(login.token.clone())
@@ -3107,7 +3378,7 @@ impl Api {
                     if body["code"] == 0 && self.reject(&sent) {
                         tracing::warn!("Discord refused the login; xpire stops asking");
                     }
-                    return Err(refusal(status, &body));
+                    return Err(Answered::Refused(status, body));
                 }
             }
             if status != StatusCode::TOO_MANY_REQUESTS {
@@ -3131,7 +3402,7 @@ impl Api {
                     && let Some(mut next) = backup
                 {
                     if captcha_tries >= captcha::TRIES {
-                        bail!("Discord didn't take the captcha. Try again.");
+                        return Err(anyhow!("Discord didn't take the captcha. Try again.").into());
                     }
                     captcha_tries += 1;
                     let page = captcha::Page::serve(&captcha).await?;
@@ -3153,7 +3424,7 @@ impl Api {
                     request = next;
                     continue;
                 }
-                return Err(refusal(status, &body));
+                return Err(Answered::Refused(status, body));
             }
             let headers = response.headers().clone();
             let body = body(response).await;
@@ -3174,7 +3445,7 @@ impl Api {
                 note
             });
             let Some(next) = backup.filter(|_| !retried) else {
-                return Err(refusal(status, &body));
+                return Err(Answered::Refused(status, body));
             };
             tracing::debug!(
                 method = next.method().as_str(),
@@ -3745,6 +4016,33 @@ mod tests {
             super::context("Friends"),
             "eyJsb2NhdGlvbiI6IkZyaWVuZHMifQ=="
         );
+    }
+
+    #[test]
+    fn badge_games_keeps_showable_games_only() {
+        let list = serde_json::json!([
+            {"id": "1", "name": "Game", "type": 0, "icon_hash": "abc",
+             "executables": [
+                 {"name": "game/launcher.exe", "os": "win32", "is_launcher": true},
+                 {"name": "Game/Game.exe", "os": "win32"}],
+             "third_party_skus": [
+                 {"distributor": "epic", "id": "e1"},
+                 {"distributor": "steam", "id": "s1"}]},
+            {"id": "2", "name": "No icon", "type": 0,
+             "executables": [{"name": "game.exe", "os": "win32"}],
+             "third_party_skus": [{"distributor": "steam", "id": "s2"}]},
+            {"id": "3", "name": "Not a game", "type": 1, "icon_hash": "abc",
+             "executables": [{"name": "game.exe", "os": "win32"}],
+             "third_party_skus": [{"distributor": "steam", "id": "s3"}]},
+            {"id": "4", "name": "No distributor", "type": 5, "icon": "abc",
+             "executables": [{"name": "game.exe", "os": "win32"}],
+             "third_party_skus": []},
+        ]);
+        let games = super::badge_games(&list);
+        assert_eq!(games.len(), 1);
+        assert_eq!(games[0]["exe"], "game/game.exe");
+        assert_eq!(games[0]["distributor"], "steam");
+        assert_eq!(games[0]["distributor_id"], "s1");
     }
 
     #[test]

@@ -408,6 +408,8 @@ pub struct Xpire2Prefs {
     pub risk_ghost_messages: bool,
     pub risk_typing_spoofer: bool,
     pub risk_no_ptt: bool,
+    pub risk_quest_auto: bool,
+    pub risk_badge_auto: bool,
     pub secret_passphrase: String,
     pub mimic_user: String,
     pub follow_user: String,
@@ -493,6 +495,8 @@ impl Default for Xpire2Prefs {
             risk_ghost_messages: core.risk_ghost_messages,
             risk_typing_spoofer: core.risk_typing_spoofer,
             risk_no_ptt: core.risk_no_ptt,
+            risk_quest_auto: core.risk_quest_auto,
+            risk_badge_auto: core.risk_badge_auto,
             secret_passphrase: core.secret_passphrase.clone(),
             mimic_user: core.mimic_user.clone(),
             follow_user: core.follow_user.clone(),
@@ -576,6 +580,8 @@ pub enum Xpire2Field {
     RiskGhostMessages,
     RiskTypingSpoofer,
     RiskNoPtt,
+    RiskQuestAuto,
+    RiskBadgeAuto,
 }
 
 impl Xpire2Prefs {
@@ -645,6 +651,8 @@ impl Xpire2Prefs {
             Xpire2Field::RiskGhostMessages => self.risk_ghost_messages,
             Xpire2Field::RiskTypingSpoofer => self.risk_typing_spoofer,
             Xpire2Field::RiskNoPtt => self.risk_no_ptt,
+            Xpire2Field::RiskQuestAuto => self.risk_quest_auto,
+            Xpire2Field::RiskBadgeAuto => self.risk_badge_auto,
         }
     }
 
@@ -714,6 +722,8 @@ impl Xpire2Prefs {
             Xpire2Field::RiskGhostMessages => self.risk_ghost_messages = on,
             Xpire2Field::RiskTypingSpoofer => self.risk_typing_spoofer = on,
             Xpire2Field::RiskNoPtt => self.risk_no_ptt = on,
+            Xpire2Field::RiskQuestAuto => self.risk_quest_auto = on,
+            Xpire2Field::RiskBadgeAuto => self.risk_badge_auto = on,
         }
     }
 
@@ -785,6 +795,8 @@ impl Xpire2Prefs {
             risk_ghost_messages: self.risk_ghost_messages,
             risk_typing_spoofer: self.risk_typing_spoofer,
             risk_no_ptt: self.risk_no_ptt,
+            risk_quest_auto: self.risk_quest_auto,
+            risk_badge_auto: self.risk_badge_auto,
             secret_passphrase: self.secret_passphrase.clone(),
             mimic_user: self.mimic_user.clone(),
             follow_user: self.follow_user.clone(),
@@ -1928,6 +1940,10 @@ mod writing {
         .expect("old keys are ignored, not an error");
         assert!(prefs.sticky_voice);
         assert!(!prefs.risk_master);
+        // The removed switches' keys stay removed: their replacements
+        // start off whatever an old layout says.
+        assert!(!prefs.risk_quest_auto);
+        assert!(!prefs.risk_badge_auto);
     }
 
     #[test]

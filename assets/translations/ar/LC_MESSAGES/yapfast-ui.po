@@ -443,6 +443,10 @@ msgstr "النمط"
 msgid "Accept"
 msgstr "قبول"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Accept and run Discord quests one at a time. Account risk."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/look.rs
 msgid "Accept Friend Request"
 msgstr "قبول طلب الصداقة"
@@ -1516,6 +1520,10 @@ msgid "Auto follows your system's time format."
 msgstr "يتبع الوضع التلقائي تنسيق الوقت في النظام."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto quests"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto react"
 msgstr ""
 
@@ -1574,6 +1582,10 @@ msgstr "رمز احتياطي"
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Backup codes can only be used one time each and are for emergency access to your account!"
 msgstr "يمكن استخدام الرموز الاحتياطية مرة واحدة فقط، وتم تصميمها للوصول الطارئ إلى حسابك!"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Badge automation"
+msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Ban"
@@ -2246,6 +2258,10 @@ msgstr "التصميم المدمج يضع كل رسالة في سطر واحد:
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "اكتمل"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Complete badges"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
@@ -3830,6 +3846,10 @@ msgstr "لرسائل ديسكورد، الصور، الرموز التحققية
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "For new messages while xpire isn't in front. Clicking one opens the conversation."
 msgstr "لرسائل جديدة أثناء عدم ظهور xpire. النقر عليها يفتح المحادثة."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported."
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "for {} d"
@@ -6989,6 +7009,10 @@ msgstr "أولوية حزم عالية للخدمة"
 msgid "Quality preset for the GPU encoder"
 msgstr "جودة المُعدّل المُخصّص للجهاز الرئيسي"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Quest automation"
+msgstr ""
+
 #: crates/yapfast-iced/src/switcher.rs
 msgid "QUESTION"
 msgstr "سؤال"
@@ -7456,6 +7480,10 @@ msgstr "الدورات – {}"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "ROLES/MEMBERS"
 msgstr "الأدوار/العضو"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Rotate detectable games as if playing them. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "RPC"
@@ -10112,6 +10140,10 @@ msgstr "فيديو"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Video and streams"
 msgstr "فيديو و البث"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Video, play and activity quests run in real time, soonest to expire first. Achievement quests are left for Discord itself, and rewards are never claimed for you: claim them in Discord."
+msgstr ""
 
 #: crates/yapfast-iced/src/browse_channels.rs crates/yapfast-iced/src/server_settings/roles/list.rs
 msgid "View"

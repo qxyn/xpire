@@ -753,6 +753,14 @@ catalog! {
         later("Voice activity even in push-to-talk mode. Account risk."),
         later("A server push-to-talk requirement is ignored locally."),
         "push to talk override";
+    XpireRiskQuestAuto in XpireQol: later("Auto quests"),
+        later("Accept and run Discord quests one at a time. Account risk."),
+        later("Video, play and activity quests run in real time, soonest to expire first. Achievement quests are left for Discord itself, and rewards are never claimed for you: claim them in Discord."),
+        "quests auto complete rewards orbs";
+    XpireRiskBadgeAuto in XpireQol: later("Complete badges"),
+        later("Rotate detectable games as if playing them. Account risk."),
+        later("For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported."),
+        "badges profile games play time variety";
 }
 
 impl Key {
@@ -1468,6 +1476,18 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         }
         Key::XpireRiskNoPtt if prefs.xpire2.get(crate::layout::Xpire2Field::RiskNoPtt) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskNoPtt, false))
+        }
+        Key::XpireRiskQuestAuto if prefs.xpire2.get(crate::layout::Xpire2Field::RiskQuestAuto) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskQuestAuto,
+                false,
+            ))
+        }
+        Key::XpireRiskBadgeAuto if prefs.xpire2.get(crate::layout::Xpire2Field::RiskBadgeAuto) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskBadgeAuto,
+                false,
+            ))
         }
         Key::XpireCharCounter if !prefs.xpire2.char_counter => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::CharCounter, true))

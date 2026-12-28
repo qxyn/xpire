@@ -833,6 +833,24 @@ impl<'a> Page<'a> {
         if section == Section::XpireQol {
             card = card.push(flip2!(Key::XpireRiskNoPtt, Xpire2Field::RiskNoPtt));
         }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpireRiskQuestAuto, Xpire2Field::RiskQuestAuto));
+            if !state.xpire_auto.quest_status.is_empty() {
+                card = card.push(
+                    form::setting(tr("Quest automation"))
+                        .hint(state.xpire_auto.quest_status.clone())
+                        .view(look),
+                );
+            }
+            card = card.push(flip2!(Key::XpireRiskBadgeAuto, Xpire2Field::RiskBadgeAuto));
+            if !state.xpire_auto.badge_status.is_empty() {
+                card = card.push(
+                    form::setting(tr("Badge automation"))
+                        .hint(state.xpire_auto.badge_status.clone())
+                        .view(look),
+                );
+            }
+        }
         if section == Section::XpireGhost {
             card = card.push(
                 form::setting(tr("Secret passphrase"))

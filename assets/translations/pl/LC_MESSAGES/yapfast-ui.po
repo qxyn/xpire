@@ -437,6 +437,10 @@ msgstr "Akcent"
 msgid "Accept"
 msgstr "Akceptuj"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Accept and run Discord quests one at a time. Account risk."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/look.rs
 msgid "Accept Friend Request"
 msgstr "Zaakceptuj zaproszenie do znajomych"
@@ -1510,6 +1514,10 @@ msgid "Auto follows your system's time format."
 msgstr "Opcja Auto używa formatu godziny z systemu."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto quests"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto react"
 msgstr ""
 
@@ -1568,6 +1576,10 @@ msgstr "Kod zabezpieczeniowy"
 #: crates/yapfast-iced/src/mfa.rs
 msgid "Backup codes can only be used one time each and are for emergency access to your account!"
 msgstr "Kod zapasowy może być używany tylko raz i służy do szybkiego dostępu do konta w przypadku awarii!"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Badge automation"
+msgstr ""
 
 #: crates/yapfast-iced/src/person_menu.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Ban"
@@ -2240,6 +2252,10 @@ msgstr "Skompaktowany wyświetla każdą wiadomość w jednej linii: czas, imię
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "Zakończ"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Complete badges"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
@@ -3818,6 +3834,10 @@ msgstr "Dla wiadomości, zdjęć, captcha i połączeń w Discordzie zaczyna si�
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "For new messages while xpire isn't in front. Clicking one opens the conversation."
 msgstr "Dla nowych wiadomości, gdy xpire nie jest w centrum. Kliknięcie otwiera rozmowę."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported."
+msgstr ""
 
 #: crates/yapfast-iced/src/members.rs
 msgid "for {} d"
@@ -6974,6 +6994,10 @@ msgstr "Wysoka priorytet pakietów w usłudze jakości"
 msgid "Quality preset for the GPU encoder"
 msgstr "Ustawienie jakości dla kodera GPU"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Quest automation"
+msgstr ""
+
 #: crates/yapfast-iced/src/switcher.rs
 msgid "QUESTION"
 msgstr "Pytanie"
@@ -7441,6 +7465,10 @@ msgstr "Role – {}"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "ROLES/MEMBERS"
 msgstr "ROLE/CZŁONKOWIE"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Rotate detectable games as if playing them. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "RPC"
@@ -10097,6 +10125,10 @@ msgstr "Wideo"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Video and streams"
 msgstr "Wideo i transmisje"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Video, play and activity quests run in real time, soonest to expire first. Achievement quests are left for Discord itself, and rewards are never claimed for you: claim them in Discord."
+msgstr ""
 
 #: crates/yapfast-iced/src/browse_channels.rs crates/yapfast-iced/src/server_settings/roles/list.rs
 msgid "View"

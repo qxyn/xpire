@@ -67,6 +67,7 @@ mod unreads;
 mod xpire;
 mod xpire2;
 mod xpire3;
+mod xpire_auto;
 
 pub use arrange::{Landing, MoveSync};
 pub use browse::{BrowseChannels, BrowsedChannel, BrowsedKind};
@@ -912,6 +913,8 @@ pub struct AppState {
     /// When the typing spoofer and follow-voice last acted, in ms.
     pub xpire_typing_last: u64,
     pub xpire_follow_last: u64,
+    /// Quest and badge automation state and its status lines.
+    pub xpire_auto: xpire_auto::Auto,
     /// Send Discord drafts over the account's limit in separate messages.
     pub split_long_messages: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the
@@ -6494,6 +6497,7 @@ impl Application {
             Event::FavoriteGifs(result) => return self.favorite_gifs_came(result),
             Event::KeptFavoriteGifs(favorites) => self.kept_favorite_gifs_came(favorites),
             Event::PlacesUsed(result) => self.state.places_used.came(result),
+            Event::XpireAuto { seq, result } => return self.xpire_auto_answer(seq, result),
             Event::DiscordEmojis(emojis) => {
                 let (known, now) = (&mut self.state.discord_emojis, crate::clock::now_ms());
                 if let Some(favorites) = emojis.favorites {

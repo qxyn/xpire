@@ -89,6 +89,8 @@ pub struct Xpire2 {
     pub risk_ghost_messages: bool,
     pub risk_typing_spoofer: bool,
     pub risk_no_ptt: bool,
+    pub risk_quest_auto: bool,
+    pub risk_badge_auto: bool,
     pub secret_passphrase: String,
     /// Who mimic copies: a user id or an exact author name.
     pub mimic_user: String,
@@ -172,6 +174,8 @@ impl Default for Xpire2 {
             risk_ghost_messages: false,
             risk_typing_spoofer: false,
             risk_no_ptt: false,
+            risk_quest_auto: false,
+            risk_badge_auto: false,
             secret_passphrase: String::new(),
             mimic_user: String::new(),
             follow_user: String::new(),
@@ -1297,6 +1301,9 @@ impl Application {
                 .collect();
             self.state.xpire_seen_room = self.state.selected.clone();
         }
+        // Quest and badge automation starts, or closes out, at once
+        // when its switches change.
+        effects.extend(self.xpire_auto_tick(crate::clock::now_ms()));
         effects
     }
 
@@ -2009,6 +2016,7 @@ impl Application {
                 }
             }
         }
+        effects.extend(self.xpire_auto_tick(now));
         if self.state.xpire2.voice_stats
             && let Some((room, since)) = self.state.xpire_voice_since.clone()
         {
@@ -2037,6 +2045,10 @@ impl Application {
             || !self.state.xpire_mimic_queue.is_empty()
             || (self.state.xpire2.risk_master
                 && (self.state.xpire2.risk_typing_spoofer || self.state.xpire2.risk_follow_voice))
+            || self.state.xpire_auto.waiting(
+                self.state.xpire2.risk_master && self.state.xpire2.risk_quest_auto,
+                self.state.xpire2.risk_master && self.state.xpire2.risk_badge_auto,
+            )
             || self.state.xpire_recording_since.is_some()
             || self.state.xpire_external_pending.is_some()
     }

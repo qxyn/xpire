@@ -460,6 +460,54 @@ pub(super) fn command(
         yapfast_discord::client::set_platform_spoof(on);
         return None;
     }
+    if let Command::Discord(DiscordCommand::XpireAuto { seq, step }) = command {
+        let step = match step {
+            crate::chat::XpireAutoStep::Request {
+                method,
+                path,
+                body,
+                desktop,
+            } => yapfast_discord::api::XpireAutoStep::Request {
+                method,
+                path,
+                body,
+                desktop,
+            },
+            crate::chat::XpireAutoStep::Science { events } => {
+                yapfast_discord::api::XpireAutoStep::Science { events }
+            }
+            crate::chat::XpireAutoStep::Games => yapfast_discord::api::XpireAutoStep::Games,
+        };
+        match discord {
+            Ok(discord) => {
+                let (discord, events) = (discord.clone(), events.clone());
+                tokio::spawn(async move {
+                    let result = discord
+                        .xpire_auto(step)
+                        .await
+                        .map(|answer| crate::chat::XpireAutoAnswer {
+                            status: answer.status,
+                            body: answer.body,
+                        })
+                        .map_err(|error| {
+                            tracing::debug!(
+                                failure = ?yapfast_discord::api::request_failure(&error),
+                                "xpire automation step failed"
+                            );
+                            error.to_string()
+                        });
+                    let _ = events.send(Event::XpireAuto { seq, result });
+                });
+            }
+            Err(why) => {
+                let _ = events.send(Event::XpireAuto {
+                    seq,
+                    result: Err(why.into()),
+                });
+            }
+        }
+        return None;
+    }
     if let Command::Discord(DiscordCommand::XpireActivity(rpc)) = command {
         if let Ok(discord) = discord {
             let activity = rpc.map(|rpc| yapfast_discord::plugin_activity::PluginActivity {
