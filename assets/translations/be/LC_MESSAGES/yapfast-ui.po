@@ -2129,10 +2129,6 @@ msgstr ""
 msgid "Collapse long messages"
 msgstr "Даўгія паведамленні распадаюцца"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Collections stay on this device."
-msgstr ""
-
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Colour"
 msgstr ""
@@ -2160,6 +2156,10 @@ msgstr ""
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "Поўны"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Composer"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
 msgid "Confirm"
@@ -2899,6 +2899,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Discord favourites are never rewritten. Collections stay on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
@@ -3829,6 +3833,10 @@ msgstr "Атрымаць код..."
 
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Ghost"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -4849,6 +4857,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/signin.rs
 msgid "Login"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Logs"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -6678,6 +6690,10 @@ msgstr ""
 msgid "Push to talk release delay"
 msgstr "Дапусціць да размовы затрымкі выпуску"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "QoL"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "QR sign-in is safer. Reusing a token can sign you out of the original app."
 msgstr "Уваходзіць праз QR-код бяспечней. Паўторнае выкарыстанне токена можа завяршыць ваш сеанс у зыходнай праграме."
@@ -7126,6 +7142,10 @@ msgstr ""
 msgid "ROLES/MEMBERS"
 msgstr "РОЛЫ / ЧЛАСТЫ"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "RPC"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
 msgstr ""
@@ -7500,6 +7520,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "server"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Server & media"
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
@@ -7923,7 +7947,7 @@ msgid "Smooth scrolling"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgid "Snapshot favourite GIFs into a named collection on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -9770,7 +9794,7 @@ msgstr "Наведванне сайта"
 msgid "Visual density"
 msgstr ""
 
-#: crates/yapfast-iced/src/server_dialogs.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Voice"
 msgstr "Голас"
 
@@ -10042,7 +10066,7 @@ msgstr "Напішыце адказ"
 msgid "Write your answer..."
 msgstr "Напішыце свой адказ..."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/mod.rs
 msgid "xpire"
 msgstr ""
 

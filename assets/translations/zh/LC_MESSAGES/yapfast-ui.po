@@ -2125,10 +2125,6 @@ msgstr "折叠"
 msgid "Collapse long messages"
 msgstr "压缩长消息"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Collections stay on this device."
-msgstr ""
-
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Colour"
 msgstr "颜色"
@@ -2156,6 +2152,10 @@ msgstr "紧凑模式将每条消息置于一行：时间、用户名和文本。
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "完成"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Composer"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
 msgid "Confirm"
@@ -2896,6 +2896,10 @@ msgstr "Discord要求输入密码键或安全密钥，xpire无法使用。请在
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
 msgstr "Discord 不允许个人账号使用 xpire 这类应用。关联账号可能导致账号被停用。"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Discord favourites are never rewritten. Collections stay on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Discord is disconnected. xpire is reconnecting."
@@ -3822,6 +3826,10 @@ msgstr "正在获取验证码..."
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
 msgstr "Gg"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Ghost"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "GIF collections"
@@ -4842,6 +4850,10 @@ msgstr "日志级别"
 #: crates/yapfast-iced/src/signin.rs
 msgid "Login"
 msgstr "登录"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Logs"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
@@ -6668,6 +6680,10 @@ msgstr "按键说话快捷键"
 msgid "Push to talk release delay"
 msgstr "“按键说话”放开按键延迟"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "QoL"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "QR sign-in is safer. Reusing a token can sign you out of the original app."
 msgstr "使用二维码登录更安全。重复使用令牌可能会导致你在原应用中退出登录。"
@@ -7116,6 +7132,10 @@ msgstr "身份组 – {}"
 msgid "ROLES/MEMBERS"
 msgstr "角色/成员"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "RPC"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
 msgstr "启用 Windows 和声音驱动程序对麦克风的处理"
@@ -7491,6 +7511,10 @@ msgstr "服务器"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "server"
 msgstr "服务器"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Server & media"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server avatar"
@@ -7913,7 +7937,7 @@ msgid "Smooth scrolling"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgid "Snapshot favourite GIFs into a named collection on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -9760,7 +9784,7 @@ msgstr "访问网站"
 msgid "Visual density"
 msgstr "视觉密度"
 
-#: crates/yapfast-iced/src/server_dialogs.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Voice"
 msgstr "语音"
 
@@ -10032,7 +10056,7 @@ msgstr "发送回复"
 msgid "Write your answer..."
 msgstr "请输入你的答案..."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/mod.rs
 msgid "xpire"
 msgstr ""
 

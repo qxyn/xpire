@@ -160,6 +160,7 @@ fn friend(id: &str, name: &str, presence: Presence) -> Friend {
         activities: Default::default(),
         since: None,
         style: None,
+        devices: String::new(),
     }
 }
 

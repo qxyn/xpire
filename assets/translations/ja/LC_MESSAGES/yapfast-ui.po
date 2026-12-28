@@ -2125,10 +2125,6 @@ msgstr "折りたたみ"
 msgid "Collapse long messages"
 msgstr "長いメッセージを折りたたむ"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Collections stay on this device."
-msgstr ""
-
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Colour"
 msgstr "色"
@@ -2156,6 +2152,10 @@ msgstr "コンパクトモードでは各メッセージが1行に表示され�
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "完了"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Composer"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
 msgid "Confirm"
@@ -2896,6 +2896,10 @@ msgstr "Discordはパスキーまたはセキュリティキーレイアウト�
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
 msgstr "Discord では、個人アカウントで xpire のようなアプリを使うことを禁止しています。連携するとアカウントが停止されるおそれがあります。"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Discord favourites are never rewritten. Collections stay on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Discord is disconnected. xpire is reconnecting."
@@ -3822,6 +3826,10 @@ msgstr "コードを取得中..."
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
 msgstr "ググ"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Ghost"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "GIF collections"
@@ -4842,6 +4850,10 @@ msgstr "ログレベル"
 #: crates/yapfast-iced/src/signin.rs
 msgid "Login"
 msgstr "ログイン"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Logs"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
@@ -6668,6 +6680,10 @@ msgstr "プッシュトゥトークのキー割り当て"
 msgid "Push to talk release delay"
 msgstr "プッシュトゥトークボタンを離した際の遅延"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "QoL"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "QR sign-in is safer. Reusing a token can sign you out of the original app."
 msgstr "QRコードでのログインのほうが安全です。トークンを再利用すると、元のアプリからログアウトされることがあります。"
@@ -7116,6 +7132,10 @@ msgstr "ロール – {}"
 msgid "ROLES/MEMBERS"
 msgstr "ロール/メンバー"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "RPC"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
 msgstr "Windows およびサウンドドライバーの効果をマイクに適用"
@@ -7491,6 +7511,10 @@ msgstr "サーバー"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "server"
 msgstr "サーバー"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Server & media"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server avatar"
@@ -7913,7 +7937,7 @@ msgid "Smooth scrolling"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgid "Snapshot favourite GIFs into a named collection on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -9760,7 +9784,7 @@ msgstr "サイトを見る"
 msgid "Visual density"
 msgstr "ビジュアル密度"
 
-#: crates/yapfast-iced/src/server_dialogs.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Voice"
 msgstr "音声"
 
@@ -10032,7 +10056,7 @@ msgstr "返信を書く"
 msgid "Write your answer..."
 msgstr "答えを入力してください..."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/mod.rs
 msgid "xpire"
 msgstr ""
 

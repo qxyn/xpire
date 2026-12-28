@@ -2127,10 +2127,6 @@ msgstr "کاهش"
 msgid "Collapse long messages"
 msgstr "کوتاه کردن پیام‌های طولانی"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Collections stay on this device."
-msgstr ""
-
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Colour"
 msgstr "رنگ"
@@ -2158,6 +2154,10 @@ msgstr "ساختار کم‌مقدار: هر پیام را در یک خط نشا
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "کامل شد"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Composer"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
 msgid "Confirm"
@@ -2898,6 +2898,10 @@ msgstr "Discord کد عبور یا کلید امنیتی را می‌خواهد 
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
 msgstr "Discord استفاده از برنامه‌هایی مانند xpire را با حساب‌های شخصی مجاز نمی‌داند. اگر حسابتان را پیوند دهید، ممکن است حسابتان تعلیق شود."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Discord favourites are never rewritten. Collections stay on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Discord is disconnected. xpire is reconnecting."
@@ -3826,6 +3830,10 @@ msgstr "کد دریافت می‌شود..."
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
 msgstr "گیگا"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Ghost"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "GIF collections"
@@ -4846,6 +4854,10 @@ msgstr "سطح لاگ"
 #: crates/yapfast-iced/src/signin.rs
 msgid "Login"
 msgstr "ورود"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Logs"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
@@ -6673,6 +6685,10 @@ msgstr "کلید فعال‌سازی چت فوری"
 msgid "Push to talk release delay"
 msgstr "تأخیر فرستادن کلید فعال‌سازی"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "QoL"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "QR sign-in is safer. Reusing a token can sign you out of the original app."
 msgstr "ورود با کد QR امن‌تر است. استفادهٔ دوباره از توکن ممکن است شما را از برنامهٔ اصلی خارج کند."
@@ -7121,6 +7137,10 @@ msgstr "نقش‌ها – {}"
 msgid "ROLES/MEMBERS"
 msgstr "نقش‌ها/اعضایی"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "RPC"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
 msgstr "اثرات ویندوز و دستگاه صدا شما را در میکروفون اعمال می‌کند."
@@ -7496,6 +7516,10 @@ msgstr "سرور"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "server"
 msgstr "سرور"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Server & media"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server avatar"
@@ -7918,7 +7942,7 @@ msgid "Smooth scrolling"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgid "Snapshot favourite GIFs into a named collection on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -9765,7 +9789,7 @@ msgstr "به سایت بروید"
 msgid "Visual density"
 msgstr "چگالی بصری"
 
-#: crates/yapfast-iced/src/server_dialogs.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Voice"
 msgstr "صدا"
 
@@ -10037,7 +10061,7 @@ msgstr "پاسخ نوشتن"
 msgid "Write your answer..."
 msgstr "پاسخ خود را نوشتہ کنید..."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/mod.rs
 msgid "xpire"
 msgstr ""
 

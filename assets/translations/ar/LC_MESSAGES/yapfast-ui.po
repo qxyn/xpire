@@ -2135,10 +2135,6 @@ msgstr "تقليل"
 msgid "Collapse long messages"
 msgstr "تقليل الرسائل الطويلة"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Collections stay on this device."
-msgstr ""
-
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Colour"
 msgstr "اللون"
@@ -2166,6 +2162,10 @@ msgstr "التصميم المدمج يضع كل رسالة في سطر واحد:
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "اكتمل"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Composer"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
 msgid "Confirm"
@@ -2906,6 +2906,10 @@ msgstr "يطلب Discord رمز مرور أو مفتاح أمان، ولا يم�
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
 msgstr "لا يسمح Discord باستخدام تطبيقات مثل xpire مع الحسابات الشخصية. إذا ربطت حسابك، فقد يتعرض للتعليق."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Discord favourites are never rewritten. Collections stay on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Discord is disconnected. xpire is reconnecting."
@@ -3842,6 +3846,10 @@ msgstr "يتم الحصول على الرمز..."
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
 msgstr "جي جي"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Ghost"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "GIF collections"
@@ -4862,6 +4870,10 @@ msgstr "مستوى السجل"
 #: crates/yapfast-iced/src/signin.rs
 msgid "Login"
 msgstr "تسجيل الدخول"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Logs"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
@@ -6693,6 +6705,10 @@ msgstr "مفتاح \"الإرسال عند الضغط\""
 msgid "Push to talk release delay"
 msgstr "تأخير إفراج \"الإرسال عند الضغط\""
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "QoL"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "QR sign-in is safer. Reusing a token can sign you out of the original app."
 msgstr "تسجيل الدخول باستخدام رمز QR أكثر أمانًا. قد تؤدي إعادة استخدام الرمز المميز إلى تسجيل خروجك من التطبيق الأصلي."
@@ -7141,6 +7157,10 @@ msgstr "الدورات – {}"
 msgid "ROLES/MEMBERS"
 msgstr "الأدوار/العضو"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "RPC"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
 msgstr "يُشغل التأثيرات التي تضيفها ويندوز ومحرك الصوت إلى الميكروفون."
@@ -7516,6 +7536,10 @@ msgstr "خادم"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "server"
 msgstr "خادم"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Server & media"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server avatar"
@@ -7938,7 +7962,7 @@ msgid "Smooth scrolling"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgid "Snapshot favourite GIFs into a named collection on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -9785,7 +9809,7 @@ msgstr "زيارة الموقع"
 msgid "Visual density"
 msgstr "الكثافة البصرية"
 
-#: crates/yapfast-iced/src/server_dialogs.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Voice"
 msgstr "الصوت"
 
@@ -10057,7 +10081,7 @@ msgstr "كتابة رد"
 msgid "Write your answer..."
 msgstr "اكتب إجابتك..."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/mod.rs
 msgid "xpire"
 msgstr ""
 

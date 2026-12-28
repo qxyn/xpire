@@ -67,7 +67,13 @@ pub enum Card {
     DiscordSync,
     Games,
     Updates,
-    Xpire,
+    XpireGhost,
+    XpireRpc,
+    XpireComposer,
+    XpireServerMedia,
+    XpireVoice,
+    XpireLogs,
+    XpireQol,
 }
 
 impl Card {
@@ -109,7 +115,13 @@ impl Card {
             Card::DiscordSync => later("Privacy and sync"),
             Card::Games => later("Sharing"),
             Card::Updates => later("Updates"),
-            Card::Xpire => later("xpire"),
+            Card::XpireGhost => later("Ghost"),
+            Card::XpireRpc => later("RPC"),
+            Card::XpireComposer => later("Composer"),
+            Card::XpireServerMedia => later("Server & media"),
+            Card::XpireVoice => later("Voice"),
+            Card::XpireLogs => later("Logs"),
+            Card::XpireQol => later("QoL"),
         }
     }
 
@@ -137,7 +149,13 @@ impl Card {
             Card::DiscordSync => Section::Discord,
             Card::Games => Section::Games,
             Card::Updates => Section::About,
-            Card::Xpire => Section::Xpire,
+            Card::XpireGhost => Section::XpireGhost,
+            Card::XpireRpc => Section::XpireRpc,
+            Card::XpireComposer => Section::XpireComposer,
+            Card::XpireServerMedia => Section::XpireServerMedia,
+            Card::XpireVoice => Section::XpireVoice,
+            Card::XpireLogs => Section::XpireLogs,
+            Card::XpireQol => Section::XpireQol,
         }
     }
 
@@ -493,130 +511,130 @@ catalog! {
     Nightlies in Updates: later("Include nightly builds"), later("Get the newest features before release. Expect some bugs."), "", "beta prerelease";
 
     // xpire.
-    XpireSilentTyping in Xpire: later("Silent typing"),
+    XpireSilentTyping in XpireGhost: later("Silent typing"),
         later("Nobody sees \"typing...\" while you write. You still see theirs."),
         later("The same switch as Messages' typing one, said the other way round."),
         "silent typing hide typing indicator";
-    XpireKeepDeleted in Xpire: later("Keep deleted messages"),
+    XpireKeepDeleted in XpireLogs: later("Keep deleted messages"),
         later("A deleted message stays, flagged, with what it said before its edits."),
         later("Only messages xpire has seen can be kept. Kept rows are written on this device, in xpire's own folder, and shown again after a restart. Hide one from its menu to forget it for good."),
         "message logger deleted keep tombstone edit history";
-    XpireRetention in Xpire: later("Deleted messages kept per conversation"),
+    XpireRetention in XpireLogs: later("Deleted messages kept per conversation"),
         later("The oldest kept rows go past this many."),
         "", "retention cap limit storage";
-    XpireCleanLinks in Xpire: later("Clean links you send"),
+    XpireCleanLinks in XpireQol: later("Clean links you send"),
         later("Tracking parameters come out of links in messages you send."),
         later("Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."),
         "clean links clear urls tracking utm";
-    XpireFakeSuite in Xpire: later("Fake suite"),
+    XpireFakeSuite in XpireGhost: later("Fake suite"),
         later("Fake messages, edits and typing."),
         later("Fake rows stay on this device and go when xpire closes. Fake typing shows for others. Right-click a message for the fake rows."),
         "fake edit typing system message";
-    XpireArchive in Xpire: later("Archive messages xpire sees"),
+    XpireArchive in XpireLogs: later("Archive messages xpire sees"),
         later("Seen messages are kept in a local archive on this device."),
         later("Only messages in conversations you open. Capped, clearable, never sent anywhere."),
         "message archive log history";
-    XpireProfileHistory in Xpire: later("Profile history"),
+    XpireProfileHistory in XpireLogs: later("Profile history"),
         later("Profile changes xpire sees are logged on this device."),
         later("Name, bio, pronouns and avatar changes, when a profile is fetched."),
         "profile history log";
-    XpireFriendLog in Xpire: later("Friend and server log"),
+    XpireFriendLog in XpireLogs: later("Friend and server log"),
         later("Friend and server joins and leaves are logged on this device."),
         later("Local only, capped, and clearable from this page."),
         "friend log server log";
-    XpireVoiceLog in Xpire: later("Voice log"),
+    XpireVoiceLog in XpireLogs: later("Voice log"),
         later("Who joins and leaves voice with you is logged on this device."),
         later("Local only, capped, and clearable from this page."),
         "voice log";
-    XpireAuditWatch in Xpire: later("Audit log watch"),
+    XpireAuditWatch in XpireLogs: later("Audit log watch"),
         later("Audit entries you load are copied to xpire's local log."),
         later("Only servers where you can already see the audit log."),
         "audit log watch";
-    XpireAlertRemoved in Xpire: later("Alert when removed"),
+    XpireAlertRemoved in XpireLogs: later("Alert when removed"),
         later("A notice when a server leaves your list."),
         later("Removed, banned, or the server was deleted. Also logged."),
         "alert removed kicked banned";
-    XpireObservationCap in Xpire: later("Log and archive cap"),
+    XpireObservationCap in XpireLogs: later("Log and archive cap"),
         later("The oldest entries go past this many."),
         later("Applies to the log and the archive, each."),
         "cap limit storage";
-    XpireCustomActivity in Xpire: later("Custom rich presence"),
+    XpireCustomActivity in XpireRpc: later("Custom rich presence"),
         later("Show a custom rich presence on your profile."),
         later("Others see it, like a game. Fill in what you want shown below."),
         "custom activity rpc presence playing";
-    XpireCustomIdle in Xpire: later("Custom idle time"),
+    XpireCustomIdle in XpireRpc: later("Custom idle time"),
         later("Show idle after this long without input."),
         later("0 never shows idle from inactivity."),
         "idle afk away";
-    XpireDeviceIndicators in Xpire: later("Device indicators"),
+    XpireDeviceIndicators in XpireRpc: later("Device indicators"),
         later("Friends show which clients they are signed in on."),
         later("Desktop, mobile, web, console or VR, as Discord reports."),
         "device platform indicators mobile desktop";
-    XpireFakeDeafen in Xpire: later("Fake deafen"),
+    XpireFakeDeafen in XpireGhost: later("Fake deafen"),
         later("Others see you deafened. You still hear them."),
         later("Your microphone follows your real mute state."),
         "fake deafen voice";
-    XpireDraftsPersist in Xpire: later("Keep drafts across restarts"),
+    XpireDraftsPersist in XpireComposer: later("Keep drafts across restarts"),
         later("Drafts are written on this device and restored."),
         later("Per conversation. Cleared when sent or emptied."),
         "drafts persist save";
-    XpireScheduled in Xpire: later("Scheduled messages"),
+    XpireScheduled in XpireComposer: later("Scheduled messages"),
         later("Schedule the open room's draft from below."),
         later("Kept on this device across restarts. Sends when xpire is running."),
         "scheduled messages later";
-    XpireUndoSend in Xpire: later("Undo send"),
+    XpireUndoSend in XpireComposer: later("Undo send"),
         later("Sends wait five seconds. Undo from this page."),
         later("The draft comes back if you undo."),
         "undo send delay";
-    XpireSlowmodeQueue in Xpire: later("Slowmode queue"),
+    XpireSlowmodeQueue in XpireComposer: later("Slowmode queue"),
         later("A message slowmode holds queues instead of staying a draft."),
         later("It sends when the wait ends."),
         "slowmode queue";
-    XpireHiddenThings in Xpire: later("Show hidden things"),
+    XpireHiddenThings in XpireServerMedia: later("Show hidden things"),
         later("Extra read-only details: permissions, ids and locked channels."),
         later("Hidden channels use Discord settings' own switch too."),
         "hidden things permissions viewer";
-    XpireEmbedFixes in Xpire: later("Fix Spotify and YouTube links"),
+    XpireEmbedFixes in XpireServerMedia: later("Fix Spotify and YouTube links"),
         later("Links you send get the form Discord unfurls reliably."),
         later("Changes the text others see. Code-quoted links go as written."),
         "spotify youtube embed fix links";
-    XpireDecor in Xpire: later("Decor decorations"),
+    XpireDecor in XpireServerMedia: later("Decor decorations"),
         later("Not active yet. The switch only records intent."),
         later("Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."),
         "decor decorations avatar";
-    XpireUsrbg in Xpire: later("USRBG banners"),
+    XpireUsrbg in XpireServerMedia: later("USRBG banners"),
         later("Not active yet. The switch only records intent."),
         later("Fetches from the USRBG service by user id. It sees your address and whose profile you opened."),
         "usrbg banner background";
-    XpireGifCollections in Xpire: later("GIF collections"),
-        later("Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."),
-        later("Collections stay on this device."),
+    XpireGifCollections in XpireServerMedia: later("GIF collections"),
+        later("Snapshot favourite GIFs into a named collection on this device."),
+        later("Discord favourites are never rewritten. Collections stay on this device."),
         "gif collections folders favourites";
-    XpireStickyVoice in Xpire: later("Sticky voice"),
+    XpireStickyVoice in XpireVoice: later("Sticky voice"),
         later("Remember the last voice channel and offer rejoin."),
         later("Rejoin from this page. xpire never fights a move or disconnect."),
         "sticky voice rejoin";
-    XpireJoinMuted in Xpire: later("Join voice muted"),
+    XpireJoinMuted in XpireVoice: later("Join voice muted"),
         later("Voice joins start muted."),
         later("The same switch as voice settings, kept in step."),
         "join muted voice";
-    XpireVoiceStats in Xpire: later("Voice stats"),
+    XpireVoiceStats in XpireVoice: later("Voice stats"),
         later("Session voice time and connection stats on this page."),
         later("Ping and loss live in the call details, as upstream."),
         "voice stats ping";
-    XpireCharCounter in Xpire: later("Character counter"),
+    XpireCharCounter in XpireComposer: later("Character counter"),
         later("The composer counts characters against the limit."),
         later("Shown under the composer while you write."),
         "character counter limit";
-    XpireCopySuite in Xpire: later("Copy suite"),
+    XpireCopySuite in XpireQol: later("Copy suite"),
         later("Extra copy rows in message and profile menus."),
         later("Copy emoji markdown, user links, sticker links and bios."),
         "copy emoji markdown user link sticker bio";
-    XpireAnonFiles in Xpire: later("Anonymous file names"),
+    XpireAnonFiles in XpireGhost: later("Anonymous file names"),
         later("Files you send are renamed to file plus extension."),
         later("The original name never leaves this device."),
         "anonymous file names rename upload";
-    XpireSilentMessages in Xpire: later("Silent messages"),
+    XpireSilentMessages in XpireGhost: later("Silent messages"),
         later("Every message you send notifies nobody."),
         later("Like starting each message with @silent."),
         "silent message no ping";

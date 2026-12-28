@@ -180,8 +180,14 @@ pub enum Section {
     /// What streamer mode covers, how, and when it comes on.
     StreamerMode,
     About,
-    /// xpire's own features.
-    Xpire,
+    /// xpire's own features, by kind.
+    XpireGhost,
+    XpireRpc,
+    XpireComposer,
+    XpireServerMedia,
+    XpireVoice,
+    XpireLogs,
+    XpireQol,
 }
 
 impl Section {
@@ -202,7 +208,13 @@ impl Section {
             "games" => Section::Games,
             "keybinds" => Section::Keybinds,
             "plugins" => Section::Plugins,
-            "xpire" => Section::Xpire,
+            "xpire" | "xpire-ghost" => Section::XpireGhost,
+            "xpire-rpc" => Section::XpireRpc,
+            "xpire-composer" => Section::XpireComposer,
+            "xpire-server-media" => Section::XpireServerMedia,
+            "xpire-voice" => Section::XpireVoice,
+            "xpire-logs" => Section::XpireLogs,
+            "xpire-qol" => Section::XpireQol,
             "about" => Section::About,
             _ => return None,
         })
@@ -238,7 +250,13 @@ impl Section {
             Section::Plugins => tr("Plugins"),
             Section::StreamerMode => tr("Streamer Mode"),
             Section::About => tr("About"),
-            Section::Xpire => "xpire",
+            Section::XpireGhost => tr("Ghost"),
+            Section::XpireRpc => tr("RPC"),
+            Section::XpireComposer => tr("Composer"),
+            Section::XpireServerMedia => tr("Server & media"),
+            Section::XpireVoice => tr("Voice"),
+            Section::XpireLogs => tr("Logs"),
+            Section::XpireQol => tr("QoL"),
         }
     }
 
@@ -263,7 +281,13 @@ impl Section {
             Section::Plugins => Icon::Plugins,
             Section::StreamerMode => Icon::EyeOff,
             Section::About => Icon::Help,
-            Section::Xpire => Icon::EyeOff,
+            Section::XpireGhost => Icon::EyeOff,
+            Section::XpireRpc => Icon::Gamepad,
+            Section::XpireComposer => Icon::SquarePen,
+            Section::XpireServerMedia => Icon::Media,
+            Section::XpireVoice => Icon::Headphones,
+            Section::XpireLogs => Icon::History,
+            Section::XpireQol => Icon::FiltersHorizontal,
         }
     }
 }
@@ -271,7 +295,7 @@ impl Section {
 /// The column's groups and their sections: the account and what Discord
 /// keeps for it, how the app behaves, how it looks, and the computer's
 /// side of it.
-const GROUPS: [(&str, &[Section]); 4] = [
+const GROUPS: [(&str, &[Section]); 5] = [
     (
         later("Account"),
         &[
@@ -292,7 +316,18 @@ const GROUPS: [(&str, &[Section]); 4] = [
             Section::Keybinds,
             Section::Accessibility,
             Section::LanguageTime,
-            Section::Xpire,
+        ],
+    ),
+    (
+        later("xpire"),
+        &[
+            Section::XpireGhost,
+            Section::XpireRpc,
+            Section::XpireComposer,
+            Section::XpireServerMedia,
+            Section::XpireVoice,
+            Section::XpireLogs,
+            Section::XpireQol,
         ],
     ),
     (
@@ -1457,7 +1492,13 @@ impl<'a> Page<'a> {
             Section::Plugins => self.plugins_page(),
             Section::StreamerMode => self.streamer_page(),
             Section::About => self.about_page(),
-            Section::Xpire => self.xpire_page(),
+            Section::XpireGhost
+            | Section::XpireRpc
+            | Section::XpireComposer
+            | Section::XpireServerMedia
+            | Section::XpireVoice
+            | Section::XpireLogs
+            | Section::XpireQol => self.xpire_page(section),
         };
         let line = bar(theme.line, Length::Fill, 1);
         let bar_over = (section == Section::Profiles && !searching)

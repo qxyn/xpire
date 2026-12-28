@@ -834,6 +834,7 @@ mod tests {
             ])),
             since: None,
             style: None,
+            devices: String::new(),
         };
         let game = |party: Option<&str>| {
             let mut game =

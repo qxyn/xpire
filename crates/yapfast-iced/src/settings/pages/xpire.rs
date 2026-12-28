@@ -9,11 +9,11 @@ use yapfast_core::i18n::tr;
 
 use super::{Pref, pref};
 use crate::layout::Xpire2Field;
-use crate::settings::{Card, Key, Page};
+use crate::settings::{Card, Key, Page, Section};
 use crate::{app::Message, controls, form};
 
 impl<'a> Page<'a> {
-    pub(in crate::settings) fn xpire_page(self) -> Element<'a, Message> {
+    pub(in crate::settings) fn xpire_page(self, section: Section) -> Element<'a, Message> {
         let look = self.cx.look;
         let theme = look.theme;
         let prefs = &self.cx.layout.prefs;
@@ -230,369 +230,380 @@ impl<'a> Page<'a> {
             state.xpire_voice_minutes,
             tr("voice minutes this session")
         );
-        let mut card = self
-            .card(Card::Xpire)
-            .push(
-                self.row(Key::XpireSilentTyping)
-                    .switch(theme, silent, Some(pref(Pref::ShareTyping(silent))))
-                    .view(look),
-            )
-            .push(self.flip(
-                Key::XpireKeepDeleted,
-                prefs.xpire_keep_deleted,
-                Pref::XpireKeepDeleted,
-            ))
-            .push(
-                self.row(Key::XpireRetention)
-                    .hint(tr("The oldest kept rows go past this many."))
-                    .below(caps)
-                    .view(look),
-            )
-            .push(self.flip(
-                Key::XpireCleanLinks,
-                prefs.strip_tracking.unwrap_or(true),
-                Pref::StripTracking,
-            ))
-            .push(self.flip(
-                Key::XpireFakeSuite,
-                prefs.xpire_fake_suite,
-                Pref::XpireFakeSuite,
-            ))
-            .push(fake_button(
-                "Fake typing here",
-                "Others see you typing, even with silent typing on.",
-                FakeAct::Typing,
-            ))
-            .push(fake_button(
-                "Clear every fake",
-                "Only on this device.",
-                FakeAct::Clear,
-            ))
-            // Observation store.
-            .push(flip2!(Key::XpireArchive, Xpire2Field::ArchiveMessages))
-            .push(flip2!(
-                Key::XpireProfileHistory,
-                Xpire2Field::ProfileHistory
-            ))
-            .push(flip2!(Key::XpireFriendLog, Xpire2Field::FriendLog))
-            .push(flip2!(Key::XpireVoiceLog, Xpire2Field::VoiceLog))
-            .push(flip2!(Key::XpireAuditWatch, Xpire2Field::AuditWatch))
-            .push(flip2!(Key::XpireAlertRemoved, Xpire2Field::AlertRemoved))
-            .push(
-                self.row(Key::XpireObservationCap)
-                    .below(obs_caps)
-                    .view(look),
-            )
-            .push(
-                form::setting(tr("Local log"))
-                    .hint(tr(
-                        "Newest first. Only on this device, never sent anywhere.",
-                    ))
-                    .below(log_lines)
-                    .view(look),
-            )
-            .push(act_button(
-                "Export log and archive",
-                "Writes a text file in xpire's data folder.",
-                Xpire2Act::ExportObserved,
-                true,
-            ))
-            .push(act_button(
-                "Clear log and archive",
-                "Forgets everything the observation store kept.",
-                Xpire2Act::ClearObserved,
-                true,
-            ))
-            // Presence.
-            .push(flip2!(
-                Key::XpireCustomActivity,
-                Xpire2Field::CustomActivity
-            ))
-            .push(
-                form::setting(tr("Activity type"))
-                    .below(kind_buttons)
-                    .view(look),
-            )
-            .push(rpc_field(
-                "Name",
-                "The activity's name, like a game's title.",
-                "settings-xpire-rpc-name",
-                "Playing something",
-                yapfast_core::chat::RpcField::Name,
-            ))
-            .push(rpc_field(
-                "Details",
-                "The first line under the name.",
-                "settings-xpire-rpc-details",
-                "Details",
-                yapfast_core::chat::RpcField::Details,
-            ))
-            .push(rpc_field(
-                "State",
-                "The second line under the name. A custom status's text goes here.",
-                "settings-xpire-rpc-state",
-                "State",
-                yapfast_core::chat::RpcField::State,
-            ))
-            .push(rpc_field(
-                "Application id",
-                "Numbers only. Needed for pictures, and names the app others see.",
-                "settings-xpire-rpc-app",
-                "Application id",
-                yapfast_core::chat::RpcField::ApplicationId,
-            ))
-            .push(rpc_field(
-                "Stream link",
-                "Twitch or YouTube, for streaming.",
-                "settings-xpire-rpc-stream",
-                "https://twitch.tv/you",
-                yapfast_core::chat::RpcField::StreamUrl,
-            ))
-            .push(rpc_field(
-                "Large image",
-                "An image link, asset name, or asset id from the application.",
-                "settings-xpire-rpc-large",
-                "Large image",
-                yapfast_core::chat::RpcField::LargeImage,
-            ))
-            .push(rpc_field(
-                "Large image text",
-                "Shown when someone hovers the large image.",
-                "settings-xpire-rpc-large-text",
-                "Large image text",
-                yapfast_core::chat::RpcField::LargeText,
-            ))
-            .push(rpc_field(
-                "Small image",
-                "An image link, asset name, or asset id from the application.",
-                "settings-xpire-rpc-small",
-                "Small image",
-                yapfast_core::chat::RpcField::SmallImage,
-            ))
-            .push(rpc_field(
-                "Small image text",
-                "Shown when someone hovers the small image.",
-                "settings-xpire-rpc-small-text",
-                "Small image text",
-                yapfast_core::chat::RpcField::SmallText,
-            ))
-            .push(rpc_field(
-                "Button 1 label",
-                "Up to 32 characters.",
-                "settings-xpire-rpc-b1",
-                "Button label",
-                yapfast_core::chat::RpcField::Button1Label,
-            ))
-            .push(rpc_field(
-                "Button 1 link",
-                "Where the first button goes.",
-                "settings-xpire-rpc-b1-url",
-                "https://example.com",
-                yapfast_core::chat::RpcField::Button1Url,
-            ))
-            .push(rpc_field(
-                "Button 2 label",
-                "Up to 32 characters.",
-                "settings-xpire-rpc-b2",
-                "Button label",
-                yapfast_core::chat::RpcField::Button2Label,
-            ))
-            .push(rpc_field(
-                "Button 2 link",
-                "Where the second button goes.",
-                "settings-xpire-rpc-b2-url",
-                "https://example.com",
-                yapfast_core::chat::RpcField::Button2Url,
-            ))
-            .push(rpc_field(
-                "Party id",
-                "Any text identifying the party.",
-                "settings-xpire-rpc-party",
-                "Party id",
-                yapfast_core::chat::RpcField::PartyId,
-            ))
-            .push(rpc_field(
-                "Party size now",
-                "How many are in the party.",
-                "settings-xpire-rpc-party-now",
-                "1",
-                yapfast_core::chat::RpcField::PartyCurrent,
-            ))
-            .push(rpc_field(
-                "Party size most",
-                "How many the party holds.",
-                "settings-xpire-rpc-party-most",
-                "4",
-                yapfast_core::chat::RpcField::PartyMax,
-            ))
-            .push(
-                form::setting(tr("Timestamps"))
-                    .below(timestamp_buttons)
-                    .view(look),
-            )
-            .push(rpc_field(
-                "Started minutes ago",
-                "For elapsed or remaining time. 0 starts when applied.",
-                "settings-xpire-rpc-ago",
-                "0",
-                yapfast_core::chat::RpcField::StartMinutesAgo,
-            ))
-            .push(rpc_field(
-                "Remaining minutes",
-                "For remaining time, from when it is applied.",
-                "settings-xpire-rpc-duration",
-                "60",
-                yapfast_core::chat::RpcField::DurationMinutes,
-            ))
-            .push(rpc_field(
-                "Start time",
-                "Custom start, in Unix seconds.",
-                "settings-xpire-rpc-start",
-                "Unix seconds",
-                yapfast_core::chat::RpcField::StartUnix,
-            ))
-            .push(rpc_field(
-                "End time",
-                "Custom end, in Unix seconds.",
-                "settings-xpire-rpc-end",
-                "Unix seconds",
-                yapfast_core::chat::RpcField::EndUnix,
-            ))
-            .push(
-                form::setting(tr("Rich presence check"))
-                    .hint(match &rpc_error {
-                        Some(error) => error.clone(),
-                        None => tr("Ready. Turn it on above to show it.").to_owned(),
-                    })
-                    .view(look),
-            )
-            .push(flip2!(Key::XpireCustomIdle, Xpire2Field::CustomIdle))
-            .push(
-                form::setting(tr("Idle after"))
-                    .below(idle_buttons)
-                    .view(look),
-            )
-            .push(flip2!(
-                Key::XpireDeviceIndicators,
-                Xpire2Field::DeviceIndicators
-            ))
-            .push(flip2!(Key::XpireFakeDeafen, Xpire2Field::FakeDeafen))
-            // Composer state.
-            .push(flip2!(Key::XpireDraftsPersist, Xpire2Field::DraftsPersist))
-            .push(flip2!(Key::XpireScheduled, Xpire2Field::Scheduled))
-            .push(act_button(
-                "Schedule draft in 5 minutes",
-                "The open room's draft, sent then if xpire is running.",
-                Xpire2Act::ScheduleDraft(5),
-                prefs.xpire2.scheduled,
-            ))
-            .push(act_button(
-                "Schedule draft in 1 hour",
-                "The open room's draft, sent then if xpire is running.",
-                Xpire2Act::ScheduleDraft(60),
-                prefs.xpire2.scheduled,
-            ))
-            .push(flip2!(Key::XpireUndoSend, Xpire2Field::UndoSend))
-            .push(act_button(
-                "Undo held send",
-                "Take back a send undo-send is holding.",
-                Xpire2Act::UndoHeld,
-                state.xpire_undo.is_some(),
-            ))
-            .push(flip2!(Key::XpireSlowmodeQueue, Xpire2Field::SlowmodeQueue))
-            // Server and media.
-            .push(flip2!(
-                Key::XpireHiddenThings,
-                Xpire2Field::ShowHiddenThings
-            ))
-            .push(
-                form::setting(tr("Your permissions here"))
-                    .hint(if prefs.xpire2.show_hidden_things {
-                        let names = self.cx.app.xpire2_permissions();
-                        if names.is_empty() {
-                            tr("Open a server channel to see them.").to_owned()
+        let mut card = match section {
+            Section::XpireGhost => self
+                .card(Card::XpireGhost)
+                .push(
+                    self.row(Key::XpireSilentTyping)
+                        .switch(theme, silent, Some(pref(Pref::ShareTyping(silent))))
+                        .view(look),
+                )
+                .push(self.flip(
+                    Key::XpireFakeSuite,
+                    prefs.xpire_fake_suite,
+                    Pref::XpireFakeSuite,
+                ))
+                .push(fake_button(
+                    "Fake typing here",
+                    "Others see you typing, even with silent typing on.",
+                    FakeAct::Typing,
+                ))
+                .push(fake_button(
+                    "Clear every fake",
+                    "Only on this device.",
+                    FakeAct::Clear,
+                ))
+                .push(flip2!(Key::XpireFakeDeafen, Xpire2Field::FakeDeafen))
+                .push(flip2!(
+                    Key::XpireSilentMessages,
+                    Xpire2Field::SilentMessages
+                ))
+                .push(flip2!(Key::XpireAnonFiles, Xpire2Field::AnonFilenames)),
+            Section::XpireRpc => self
+                .card(Card::XpireRpc)
+                .push(flip2!(
+                    Key::XpireCustomActivity,
+                    Xpire2Field::CustomActivity
+                ))
+                .push(
+                    form::setting(tr("Activity type"))
+                        .below(kind_buttons)
+                        .view(look),
+                )
+                .push(rpc_field(
+                    "Name",
+                    "The activity's name, like a game's title.",
+                    "settings-xpire-rpc-name",
+                    "Playing something",
+                    yapfast_core::chat::RpcField::Name,
+                ))
+                .push(rpc_field(
+                    "Details",
+                    "The first line under the name.",
+                    "settings-xpire-rpc-details",
+                    "Details",
+                    yapfast_core::chat::RpcField::Details,
+                ))
+                .push(rpc_field(
+                    "State",
+                    "The second line under the name. A custom status's text goes here.",
+                    "settings-xpire-rpc-state",
+                    "State",
+                    yapfast_core::chat::RpcField::State,
+                ))
+                .push(rpc_field(
+                    "Application id",
+                    "Numbers only. Needed for pictures, and names the app others see.",
+                    "settings-xpire-rpc-app",
+                    "Application id",
+                    yapfast_core::chat::RpcField::ApplicationId,
+                ))
+                .push(rpc_field(
+                    "Stream link",
+                    "Twitch or YouTube, for streaming.",
+                    "settings-xpire-rpc-stream",
+                    "https://twitch.tv/you",
+                    yapfast_core::chat::RpcField::StreamUrl,
+                ))
+                .push(rpc_field(
+                    "Large image",
+                    "An image link, asset name, or asset id from the application.",
+                    "settings-xpire-rpc-large",
+                    "Large image",
+                    yapfast_core::chat::RpcField::LargeImage,
+                ))
+                .push(rpc_field(
+                    "Large image text",
+                    "Shown when someone hovers the large image.",
+                    "settings-xpire-rpc-large-text",
+                    "Large image text",
+                    yapfast_core::chat::RpcField::LargeText,
+                ))
+                .push(rpc_field(
+                    "Small image",
+                    "An image link, asset name, or asset id from the application.",
+                    "settings-xpire-rpc-small",
+                    "Small image",
+                    yapfast_core::chat::RpcField::SmallImage,
+                ))
+                .push(rpc_field(
+                    "Small image text",
+                    "Shown when someone hovers the small image.",
+                    "settings-xpire-rpc-small-text",
+                    "Small image text",
+                    yapfast_core::chat::RpcField::SmallText,
+                ))
+                .push(rpc_field(
+                    "Button 1 label",
+                    "Up to 32 characters.",
+                    "settings-xpire-rpc-b1",
+                    "Button label",
+                    yapfast_core::chat::RpcField::Button1Label,
+                ))
+                .push(rpc_field(
+                    "Button 1 link",
+                    "Where the first button goes.",
+                    "settings-xpire-rpc-b1-url",
+                    "https://example.com",
+                    yapfast_core::chat::RpcField::Button1Url,
+                ))
+                .push(rpc_field(
+                    "Button 2 label",
+                    "Up to 32 characters.",
+                    "settings-xpire-rpc-b2",
+                    "Button label",
+                    yapfast_core::chat::RpcField::Button2Label,
+                ))
+                .push(rpc_field(
+                    "Button 2 link",
+                    "Where the second button goes.",
+                    "settings-xpire-rpc-b2-url",
+                    "https://example.com",
+                    yapfast_core::chat::RpcField::Button2Url,
+                ))
+                .push(rpc_field(
+                    "Party id",
+                    "Any text identifying the party.",
+                    "settings-xpire-rpc-party",
+                    "Party id",
+                    yapfast_core::chat::RpcField::PartyId,
+                ))
+                .push(rpc_field(
+                    "Party size now",
+                    "How many are in the party.",
+                    "settings-xpire-rpc-party-now",
+                    "1",
+                    yapfast_core::chat::RpcField::PartyCurrent,
+                ))
+                .push(rpc_field(
+                    "Party size most",
+                    "How many the party holds.",
+                    "settings-xpire-rpc-party-most",
+                    "4",
+                    yapfast_core::chat::RpcField::PartyMax,
+                ))
+                .push(
+                    form::setting(tr("Timestamps"))
+                        .below(timestamp_buttons)
+                        .view(look),
+                )
+                .push(rpc_field(
+                    "Started minutes ago",
+                    "For elapsed or remaining time. 0 starts when applied.",
+                    "settings-xpire-rpc-ago",
+                    "0",
+                    yapfast_core::chat::RpcField::StartMinutesAgo,
+                ))
+                .push(rpc_field(
+                    "Remaining minutes",
+                    "For remaining time, from when it is applied.",
+                    "settings-xpire-rpc-duration",
+                    "60",
+                    yapfast_core::chat::RpcField::DurationMinutes,
+                ))
+                .push(rpc_field(
+                    "Start time",
+                    "Custom start, in Unix seconds.",
+                    "settings-xpire-rpc-start",
+                    "Unix seconds",
+                    yapfast_core::chat::RpcField::StartUnix,
+                ))
+                .push(rpc_field(
+                    "End time",
+                    "Custom end, in Unix seconds.",
+                    "settings-xpire-rpc-end",
+                    "Unix seconds",
+                    yapfast_core::chat::RpcField::EndUnix,
+                ))
+                .push(
+                    form::setting(tr("Rich presence check"))
+                        .hint(match &rpc_error {
+                            Some(error) => error.clone(),
+                            None => tr("Ready. Turn it on above to show it.").to_owned(),
+                        })
+                        .view(look),
+                )
+                .push(flip2!(Key::XpireCustomIdle, Xpire2Field::CustomIdle))
+                .push(
+                    form::setting(tr("Idle after"))
+                        .below(idle_buttons)
+                        .view(look),
+                )
+                .push(flip2!(
+                    Key::XpireDeviceIndicators,
+                    Xpire2Field::DeviceIndicators
+                )),
+            Section::XpireComposer => self
+                .card(Card::XpireComposer)
+                .push(flip2!(Key::XpireDraftsPersist, Xpire2Field::DraftsPersist))
+                .push(flip2!(Key::XpireScheduled, Xpire2Field::Scheduled))
+                .push(act_button(
+                    "Schedule draft in 5 minutes",
+                    "The open room's draft, sent then if xpire is running.",
+                    Xpire2Act::ScheduleDraft(5),
+                    prefs.xpire2.scheduled,
+                ))
+                .push(act_button(
+                    "Schedule draft in 1 hour",
+                    "The open room's draft, sent then if xpire is running.",
+                    Xpire2Act::ScheduleDraft(60),
+                    prefs.xpire2.scheduled,
+                ))
+                .push(flip2!(Key::XpireUndoSend, Xpire2Field::UndoSend))
+                .push(act_button(
+                    "Undo held send",
+                    "Take back a send undo-send is holding.",
+                    Xpire2Act::UndoHeld,
+                    state.xpire_undo.is_some(),
+                ))
+                .push(flip2!(Key::XpireSlowmodeQueue, Xpire2Field::SlowmodeQueue))
+                .push(flip2!(Key::XpireCharCounter, Xpire2Field::CharCounter)),
+            Section::XpireServerMedia => self
+                .card(Card::XpireServerMedia)
+                .push(flip2!(
+                    Key::XpireHiddenThings,
+                    Xpire2Field::ShowHiddenThings
+                ))
+                .push(
+                    form::setting(tr("Your permissions here"))
+                        .hint(if prefs.xpire2.show_hidden_things {
+                            let names = self.cx.app.xpire2_permissions();
+                            if names.is_empty() {
+                                tr("Open a server channel to see them.").to_owned()
+                            } else {
+                                names.join(", ")
+                            }
                         } else {
-                            names.join(", ")
-                        }
-                    } else {
-                        tr("Turn on show hidden things to see them.").to_owned()
-                    })
-                    .view(look),
-            )
-            .push(act_button(
-                "Export server emoji",
-                "Names and picture links, to a text file in the data folder.",
-                Xpire2Act::ExportEmojis,
-                true,
-            ))
-            .push(act_button(
-                "Export loaded messages",
-                "The open conversation's loaded messages, to a text file.",
-                Xpire2Act::ExportLoaded,
-                true,
-            ))
-            .push(flip2!(Key::XpireEmbedFixes, Xpire2Field::EmbedFixes))
-            .push(flip2!(Key::XpireDecor, Xpire2Field::Decor))
-            .push(flip2!(Key::XpireUsrbg, Xpire2Field::Usrbg))
-            .push(flip2!(
-                Key::XpireGifCollections,
-                Xpire2Field::GifCollections
-            ))
-            .push(
-                form::setting(tr("GIF collections"))
-                    .hint(if prefs.xpire2.gif_collections_map.is_empty() {
-                        tr("None yet. Snapshot your favourites below.").to_owned()
-                    } else {
-                        prefs
-                            .xpire2
-                            .gif_collections_map
-                            .iter()
-                            .map(|(name, urls)| format!("{name} ({})", urls.len()))
-                            .collect::<Vec<_>>()
-                            .join(", ")
-                    })
-                    .end(
-                        controls::action(
-                            theme,
-                            tr("Snapshot favourites"),
-                            controls::Kind::Ghost,
-                            prefs.xpire2.gif_collections.then(|| {
-                                pref(Pref::XpireGifSnapshot(
-                                    "favourites".to_owned(),
-                                    state
-                                        .favorite_gifs
-                                        .iter()
-                                        .flatten()
-                                        .map(|gif| gif.url.clone())
-                                        .collect(),
-                                ))
-                            }),
+                            tr("Turn on show hidden things to see them.").to_owned()
+                        })
+                        .view(look),
+                )
+                .push(act_button(
+                    "Export server emoji",
+                    "Names and picture links, to a text file in the data folder.",
+                    Xpire2Act::ExportEmojis,
+                    true,
+                ))
+                .push(act_button(
+                    "Export loaded messages",
+                    "The open conversation's loaded messages, to a text file.",
+                    Xpire2Act::ExportLoaded,
+                    true,
+                ))
+                .push(flip2!(Key::XpireEmbedFixes, Xpire2Field::EmbedFixes))
+                .push(flip2!(Key::XpireDecor, Xpire2Field::Decor))
+                .push(flip2!(Key::XpireUsrbg, Xpire2Field::Usrbg))
+                .push(flip2!(
+                    Key::XpireGifCollections,
+                    Xpire2Field::GifCollections
+                ))
+                .push(
+                    form::setting(tr("GIF collections"))
+                        .hint(if prefs.xpire2.gif_collections_map.is_empty() {
+                            tr("None yet. Snapshot your favourites below.").to_owned()
+                        } else {
+                            prefs
+                                .xpire2
+                                .gif_collections_map
+                                .iter()
+                                .map(|(name, urls)| format!("{name} ({})", urls.len()))
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        })
+                        .end(
+                            controls::action(
+                                theme,
+                                tr("Snapshot favourites"),
+                                controls::Kind::Ghost,
+                                prefs.xpire2.gif_collections.then(|| {
+                                    pref(Pref::XpireGifSnapshot(
+                                        "favourites".to_owned(),
+                                        state
+                                            .favorite_gifs
+                                            .iter()
+                                            .flatten()
+                                            .map(|gif| gif.url.clone())
+                                            .collect(),
+                                    ))
+                                }),
+                            )
+                            .small(),
                         )
-                        .small(),
-                    )
-                    .view(look),
-            )
-            // Voice.
-            .push(flip2!(Key::XpireStickyVoice, Xpire2Field::StickyVoice))
-            .push(act_button(
-                "Rejoin last voice channel",
-                "The last voice room joined this session.",
-                Xpire2Act::RejoinVoice,
-                state.xpire_last_voice.is_some(),
-            ))
-            .push(flip2!(Key::XpireJoinMuted, Xpire2Field::JoinMuted))
-            .push(flip2!(Key::XpireVoiceStats, Xpire2Field::VoiceStats))
-            .push(form::setting(tr("Voice time")).hint(voice_stats).view(look))
-            // Easy filler.
-            .push(flip2!(Key::XpireCharCounter, Xpire2Field::CharCounter))
-            .push(flip2!(Key::XpireCopySuite, Xpire2Field::CopySuite))
-            .push(flip2!(Key::XpireAnonFiles, Xpire2Field::AnonFilenames))
-            .push(flip2!(
-                Key::XpireSilentMessages,
-                Xpire2Field::SilentMessages
-            ));
-        for row in scheduled_rows {
-            card = card.push(row);
+                        .view(look),
+                ),
+            Section::XpireVoice => self
+                .card(Card::XpireVoice)
+                .push(flip2!(Key::XpireStickyVoice, Xpire2Field::StickyVoice))
+                .push(act_button(
+                    "Rejoin last voice channel",
+                    "The last voice room joined this session.",
+                    Xpire2Act::RejoinVoice,
+                    state.xpire_last_voice.is_some(),
+                ))
+                .push(flip2!(Key::XpireJoinMuted, Xpire2Field::JoinMuted))
+                .push(flip2!(Key::XpireVoiceStats, Xpire2Field::VoiceStats))
+                .push(form::setting(tr("Voice time")).hint(voice_stats).view(look)),
+            Section::XpireLogs => self
+                .card(Card::XpireLogs)
+                .push(self.flip(
+                    Key::XpireKeepDeleted,
+                    prefs.xpire_keep_deleted,
+                    Pref::XpireKeepDeleted,
+                ))
+                .push(
+                    self.row(Key::XpireRetention)
+                        .hint(tr("The oldest kept rows go past this many."))
+                        .below(caps)
+                        .view(look),
+                )
+                .push(flip2!(Key::XpireArchive, Xpire2Field::ArchiveMessages))
+                .push(flip2!(
+                    Key::XpireProfileHistory,
+                    Xpire2Field::ProfileHistory
+                ))
+                .push(flip2!(Key::XpireFriendLog, Xpire2Field::FriendLog))
+                .push(flip2!(Key::XpireVoiceLog, Xpire2Field::VoiceLog))
+                .push(flip2!(Key::XpireAuditWatch, Xpire2Field::AuditWatch))
+                .push(flip2!(Key::XpireAlertRemoved, Xpire2Field::AlertRemoved))
+                .push(
+                    self.row(Key::XpireObservationCap)
+                        .below(obs_caps)
+                        .view(look),
+                )
+                .push(
+                    form::setting(tr("Local log"))
+                        .hint(tr(
+                            "Newest first. Only on this device, never sent anywhere.",
+                        ))
+                        .below(log_lines)
+                        .view(look),
+                )
+                .push(act_button(
+                    "Export log and archive",
+                    "Writes a text file in xpire's data folder.",
+                    Xpire2Act::ExportObserved,
+                    true,
+                ))
+                .push(act_button(
+                    "Clear log and archive",
+                    "Forgets everything the observation store kept.",
+                    Xpire2Act::ClearObserved,
+                    true,
+                )),
+            Section::XpireQol => self
+                .card(Card::XpireQol)
+                .push(self.flip(
+                    Key::XpireCleanLinks,
+                    prefs.strip_tracking.unwrap_or(true),
+                    Pref::StripTracking,
+                ))
+                .push(flip2!(Key::XpireCopySuite, Xpire2Field::CopySuite)),
+            _ => unreachable!("xpire pages only"),
+        };
+        if section == Section::XpireComposer {
+            for row in scheduled_rows {
+                card = card.push(row);
+            }
         }
         form::sections(card.view(look))
     }

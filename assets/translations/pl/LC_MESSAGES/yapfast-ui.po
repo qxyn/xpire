@@ -2129,10 +2129,6 @@ msgstr "Zwiń"
 msgid "Collapse long messages"
 msgstr "Skróć długie wiadomości"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Collections stay on this device."
-msgstr ""
-
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Colour"
 msgstr "Kolor"
@@ -2160,6 +2156,10 @@ msgstr "Skompaktowany wyświetla każdą wiadomość w jednej linii: czas, imię
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Complete"
 msgstr "Zakończ"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Composer"
+msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
 msgid "Confirm"
@@ -2900,6 +2900,10 @@ msgstr "Discord żąda klucza dostępu lub klucza bezpieczeństwa, który nie mo
 #: crates/yapfast-iced/src/signin.rs
 msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts your account at some risk of being suspended."
 msgstr "Discord nie zezwala na używanie aplikacji takich jak xpire na kontach osobistych. Połączenie konta wiąże się z ryzykiem jego zawieszenia."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Discord favourites are never rewritten. Collections stay on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
 msgid "Discord is disconnected. xpire is reconnecting."
@@ -3830,6 +3834,10 @@ msgstr "Odbieranie kodu..."
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Gg"
 msgstr "Gg"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Ghost"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "GIF collections"
@@ -4850,6 +4858,10 @@ msgstr "Poziom logowania"
 #: crates/yapfast-iced/src/signin.rs
 msgid "Login"
 msgstr "Zaloguj się"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Logs"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
@@ -6678,6 +6690,10 @@ msgstr "Skrót klawiszowy Naciśnij i Mów"
 msgid "Push to talk release delay"
 msgstr "Opóźnienie zakończenia Naciśnij i Mów"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "QoL"
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "QR sign-in is safer. Reusing a token can sign you out of the original app."
 msgstr "Logowanie za pomocą kodu QR jest bezpieczniejsze. Ponowne użycie tokena może Cię wylogować z pierwotnej aplikacji."
@@ -7126,6 +7142,10 @@ msgstr "Role – {}"
 msgid "ROLES/MEMBERS"
 msgstr "ROLE/CZŁONKOWIE"
 
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "RPC"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Runs the effects Windows and your sound driver add to the microphone."
 msgstr "Uruchamia efekty Windows i sterownik dźwięku dodawane do mikrofonu."
@@ -7501,6 +7521,10 @@ msgstr "Serwer"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "server"
 msgstr "Serwer"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
+msgid "Server & media"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server avatar"
@@ -7923,7 +7947,7 @@ msgid "Smooth scrolling"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Snapshot favourite GIFs into a named collection kept on this device. Discord favourites are never rewritten."
+msgid "Snapshot favourite GIFs into a named collection on this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -9770,7 +9794,7 @@ msgstr "Odwiedź stronę"
 msgid "Visual density"
 msgstr "Gęstość wizualna"
 
-#: crates/yapfast-iced/src/server_dialogs.rs
+#: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Voice"
 msgstr "Głosowy"
 
@@ -10042,7 +10066,7 @@ msgstr "Napisz odpowiedź"
 msgid "Write your answer..."
 msgstr "Napisz swoją odpowiedź..."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/mod.rs
 msgid "xpire"
 msgstr ""
 
