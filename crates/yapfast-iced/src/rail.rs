@@ -13,7 +13,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
 use iced::{
-    Alignment, Color, Element, Length, Padding, Size, Task,
+    Alignment, Color, Element, Length, Padding, Rectangle, Size, Task,
     widget::{Space, column, container, mouse_area, row, stack, text, tooltip},
 };
 use yapfast_core::{
@@ -2196,16 +2196,50 @@ impl<'a> View<'a> {
         } else {
             theme.surface_paint("raised")
         };
-        // The home tile is the app icon itself, in its own colours; the
-        // ground showing around its tile carries hover and selected.
-        let face = if icon == Icon::Logo && !tiled {
-            self.cx
-                .look
-                .drawn(Icon::AppMark, width.max(height) as u32)
-                .boxed(Length::Fill)
-        } else {
-            self.cx.look.glyph(icon, 24, ink).boxed(Length::Fill)
-        };
+        // The home tile is the app icon itself, in its own colours,
+        // filling the tile edge to edge: the artwork's black tile is
+        // inset in its canvas (60 of 64 units), so it is drawn scaled
+        // up by 64/60 and centred, cropping the transparent margin
+        // instead of letting a ground show through it. Hover and
+        // selected read as an accent ring around the tile, never as a
+        // ground behind a smaller icon. The ground under the corners
+        // is the artwork's own black, clipped to the tile's radius.
+        if icon == Icon::Logo && !tiled {
+            let side = width.max(height);
+            let drawn = side * 64.0 / 60.0;
+            let inset = (drawn - side) / 2.0;
+            let face = Pic::new(
+                self.cx.look.icons.own(Icon::AppMark, drawn.ceil() as u32),
+                Size::new(width, height),
+            )
+            .at(Rectangle {
+                x: -inset,
+                y: -inset,
+                width: drawn,
+                height: drawn,
+            })
+            .radius(radius);
+            let ring = if lit {
+                iced::Border {
+                    color: theme.accent,
+                    width: border.width.max(2.0),
+                    radius: radius.into(),
+                }
+            } else {
+                border
+            };
+            return container(face)
+                .width(width)
+                .height(height)
+                .style(move |_| container::Style {
+                    background: Some(Color::from_rgb8(0x10, 0x10, 0x14).into()),
+                    border: ring,
+                    shadow,
+                    ..Default::default()
+                })
+                .into();
+        }
+        let face = self.cx.look.glyph(icon, 24, ink).boxed(Length::Fill);
         face.width(width)
             .height(height)
             .style(move |_| container::Style {

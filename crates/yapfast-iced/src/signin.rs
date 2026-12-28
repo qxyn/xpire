@@ -8,7 +8,7 @@
 
 use crate::widgets::scroll_view;
 use iced::{
-    Alignment, Color, Element, Length, Padding, Task,
+    Alignment, Color, Element, Length, Padding, Rectangle, Size, Task,
     widget::{Space, column, container, operation, row, stack, text},
 };
 use yapfast_core::application::{Action, AppState, DiscordLink};
@@ -309,10 +309,27 @@ pub fn view<'a>(cx: Ctx<'a>) -> Element<'a, Message> {
         discord_form(cx)
     };
     let divider = bar(theme.line, 1, Length::Fill);
-    let mark = cx.look.drawn(Icon::AppMark, 72).boxed(72).style({
-        let raised = theme.raised;
-        move |_| rounded(raised, 24)
-    });
+    // The app icon filling its box edge to edge, as the rail's home
+    // tile draws it: scaled up by 64/60 so the artwork's transparent
+    // margin is cropped, on the artwork's own black.
+    let drawn: f32 = 72.0 * 64.0 / 60.0;
+    let inset = (drawn - 72.0) / 2.0;
+    let mark = container(
+        Pic::new(
+            cx.look.icons.own(Icon::AppMark, drawn.ceil() as u32),
+            Size::new(72.0, 72.0),
+        )
+        .at(Rectangle {
+            x: -inset,
+            y: -inset,
+            width: drawn,
+            height: drawn,
+        })
+        .radius(20.0),
+    )
+    .width(72)
+    .height(72)
+    .style(|_| rounded(Color::from_rgb8(0x10, 0x10, 0x14), 20));
     let preview = column![
         mark,
         text(tr("Just looking?"))
