@@ -396,6 +396,10 @@ msgid "A role icon can't be animated."
 msgstr "علامت نقش نمی‌تواند متحرک باشد."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A server push-to-talk requirement is ignored locally."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A short delay keeps the end of a word from being cut off."
 msgstr "تأخیر کوتاهی می‌تواند انتهای یک کلمه را از قطع شدن جلوگیری کند."
 
@@ -406,6 +410,10 @@ msgstr "یک صدا که از بین رفته است"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A theme's fade or dissolve when you change channel or server, at Full."
 msgstr "تغییر رنگ یا محو سریع هنگام تغییر کانال یا سرور در حالت کامل."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "A user id or exact author name. Their new messages in the open room are sent as yours. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/mod.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "About"
@@ -1507,10 +1515,6 @@ msgstr ""
 msgid "Auto spoiler"
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Auto-complete quests"
-msgstr ""
-
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/channel_settings.rs
 msgid "Automatic"
 msgstr "خودکار"
@@ -1594,10 +1598,6 @@ msgstr "بانر"
 #: crates/yapfast-iced/src/profile/editor/colour.rs
 msgid "Banner color"
 msgstr "رنگ بانر"
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Banners from USRBG on profiles without one."
-msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs
 msgid "Bans"
@@ -2111,6 +2111,10 @@ msgstr "پاک کنید"
 msgid "CLEAR AFTER"
 msgstr "پس از حذف"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Clear collection"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "Clear permissions"
 msgstr "اجازه‌های را پاک کنید"
@@ -2235,18 +2239,6 @@ msgstr "ساختار کم‌مقدار: هر پیام را در یک خط نشا
 msgid "Complete"
 msgstr "کامل شد"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Complete badges"
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Completes badge tasks automatically. Account risk. Not wired yet"
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Completes quests automatically. Account risk. Not wired yet"
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
 msgstr ""
@@ -2332,7 +2324,11 @@ msgid "Copy"
 msgstr "کپی کنید"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Copy another user's messages as your own. Account risk. Not wired yet"
+msgid "Copy another user's new messages as your own in the open room. Account risk. Set who below."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Copy collection links"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs
@@ -2340,7 +2336,7 @@ msgid "Copy diagnostics"
 msgstr "دیاگنستیک کپی کنید"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Copy emoji markdown, user links, sticker links and bios."
+msgid "Copy emoji markdown and user links."
 msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs
@@ -2751,10 +2747,6 @@ msgstr "در حال کنسل کردن..."
 msgid "Decline"
 msgstr "رد"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Decor decorations"
-msgstr ""
-
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "DeepFilterNet"
 msgstr "DeepFilterNet"
@@ -2816,7 +2808,7 @@ msgid "Delete Channel Permissions"
 msgstr "مجوزهای کانال را حذف کنید"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Delete channels you manage with fewer prompts. Account risk. Not wired yet"
+msgid "Delete channels you manage with no confirmation. Account risk."
 msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
@@ -3024,7 +3016,7 @@ msgid "Discord doesn't allow apps like xpire on personal accounts. Linking puts 
 msgstr "Discord استفاده از برنامه‌هایی مانند xpire را با حساب‌های شخصی مجاز نمی‌داند. اگر حسابتان را پیوند دهید، ممکن است حسابتان تعلیق شود."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Discord favourites are never rewritten. Collections stay on this device."
+msgid "Discord favourites are never rewritten. Collections stay on this device; copy their links or clear them below."
 msgstr ""
 
 #: crates/yapfast-iced/src/composer.rs
@@ -3459,6 +3451,10 @@ msgstr "مجوزهای رویدادها"
 msgid "EVERY COLOUR"
 msgstr "همه رنگ‌ها"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Every GIF collection link, one per line, to the clipboard."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Every message you send is wrapped as a spoiler."
 msgstr ""
@@ -3584,7 +3580,7 @@ msgid "Extra copy rows in message and profile menus."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Extra read-only details: permissions, ids and locked channels."
+msgid "Extra read-only details: permissions and locked channels."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -3619,14 +3615,6 @@ msgstr "اضافه کردن به صفحه اصلی"
 msgid "Felt piano"
 msgstr "پیانو حس‌شده"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Fetches the USRBG index from usrbg.is-hardly.online. It sees your address."
-msgstr ""
-
 #: crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/soundboard.rs
 msgid "FILE"
 msgstr "فایل"
@@ -3634,10 +3622,6 @@ msgstr "فایل"
 #: crates/yapfast-iced/src/server_settings/expressions.rs
 msgid "File should be APNG, JPG, PNG or GIF (512 KB max)"
 msgstr "فایل باید APNG، JPG، PNG یا GIF باشد (حداکثر 512 کیلوبایت)"
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Files too large for Discord go to your upload address below instead. Not wired yet"
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Files you send are renamed to file plus extension."
@@ -3775,6 +3759,10 @@ msgstr "از تیم پیروی کن"
 msgid "Follow voice user"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Follow voice user id"
+msgstr ""
+
 #: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/uploads.rs
 msgid "Following"
 msgstr "دنبال کننده"
@@ -3846,6 +3834,10 @@ msgstr "برای {} دقیقه"
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "For {} minutes"
 msgstr "برای {} دقیقه"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Forget every GIF collection on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/menus.rs crates/yapfast-iced/src/message/hover_bar.rs crates/yapfast-iced/src/window_bar.rs
 msgid "Forward"
@@ -3997,10 +3989,6 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "GIF collections"
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "GIF searches go to Tenor. It sees your address and search words. Not wired yet"
 msgstr ""
 
 #: crates/yapfast-iced/src/picker/kit.rs
@@ -4267,10 +4255,6 @@ msgstr "مقدار صفحه دسکتاپی که از پس‌زمینه پنجر�
 msgid "How much xpire writes to its log."
 msgstr "چه میزانی از داده‌ای به کتابچه لاگ xpire نوشته می‌شود."
 
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "http:// or socks5:// address of your proxy."
-msgstr ""
-
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "I acknowledge that by transferring ownership of this server to {}, it officially belongs to them."
 msgstr "می‌دانم که با انتقال مالکیت این سرور به {}، آن را رسمی به آنها تعلق می‌دهند."
@@ -4314,10 +4298,6 @@ msgstr "اگر دسترسی به یکی از روش‌های دیگر خود د�
 #: crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/friends/requests.rs crates/yapfast-iced/src/place_menus.rs
 msgid "Ignore"
 msgstr "نادیده گرفتن"
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Ignore push-to-talk requirements. Account risk. Not wired yet"
-msgstr ""
 
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Ignore Request"
@@ -4707,10 +4687,6 @@ msgstr "صدای شما را ثابت نگه می‌دارد هر زمینه‌�
 msgid "Kept on this device across restarts. Sends when xpire is running."
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Kept on this device."
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Keybinds"
 msgstr "میانبرهای صفحه‌کلید"
@@ -5075,10 +5051,6 @@ msgstr "سرعت کم‌تر طولانی‌تر"
 msgid "Look and feel"
 msgstr "ظاهر و حس"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Look at servers without joining, where the protocol allows. Account risk. Not wired yet"
-msgstr ""
-
 #: crates/yapfast-iced/src/friends/mod.rs
 msgid "Looking for accounts you've blocked or ignored?"
 msgstr "دنبال حساب‌هایی هستید که مسدود یا نادیده گرفته‌اید؟"
@@ -5240,7 +5212,7 @@ msgid "Marketplace"
 msgstr "بازار"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Master switch below. These can get the account flagged or banned."
+msgid "Master switch for the account-risk switches below. These can get the account flagged or banned."
 msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
@@ -5424,20 +5396,20 @@ msgid "Messages containing your words below are hidden."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Messages encrypt with your passphrase below. Weak passphrases can be guessed offline."
+msgid "Messages encrypt with your passphrase below."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages from server members without a role will be filtered for sensitive image-based media."
 msgstr "پیام‌های ارسال شده توسط اعضا بدون نقش، برای محتوای تصویری حساس فیلتر خواهند شد."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Messages that delete themselves after sending. Account risk. Not wired yet"
-msgstr ""
-
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages will not be filtered for sensitive image-based media."
 msgstr "پیام‌ها برای محتوای تصویری حساس فیلتر نخواهند شد."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Messages you send delete themselves about ten seconds after they appear. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Messages, names, channels and what you type use xpire's own font in every theme."
@@ -5469,6 +5441,10 @@ msgstr "حجم میکروفون"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Mimic"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Mimic user"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs
@@ -5552,7 +5528,7 @@ msgid "Move Up"
 msgstr "به بالا می‌برد"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Move with a user between voice channels. Account risk. Not wired yet"
+msgid "Move with a user between voice channels. Account risk. Set their user id below."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -6079,10 +6055,6 @@ msgstr ""
 msgid "Not a colour"
 msgstr "رنگ معتبر نیست"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Not active yet. The switch only records intent. Not wired yet"
-msgstr ""
-
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
 msgid "Not all members are shown, use Search to find specific members"
 msgstr "همه اعضا نمایش داده نشده‌اند، از جستجو برای پیدا کردن اعضا خاص استفاده کنید"
@@ -6322,6 +6294,10 @@ msgstr "در تلفن خود، دیسکورد را باز کن، به تنظیم
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Once moderators begin moderating, you can moderate the moderation here."
 msgstr "وقتی مدیران شروع به مدیریت کنند، می‌توانید در اینجا مدیریت مدیریت را انجام دهید."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "One global note, kept on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/account.rs crates/yapfast-iced/src/friends/mod.rs crates/yapfast-iced/src/status.rs crates/yapfast-iced/src/tag_card.rs
 msgid "Online"
@@ -6817,10 +6793,6 @@ msgstr "پیش‌نمایش"
 msgid "Preview formatting"
 msgstr "نمایش فرمت‌بندی"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Preview servers"
-msgstr ""
-
 #: crates/yapfast-iced/src/message/attachments.rs
 msgid "Preview unavailable"
 msgstr "پیش‌نمایش در دسترس نیست"
@@ -6953,10 +6925,6 @@ msgstr "تیپی: "
 msgid "Proxy"
 msgstr "پروکسی"
 
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Proxy address"
-msgstr ""
-
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Prune Members"
 msgstr "حذف عضو‌ها"
@@ -7009,10 +6977,6 @@ msgstr "سوال"
 msgid "Question {0} of {1}"
 msgstr "سوال {0} از {1}"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Queue tuning"
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
 msgid "Quick switcher results"
 msgstr ""
@@ -7034,7 +6998,7 @@ msgid "Raw microphone"
 msgstr "میکروفون خام"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "React to new messages automatically. Account risk. Not wired yet"
+msgid "React to new messages from others in the open room. Account risk."
 msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
@@ -7113,10 +7077,6 @@ msgstr "در حال بازگرداندن اتصال صدا..."
 msgid "Record"
 msgstr "ثبت"
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Record calls locally, indicator showing. Tell the call first."
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/keybinds.rs
 msgid "Record keybind"
 msgstr "ثبت کلید"
@@ -7125,8 +7085,16 @@ msgstr "ثبت کلید"
 msgid "Record voice message"
 msgstr "ثبت پیام صوتی"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Record what you hear in calls to a local WAV file. Tell the call first."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Recording now"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Recording what you hear to"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7468,10 +7436,6 @@ msgstr "نقش‌ها – {}"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "ROLES/MEMBERS"
 msgstr "نقش‌ها/اعضایی"
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Route xpire traffic through your HTTP or SOCKS proxy below. Not wired yet"
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "RPC"
@@ -7933,10 +7897,6 @@ msgstr "نام سرور"
 msgid "Server nickname"
 msgstr "نام کوتاه سرور"
 
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Server notes"
-msgstr ""
-
 #: crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/profile.rs
 msgid "Server Profile"
 msgstr "پروفایل سرور"
@@ -8021,10 +7981,6 @@ msgstr "نمایش"
 msgid "Show a custom rich presence on your profile."
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Show a different platform than this client. Account risk. Not wired yet"
-msgstr ""
-
 #: crates/yapfast-iced/src/members.rs
 msgid "Show Activity Cards"
 msgstr "نمایش کارت‌های فعالیت"
@@ -8040,6 +7996,10 @@ msgstr "نمایش همه"
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Show all channels"
 msgstr "نمایش تمام کانال‌ها"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show as Android on Discord. Applies on next reconnect. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Show avatar decorations"
@@ -8178,7 +8138,7 @@ msgid "Show the code"
 msgstr "کد را نمایش دهید"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Show typing when you are not. Account risk. Not wired yet"
+msgid "Show typing in the open room when you are not. Account risk."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -8813,10 +8773,6 @@ msgstr "موقتاً جدیدترین پیام‌های مستقیم بین اع
 msgid "Temporarily stop new members from joining this server via invite or vanity links."
 msgstr "موقتاً جدیدترین اعضای سرور را از ورود از طریق لینک دعوت یا لینک شخصی جلوگیری می‌کند."
 
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Tenor GIFs"
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Terms of Service"
 msgstr "شرایط استفاده"
@@ -9020,6 +8976,10 @@ msgstr ""
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "the other channel"
 msgstr "کانال دیگر"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "The passphrase is stored on this device in plain text; anyone with the data folder can read it."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The pictures around people's avatars."
@@ -9396,10 +9356,6 @@ msgstr "نام تالار (اختیاری)"
 #: crates/yapfast-iced/src/header.rs crates/yapfast-iced/src/header_popovers.rs
 msgid "Threads"
 msgstr "رشته‌گفتگوها"
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Tighter send queue timing, still inside rate limits. Account risk. Not wired yet"
-msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Time format"
@@ -9881,6 +9837,10 @@ msgstr "فایل را آپلود کنید"
 msgid "Upload a Sound"
 msgstr "آپلود صدا"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Upload a staged file to your upload address below and put the returned link in your draft."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Upload address"
 msgstr ""
@@ -10054,7 +10014,7 @@ msgid "used"
 msgstr "استفاده شده"
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "Used to encrypt and decrypt secret messages. Kept on this device."
+msgid "Used to encrypt and decrypt secret messages. Stored on this device in plain text; anyone with the data folder can read it."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/people.rs
@@ -10100,10 +10060,6 @@ msgstr "حدود {} کیلوبایت از آپلود در هر ثانیه است
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Uses more resources and applies to the next stream."
 msgstr "از منابع بیشتری استفاده می‌کند و به سیم‌های بعدی اعمال می‌شود."
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "USRBG banners"
-msgstr ""
 
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Vampyre"
@@ -10228,6 +10184,10 @@ msgstr "تنظیمات صوت و ویدیو"
 #: crates/yapfast-iced/src/settings/voice.rs
 msgid "Voice activity"
 msgstr "فعالیت صدا"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Voice activity even in push-to-talk mode. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Voice activity sends when you speak. Push to talk sends while you hold a key."
@@ -10565,6 +10525,10 @@ msgstr "xpire در حالت آفلاین است"
 msgid "xpire isn't detecting any input from your mic."
 msgstr "xpire هیچ ورودی از میکروفون شما را تشخیص نمی‌دهد."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "xpire joins the voice channel this user is in. Account risk."
+msgstr ""
+
 #: crates/yapfast-iced/src/signin.rs
 msgid "xpire keeps your login in the system keyring, and none is running. It can keep it in a file that only your user can read instead."
 msgstr "xpire اطلاعات ورود خود را در سیستم keyring ذخیره می‌کند و هیچ یک در حال اجرا نیست. می‌تواند آن را در یک فایل ذخیره کند که فقط کاربر شما می‌تواند آن را بخواند."
@@ -10857,6 +10821,10 @@ msgstr "قوانین اطلاعیه‌های شما در Matrix به طور جد
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your microphone follows your real mute state."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your microphone is not recorded. The indicator shows the whole time."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
