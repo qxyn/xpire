@@ -129,7 +129,10 @@ pub use threads::{
     default_thread_name,
 };
 pub use xpire::FakeAct;
-pub use xpire2::{Act as Xpire2Act, Archived, Observed, Scheduled, Xpire2};
+pub use xpire2::{
+    Act as Xpire2Act, Archived, Observed, Scheduled, Xpire2,
+    clean_channel_name as xpire_clean_channel_name,
+};
 
 use calls::call_sounds;
 use compose::has_markdown;
@@ -863,6 +866,12 @@ pub struct AppState {
     /// Voice minutes this session, by room, for voice stats.
     pub xpire_voice_since: Option<(String, u64)>,
     pub xpire_voice_minutes: u64,
+    /// A draft the personal-info guard already warned about.
+    pub xpire_warned: Option<String>,
+    /// When a local reminder falls due, in ms.
+    pub xpire_reminder: Option<u64>,
+    /// Senders wearing a fake local tag.
+    pub xpire_fake_tags: std::collections::HashSet<String>,
     /// The last voice room joined, for sticky voice.
     pub xpire_last_voice: Option<String>,
     /// When drafts were last written to disk, for throttling.
@@ -6084,14 +6093,22 @@ impl Application {
     /// this account blocked when they're hidden. The whole timeline is kept
     /// aside then, sharing its messages, to show them again.
     fn without_blocked(&mut self, messages: TimelineArc) -> TimelineArc {
-        if !self.state.hide_blocked || !messages.iter().any(|message| message.blocked) {
+        let hide_words =
+            self.state.xpire2.hide_words_on && !self.state.xpire2.hide_words.is_empty();
+        let hidden = |message: &ChatMessage| {
+            (self.state.hide_blocked && message.blocked)
+                || (hide_words
+                    && !message.own
+                    && xpire2::hits_hidden_words(&message.body, &self.state.xpire2.hide_words))
+        };
+        if !messages.iter().any(|message| hidden(message)) {
             self.with_blocked = None;
             return messages;
         }
         let shown: TimelineArc = Arc::new(
             messages
                 .iter()
-                .filter(|message| !message.blocked)
+                .filter(|message| !hidden(message))
                 .cloned()
                 .collect(),
         );

@@ -1,12 +1,12 @@
 //! The helper's OS sandbox, applied in a process of its own through
-//! `yapfast-plugins sandbox-check`, since a sandbox can't be lifted from the
+//! `xpire-plugins sandbox-check`, since a sandbox can't be lifted from the
 //! test runner again.
 //!
 //! On Linux the helper confines itself, so the check started plainly shows the
 //! whole sandbox. On Windows the strong walls (the AppContainer, the
 //! job) are the parent's, so a plain start shows only what the helper does to
 //! itself; the whole thing is tested from the parent's crate
-//! (`yapfast-plugins`' `tests/sandbox_windows.rs`), which starts this same
+//! (`xpire-plugins`' `tests/sandbox_windows.rs`), which starts this same
 //! check through the real launch.
 
 #![cfg(any(target_os = "linux", windows))]
@@ -67,7 +67,7 @@ fn check_with(
     cache: &Path,
     secret: &Path,
 ) -> (BTreeMap<String, String>, Vec<String>) {
-    let output = Command::new(env!("CARGO_BIN_EXE_yapfast-plugins"))
+    let output = Command::new(env!("CARGO_BIN_EXE_xpire-plugins"))
         .arg("sandbox-check")
         .arg(store)
         .arg(cache)

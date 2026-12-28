@@ -1853,15 +1853,15 @@ mod tests {
     #[test]
     fn the_command_line_quotes_what_windows_would_split() {
         assert_eq!(
-            command_line(Path::new(r"C:\xpire\yapfast-plugins.exe"), &args(&["run"])),
-            r"C:\xpire\yapfast-plugins.exe run"
+            command_line(Path::new(r"C:\xpire\xpire-plugins.exe"), &args(&["run"])),
+            r"C:\xpire\xpire-plugins.exe run"
         );
         assert_eq!(
             command_line(
-                Path::new(r"C:\Program Files\xpire\yapfast-plugins.exe"),
+                Path::new(r"C:\Program Files\xpire\xpire-plugins.exe"),
                 &args(&["--store", r"C:\Users\a b\plugins\store\"])
             ),
-            r#""C:\Program Files\xpire\yapfast-plugins.exe" --store "C:\Users\a b\plugins\store\\""#,
+            r#""C:\Program Files\xpire\xpire-plugins.exe" --store "C:\Users\a b\plugins\store\\""#,
             "a trailing backslash inside quotes is doubled"
         );
         assert_eq!(
@@ -1915,7 +1915,7 @@ mod tests {
             memory_bytes: 1,
         };
         let install = PathBuf::from("Program Files").join("xpire");
-        let list = grants(&install.join("yapfast-plugins.exe"), &confine);
+        let list = grants(&install.join("xpire-plugins.exe"), &confine);
         let paths: Vec<&PathBuf> = list.iter().map(|grant| &grant.path).collect();
         assert_eq!(
             paths,

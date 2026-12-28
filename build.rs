@@ -7,9 +7,9 @@ fn main() -> io::Result<()> {
     println!("cargo:rerun-if-changed=build.rs");
     build_info();
     if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        println!("cargo:rerun-if-changed=packaging/windows/yapfast.rc");
-        println!("cargo:rerun-if-changed=packaging/windows/yapfast.manifest");
-        println!("cargo:rerun-if-changed=assets/icons/app/yapfast.ico");
+        println!("cargo:rerun-if-changed=packaging/windows/xpire.rc");
+        println!("cargo:rerun-if-changed=packaging/windows/xpire.manifest");
+        println!("cargo:rerun-if-changed=assets/icons/app/xpire.ico");
         windows_resources()?;
     }
     Ok(())
@@ -102,8 +102,8 @@ fn windows_resources() -> io::Result<()> {
         env::var_os("OUT_DIR")
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Cargo did not set OUT_DIR"))?,
     );
-    let resources = out.join("yapfast.res");
-    let script = out.join("yapfast.rc");
+    let resources = out.join("xpire.res");
+    let script = out.join("xpire.rc");
     let version = concat!(
         env!("CARGO_PKG_VERSION_MAJOR"),
         ",",
@@ -113,7 +113,7 @@ fn windows_resources() -> io::Result<()> {
         ",0"
     );
     // Expand the package version here so the resource compiler needs no preprocessor.
-    let source = include_str!("packaging/windows/yapfast.rc")
+    let source = include_str!("packaging/windows/xpire.rc")
         .replace("@VERSION_NUMBERS@", version)
         .replace("@VERSION_STRING@", env!("CARGO_PKG_VERSION"));
     fs::write(&script, source).map_err(|error| {
@@ -156,7 +156,7 @@ fn windows_resources() -> io::Result<()> {
     };
     if !status.success() {
         return Err(io::Error::other(format!(
-            "resource compiler could not compile yapfast.rc ({status})"
+            "resource compiler could not compile xpire.rc ({status})"
         )));
     }
     // The MSVC linker takes compiled resources as an input.

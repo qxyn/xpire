@@ -1,6 +1,6 @@
 # The helper
 
-Plugins run in `yapfast-plugins`, a process of its own. Yapfast starts it the
+Plugins run in `xpire-plugins`, a process of its own. xpire starts it the
 first time a plugin has something to do, and the process ends with the last
 instance, so a Yapfast whose plugins are all idle pays neither its memory nor its
 threads. [`crates/yapfast-plugin-host`](../../crates/yapfast-plugin-host) is the
@@ -314,12 +314,12 @@ What is on travels in `Ready` as `sandbox: { applied, missing }`. On Windows the
 helper reads the job and the token back from the kernel for it, so the report
 is what is really on, not what the parent meant. Each missing part is a warning
 in the log, and once such a helper has started, the Plugins page's Options tab
-says the OS sandbox is unavailable. `yapfast-plugins sandbox-check STORE CACHE
+says the OS sandbox is unavailable. `xpire-plugins sandbox-check STORE CACHE
 OUTSIDE` applies the helper's own part of the sandbox and prints what the
 process can still reach; the tests run it, on Windows through the parent's
 launch too (`yapfast-plugins`' `tests/sandbox_windows.rs`, with
 `YAPFAST_PLUGINS` naming the built helper; the cases with the data folder
-directly under `C:\` are `--ignored`). On Windows `yapfast-plugins
+directly under `C:\` are `--ignored`). On Windows `xpire-plugins
 sandbox-diag STORE CACHE` changes nothing and prints the token, the folders'
 security, whether this token could label the cache, and whether the store
 reads with each token step tried on a copy; `tests/sandbox_check_text.rs`
@@ -374,7 +374,7 @@ plugins from the store.
 
 ## Installing one plugin, and the JSON it prints
 
-`yapfast-plugins fetch <URL>` runs for seconds in a process of its own, so the
+`xpire-plugins fetch <URL>` runs for seconds in a process of its own, so the
 git machinery leaves with it. It fetches one commit of the repository, shallowly
 and without a checkout, into a temporary bare repository that is deleted before
 it exits; it then reads `yapfast-plugin.json` at the folder the URL names, the

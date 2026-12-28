@@ -28,6 +28,8 @@ pub enum FakeAct {
     /// when silent typing withholds the real one. One notice per press;
     /// Discord shows it for about ten seconds.
     Typing,
+    /// A fake tag after the author's name, on this device only.
+    Tag,
     /// Every fake row and edit goes.
     Clear,
 }
@@ -179,13 +181,22 @@ impl Application {
     fn apply_fakes(&self, room: &str, messages: Vec<Arc<ChatMessage>>) -> Vec<Arc<ChatMessage>> {
         let edits = &self.state.xpire_fake_edits;
         let rows = self.state.xpire_fakes.get(room);
-        if edits.is_empty() && rows.is_none_or(|rows| rows.is_empty()) {
+        if edits.is_empty()
+            && rows.is_none_or(|rows| rows.is_empty())
+            && self.state.xpire_fake_tags.is_empty()
+        {
             return messages;
         }
         let mut out: Vec<Arc<ChatMessage>> = Vec::with_capacity(messages.len());
         for message in messages {
             let anchor = message.item.clone();
             let mut row = message;
+            if self.state.xpire_fake_tags.contains(&row.sender) && !row.author.ends_with("[fake]") {
+                let mut tagged = (*row).clone();
+                tagged.author = format!("{} [fake]", tagged.author);
+                tagged.local = true;
+                row = Arc::new(tagged);
+            }
             if let Some(body) = edits.get(&anchor) {
                 let mut edited = (*row).clone();
                 edited.body = body.clone();
@@ -227,6 +238,7 @@ impl Application {
             FakeAct::Clear => {
                 self.state.xpire_fakes.clear();
                 self.state.xpire_fake_edits.clear();
+                self.state.xpire_fake_tags.clear();
                 self.refresh_timeline()
             }
             FakeAct::Typing => {
@@ -278,6 +290,22 @@ impl Application {
                     .entry(room)
                     .or_default()
                     .push((item, Arc::new(fake)));
+                self.refresh_timeline()
+            }
+            FakeAct::Tag => {
+                let Some(item) = item else { return vec![] };
+                let Some(source) = self
+                    .state
+                    .messages
+                    .iter()
+                    .find(|message| message.item == item)
+                    .cloned()
+                else {
+                    return vec![];
+                };
+                if !self.state.xpire_fake_tags.remove(&source.sender) {
+                    self.state.xpire_fake_tags.insert(source.sender.clone());
+                }
                 self.refresh_timeline()
             }
             FakeAct::Edit => {

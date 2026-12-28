@@ -107,7 +107,7 @@ rustPlatform.buildRustPackage {
       --suffix LD_LIBRARY_PATH : /run/opengl-driver/lib \
       --suffix PATH : ${lib.makeBinPath [ pkgs.fontconfig ]}
     # The plugin helper is installed beside the app and needs the same libraries.
-    wrapProgram "$out/bin/yapfast-plugins" \
+    wrapProgram "$out/bin/xpire-plugins" \
       --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath native.runtimeLibraries}
   '';
   meta = {

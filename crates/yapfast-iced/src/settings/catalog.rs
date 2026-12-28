@@ -638,6 +638,57 @@ catalog! {
         later("Every message you send notifies nobody."),
         later("Like starting each message with @silent."),
         "silent message no ping";
+    XpireAutoSpoiler in XpireComposer: later("Auto spoiler"),
+        later("Every message you send is wrapped as a spoiler."),
+        "", "auto spoiler hide send";
+    XpireRemoveHidden in XpireComposer: later("Remove hidden characters"),
+        later("Zero-width and direction-control characters come out of sent messages."),
+        "", "hidden characters zero width bidi";
+    XpirePolish in XpireComposer: later("Polish wording"),
+        later("Sent messages start capitalised and end with a full stop."),
+        "", "polish capitalise punctuation";
+    XpireComposerTools in XpireComposer: later("Composer tools"),
+        later("=2+3, /roll 2d6, /b64e, /b64d, /ts and /convert 5 km mi."),
+        "", "calculator dice roll base64 timestamp convert";
+    XpireTextShortcuts in XpireComposer: later("Text shortcuts"),
+        later("(shrug), (tableflip), (lenny) and friends expand when sent."),
+        "", "shortcuts emoticon shrug lenny";
+    XpireWarnPersonal in XpireComposer: later("Warn before sending personal info"),
+        later("A message with an email or long number asks once before sending."),
+        "", "warn personal info email phone guard";
+    XpireReplyNoPing in XpireComposer: later("Replies don't ping by default"),
+        later("New replies start with the ping off."),
+        "", "reply ping mention quiet";
+    XpireTrustLinks in XpireQol: later("Always trust links"),
+        later("Links open without the leaving question."),
+        "", "trust links open confirm";
+    XpireSkipDeleteConfirm in XpireQol: later("Skip delete confirmation"),
+        later("Deleting a message asks nothing first."),
+        "", "skip delete confirmation";
+    XpirePrivateNotifications in XpireGhost: later("Private notifications"),
+        later("Notifications say only that something came, never what."),
+        "", "private notifications hide content";
+    XpireHideRichPresence in XpireGhost: later("Hide rich presence"),
+        later("Your custom rich presence is not sent."),
+        "", "hide rich presence rpc activity";
+    XpireCleanChannelNames in XpireServerMedia: later("Clean channel names"),
+        later("Channel names show without decorative emoji."),
+        "", "clean channel names emoji";
+    XpireHideMedia in XpireServerMedia: later("Hide media"),
+        later("Attachments and embeds are not drawn in messages."),
+        "", "hide media attachments images";
+    XpireRevealSpoilers in XpireServerMedia: later("Reveal all spoilers"),
+        later("Spoiler covers start revealed."),
+        "", "reveal spoilers show";
+    XpireHideWords in XpireServerMedia: later("Hide words"),
+        later("Messages containing your words below are hidden."),
+        "", "hide words filter block";
+    XpirePastelNames in XpireServerMedia: later("Pastel name colors"),
+        later("Names draw in soft pastel shades."),
+        "", "pastel name colors";
+    XpireClipLong in XpireServerMedia: later("Clip long messages"),
+        later("Long messages fold until opened."),
+        "", "clip long read more collapse";
 }
 
 impl Key {
@@ -1104,6 +1155,117 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         {
             pref(Pref::Xpire2(
                 crate::layout::Xpire2Field::SilentMessages,
+                false,
+            ))
+        }
+        Key::XpireAutoSpoiler if prefs.xpire2.get(crate::layout::Xpire2Field::AutoSpoiler) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::AutoSpoiler, false))
+        }
+        Key::XpireRemoveHidden
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::RemoveHiddenChars) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RemoveHiddenChars,
+                false,
+            ))
+        }
+        Key::XpirePolish if prefs.xpire2.get(crate::layout::Xpire2Field::PolishWording) => pref(
+            Pref::Xpire2(crate::layout::Xpire2Field::PolishWording, false),
+        ),
+        Key::XpireComposerTools if prefs.xpire2.get(crate::layout::Xpire2Field::ComposerTools) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::ComposerTools,
+                false,
+            ))
+        }
+        Key::XpireTextShortcuts if prefs.xpire2.get(crate::layout::Xpire2Field::TextShortcuts) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::TextShortcuts,
+                false,
+            ))
+        }
+        Key::XpireWarnPersonal
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::WarnPersonalInfo) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::WarnPersonalInfo,
+                false,
+            ))
+        }
+        Key::XpireReplyNoPing if prefs.xpire2.get(crate::layout::Xpire2Field::ReplyNoPing) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::ReplyNoPing, false))
+        }
+        Key::XpireTrustLinks if prefs.xpire2.get(crate::layout::Xpire2Field::TrustLinks) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::TrustLinks, false))
+        }
+        Key::XpireSkipDeleteConfirm
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::SkipDeleteConfirm) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::SkipDeleteConfirm,
+                false,
+            ))
+        }
+        Key::XpirePrivateNotifications
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::PrivateNotifications) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::PrivateNotifications,
+                false,
+            ))
+        }
+        Key::XpireHideRichPresence
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::HideRichPresence) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::HideRichPresence,
+                false,
+            ))
+        }
+        Key::XpireCleanChannelNames
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::CleanChannelNames) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::CleanChannelNames,
+                false,
+            ))
+        }
+        Key::XpireHideMedia if prefs.xpire2.get(crate::layout::Xpire2Field::HideMedia) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::HideMedia, false))
+        }
+        Key::XpireRevealSpoilers
+            if prefs.xpire2.get(crate::layout::Xpire2Field::RevealSpoilers) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RevealSpoilers,
+                false,
+            ))
+        }
+        Key::XpireHideWords if prefs.xpire2.get(crate::layout::Xpire2Field::HideWordsOn) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::HideWordsOn, false))
+        }
+        Key::XpirePastelNames if prefs.xpire2.get(crate::layout::Xpire2Field::PastelNames) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::PastelNames, false))
+        }
+        Key::XpireClipLong
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::ClipLongMessages) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::ClipLongMessages,
                 false,
             ))
         }

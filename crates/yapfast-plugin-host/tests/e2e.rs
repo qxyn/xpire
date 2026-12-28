@@ -2,7 +2,7 @@
 //! real pipe and the real QuickJS runtime, driven by the frames in
 //! [`yapfast_plugin_api::frame`] and [`yapfast_plugin_api::message`].
 //!
-//! Every test starts `yapfast-plugins run` itself, so a scenario that hangs is
+//! Every test starts `xpire-plugins run` itself, so a scenario that hangs is
 //! that test's problem alone: each wait has a budget, and the child is killed
 //! when the test ends, whether it passed or not.
 //!
@@ -1204,7 +1204,7 @@ impl Helper {
         let cache = std::env::temp_dir().join(format!("yapfast-plugins-e2e/{name}"));
         let _ = std::fs::remove_dir_all(&cache);
         std::fs::create_dir_all(&cache).expect("a cache directory for the helper");
-        let mut child = Command::new(env!("CARGO_BIN_EXE_yapfast-plugins"))
+        let mut child = Command::new(env!("CARGO_BIN_EXE_xpire-plugins"))
             .arg("run")
             .arg("--store")
             .arg(repository())

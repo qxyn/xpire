@@ -7,7 +7,7 @@ system is off. This measures all three, plus the two ways the cost is supposed
 to go away again: the helper exits when the last instance is evicted, and the
 parent is back at its earlier level with plugins off.
 
-The helper half drives `yapfast-plugins run` over its pipe, with the frames in
+The helper half drives `xpire-plugins run` over its pipe, with the frames in
 `yapfast_plugin_api::frame`: the same binary the parent starts, with nothing
 stubbed on the way in. Every plugin it holds is the script given with
 `--plugin`, loaded once per plugin id. The parent half stages a trusted local
@@ -28,7 +28,7 @@ numbers say; it exits non-zero only when one could not be.
     nix develop path:./nix --command cargo build --profile measure -p yapfast-plugin-host
     testing/measure_plugins.py \\
         --parent target/measure/yapfast \\
-        --helper target/measure/yapfast-plugins \\
+        --helper target/measure/xpire-plugins \\
         --plugin testing/plugins/echo.js \\
         --plugin-dir plugins/ping
 """
@@ -64,7 +64,7 @@ def frame(kind, id, message):
 
 
 class Helper:
-    """`yapfast-plugins run`, on its own pipe."""
+    """`xpire-plugins run`, on its own pipe."""
 
     def __init__(self, binary, store, log_path):
         self.process = subprocess.Popen(
@@ -271,7 +271,7 @@ def parent_run(args, run, data, off, log_path):
                 raise Failed('the parent exited before it settled; see the log in '
                              f'{log_path}')
             helpers = [pid for pid in children(process.pid)
-                       if b'yapfast-plugins' in Path(f'/proc/{pid}/cmdline').read_bytes()]
+                       if b'xpire-plugins' in Path(f'/proc/{pid}/cmdline').read_bytes()]
             if helpers or off:
                 break
             time.sleep(.1)
@@ -323,7 +323,7 @@ def main():
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--helper', type=Path, required=True,
-                        help='the built yapfast-plugins')
+                        help='the built xpire-plugins')
     parser.add_argument('--plugin', type=Path, required=True,
                         help='the script the helper holds, once per plugin id')
     parser.add_argument('--pages', type=int, default=256,

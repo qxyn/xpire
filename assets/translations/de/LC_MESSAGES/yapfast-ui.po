@@ -103,6 +103,10 @@ msgstr "(bearbeitet)"
 msgid "(fake, only on this device)"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "(shrug), (tableflip), (lenny) and friends expand when sent."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "+  Add Connection"
 msgstr "+  Verbindung hinzufügen"
@@ -283,6 +287,10 @@ msgstr "< 1 Min. übrig"
 msgid "<1 day ago"
 msgstr "vor <1 Tag"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "=2+3, /roll 2d6, /b64e, /b64d, /ts and /convert 5 km mi."
+msgstr ""
+
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid ">1y ago"
 msgstr "vor über 1 Jahr"
@@ -353,6 +361,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A message slowmode holds queues instead of staying a draft."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A message with an email or long number asks once before sending."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -1259,6 +1271,10 @@ msgstr "Diesen Kanal standardmäßig sehen. Wird das Recht für @everyone deakti
 msgid "Always"
 msgstr "Immer"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Always trust links"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/mod.rs
 msgid "An animated icon unlocks at boost level 1."
 msgstr "Ein animiertes Symbol ist ab Boost-Stufe 1 verfügbar."
@@ -1435,6 +1451,10 @@ msgstr "Dateien anhängen"
 msgid "Attach files"
 msgstr "Dateien anhängen"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Attachments and embeds are not drawn in messages."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Audio"
 msgstr "Audio"
@@ -1466,6 +1486,10 @@ msgstr "Automatisch"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto follows your system's time format."
 msgstr "„Automatisch“ übernimmt das Zeitformat deines Systems."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto spoiler"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/channel_settings.rs
 msgid "Automatic"
@@ -1871,6 +1895,10 @@ msgstr "Kanal"
 msgid "CHANNEL NAME"
 msgstr "KANALNAME"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Channel names show without decorative emoji."
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Channel Permissions"
 msgstr "Kanalberechtigungen"
@@ -2024,6 +2052,10 @@ msgid "Chosen device"
 msgstr "Gewähltes Gerät"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clean channel names"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Clean links you send"
 msgstr ""
 
@@ -2078,6 +2110,10 @@ msgstr "Klicke, um die Neuerungen zu sehen."
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Clicks, hovers, menus and send. Only while xpire is in front, never in Do Not Disturb."
 msgstr "Klicks, Hover, Menüs und Senden. Nur wenn xpire im Vordergrund ist, nie bei „Bitte nicht stören“."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clip long messages"
+msgstr ""
 
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/image_viewer.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/profile/editor/mod.rs crates/yapfast-iced/src/profile/name_style.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/sidebar/boosts.rs crates/yapfast-iced/src/thread.rs crates/yapfast-iced-kit/src/dialog.rs
 msgid "Close"
@@ -2143,6 +2179,10 @@ msgstr "Farben und Effekte werden auf Servern nicht angezeigt und können in Dis
 msgid "Colours, fonts, shapes and spacing only: no theme animation, effect or motion."
 msgstr "Nur Farben, Schriften, Formen und Abstände. Animationen und Effekte des Designs sind deaktiviert."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Comma separated. Matching messages are hidden."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "Compact"
 msgstr "Kompakt"
@@ -2157,6 +2197,10 @@ msgstr "Abschließen"
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Composer tools"
 msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
@@ -2803,6 +2847,10 @@ msgstr "{} löschen"
 msgid "Deleted messages kept per conversation"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Deleting a message asks nothing first."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Deleting..."
 msgstr "Wird gelöscht ..."
@@ -2846,6 +2894,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Devices"
 msgstr "Geräte"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Diagnostics"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Didn’t receive a code or it expired? Resend it."
@@ -3336,6 +3388,10 @@ msgid "EVERY COLOUR"
 msgstr "ALLE FARBEN"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Every message you send is wrapped as a spoiler."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Every message you send notifies nobody."
 msgstr ""
 
@@ -3497,6 +3553,10 @@ msgstr "Die Datei sollte APNG, JPG, PNG oder GIF sein (max. 512 KB)"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Files you send are renamed to file plus extension."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Fill the rich presence state line. Turn it on under RPC."
 msgstr ""
 
 #: crates/yapfast-iced/src/window_bar.rs
@@ -3959,6 +4019,10 @@ msgstr "Durch den Streamer-Modus ausgeblendet"
 msgid "Hidden channels use Discord settings' own switch too."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Hidden words"
+msgstr ""
+
 #: crates/yapfast-iced/src/members.rs
 msgid "Hide Activity Cards"
 msgstr "Aktivitätskarten ausblenden"
@@ -3966,6 +4030,10 @@ msgstr "Aktivitätskarten ausblenden"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Hide cursor when sharing"
 msgstr "Cursor beim Teilen ausblenden"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide media"
+msgstr ""
 
 #: crates/yapfast-iced/src/header.rs
 msgid "Hide member list"
@@ -3995,6 +4063,10 @@ msgstr "Vorschau ausblenden"
 msgid "Hide profile"
 msgstr "Profil ausblenden"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide rich presence"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Hide Styles"
 msgstr "Stile ausblenden"
@@ -4002,6 +4074,10 @@ msgstr "Stile ausblenden"
 #: crates/yapfast-iced/src/sidebar/channels.rs
 msgid "Hide Voice Channels"
 msgstr "Sprachkanäle ausblenden"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide words"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "High"
@@ -4515,6 +4591,10 @@ msgstr "Hält deine Stimme gleichmäßig, wenn du dich zum Mikrofon hin oder weg
 msgid "Kept on this device across restarts. Sends when xpire is running."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Kept on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Keybinds"
 msgstr "Tastenkombinationen"
@@ -4704,6 +4784,10 @@ msgid "Links"
 msgstr "Links"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Links open without the leaving question."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."
 msgstr ""
 
@@ -4862,6 +4946,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
 msgstr "Lange Nachrichten und Code zeigen ihre ersten Zeilen, mit „Mehr anzeigen“ siehst du den Rest."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Long messages fold until opened."
+msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Longer slowmode"
@@ -5195,6 +5283,10 @@ msgstr "Nachricht an {}"
 msgid "Messages"
 msgstr "Nachrichten"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Messages containing your words below are hidden."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages from server members without a role will be filtered for sensitive image-based media."
 msgstr "Nachrichten von Servermitgliedern ohne Rolle werden auf sensible Bildinhalte gefiltert."
@@ -5435,6 +5527,10 @@ msgstr ""
 msgid "Nameplate"
 msgstr "Namensschild"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Names draw in soft pastel shades."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Neon"
 msgstr "Neon"
@@ -5486,6 +5582,10 @@ msgstr "Neue Nachricht"
 #: crates/yapfast-iced/src/forum.rs
 msgid "New Post"
 msgstr "Neuer Beitrag"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "New replies start with the ping off."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "New theme"
@@ -5875,6 +5975,10 @@ msgstr "Notiz zu {}"
 msgid "Note: Members with the \"Mention @everyone, @here, and All Roles\" permission will always be able to ping this role."
 msgstr "Hinweis: Mitglieder mit der Berechtigung „@everyone, @here und alle Rollen erwähnen“ können diese Rolle immer anpingen."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Notes"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Nothing"
 msgstr "Nichts"
@@ -5934,6 +6038,10 @@ msgstr "Benachrichtigungen"
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Notifications disabled"
 msgstr "Benachrichtigungen deaktiviert"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Notifications say only that something came, never what."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Number keys for quick reactions"
@@ -6271,6 +6379,10 @@ msgstr "Einfügen"
 msgid "Paste an invite link or code to join a server you were invited to."
 msgstr "Füge einen Einladungslink oder -code ein, um einem Server beizutreten, zu dem du eingeladen wurdest."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Pastel name colors"
+msgstr ""
+
 #: crates/yapfast-iced/src/playback.rs
 msgid "Pause"
 msgstr "Pausieren"
@@ -6457,6 +6569,10 @@ msgstr "Bitte nur Zahlen, Buchstaben, Unterstriche _ oder Punkte verwenden."
 msgid "Plugins"
 msgstr "Plugins"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Polish wording"
+msgstr ""
+
 #: crates/yapfast-iced/src/polls.rs
 msgid "Poll closed"
 msgstr "Umfrage beendet"
@@ -6592,6 +6708,10 @@ msgstr "Private Kategorie"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Private Channel"
 msgstr "Privater Kanal"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Private notifications"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/body.rs
 msgid "Private Profile"
@@ -6913,6 +7033,10 @@ msgstr "Aus der Gruppe entfernen"
 msgid "Remove From Top"
 msgstr "Nicht mehr im Vordergrund"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Remove hidden characters"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/profile.rs crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "Remove Icon"
 msgstr "Icon entfernen"
@@ -6988,6 +7112,10 @@ msgstr "Ersetzen"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Replace server previews in closed folders with a single coloured icon."
 msgstr "Ersetzt die Server-Vorschauen in geschlossenen Ordnern durch ein einzelnes farbiges Symbol."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Replies don't ping by default"
+msgstr ""
 
 #: crates/yapfast-iced/src/menus.rs crates/yapfast-iced/src/message/hover_bar.rs
 msgid "Reply"
@@ -7072,6 +7200,10 @@ msgstr "Gespeicherte Sitzung erneut versuchen"
 #: crates/yapfast-iced/src/call/popout.rs
 msgid "Return to xpire"
 msgstr "Zurück zu xpire"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Reveal all spoilers"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Revert"
@@ -7489,6 +7621,10 @@ msgstr "FILTER FÜR SENSIBLE INHALTE"
 msgid "Sent excessive DMs to non-friend server members in last 24 hrs"
 msgstr "In den letzten 24 Std. übermäßig viele DMs an Servermitglieder gesendet, die keine Freunde sind"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Sent messages start capitalised and end with a full stop."
+msgstr ""
+
 #: crates/yapfast-iced/src/friends/requests.rs
 msgid "Sent you a friend request"
 msgstr "Hat dir eine Freundschaftsanfrage gesendet"
@@ -7584,6 +7720,10 @@ msgstr "Servername"
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server nickname"
 msgstr "Server-Nickname"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Server notes"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/profile.rs
 msgid "Server Profile"
@@ -7905,6 +8045,10 @@ msgstr ""
 msgid "Skip"
 msgstr "Überspringen"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Skip delete confirmation"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "Skip this version"
 msgstr "Diese Version überspringen"
@@ -8105,6 +8249,10 @@ msgstr "Lange Discord-Nachrichten aufteilen"
 msgid "SPOILER"
 msgstr "SPOILER"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Spoiler covers start revealed."
+msgstr ""
+
 #: src/build_info.rs
 msgid "Stable"
 msgstr "Stabil"
@@ -8184,6 +8332,10 @@ msgstr "Deine Kamera wird gestartet ..."
 #: crates/yapfast-iced/src/call/stage/layout.rs
 msgid "Starting your stream..."
 msgstr "Dein Stream wird gestartet..."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Status presets"
+msgstr ""
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Stay focused on a conversation with a thread - a temporary text channel."
@@ -8452,6 +8604,10 @@ msgstr "Textkanalberechtigungen"
 #: crates/yapfast-iced/src/sidebar/rows.rs crates/yapfast-iced/src/sidebar/tree.rs
 msgid "TEXT CHANNELS"
 msgstr "TEXTKANÄLE"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Text shortcuts"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "Text size in chat"
@@ -9889,6 +10045,10 @@ msgstr "Möchtest du Suchergebnisse von Bots ausblenden?"
 msgid "Wants to message you"
 msgstr "Möchte dir schreiben"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Warn before sending personal info"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/activity.rs
 msgid "Watch"
 msgstr "Ansehen"
@@ -10048,6 +10208,10 @@ msgstr "Mit einer Benachrichtigung, bis du zu xpire zurückkehrst."
 #: crates/yapfast-iced/src/active_now.rs
 msgid "with {}"
 msgstr "mit {}"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "word, another word"
+msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
 msgid "Would you like to sync {0} permissions with {1}?"
@@ -10383,6 +10547,10 @@ msgstr "Du wurdest zu einem Server eingeladen"
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "DU WURDEST EINGELADEN, ABER"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your custom rich presence is not sent."
+msgstr ""
+
 #: src/keybinds.rs
 msgid "Your desktop doesn't offer xpire global shortcuts"
 msgstr "Dein Desktop bietet xpire keine globalen Tastenkürzel an"
@@ -10478,6 +10646,10 @@ msgstr "Deine Wunschliste ist privat: Nur du kannst sie sehen."
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "YouTube (Integration)"
 msgstr "YouTube (Integration)"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Zero-width and direction-control characters come out of sent messages."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Zoom in"

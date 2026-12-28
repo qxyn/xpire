@@ -10,8 +10,8 @@ installing one replaces the other, and both keep one data folder.
 ## Run the package
 
 `target/dist/discord` holds the release's portable ZIPs and x64 installer,
-`Yapfast-VERSION-windows-x64-setup.exe`; `target/dist/full` the preview's,
-`Yapfast-VERSION-full-preview-windows-x64-setup.exe`. There's no ARM64
+`xpire-VERSION-windows-x64-setup.exe`; `target/dist/full` the preview's,
+`xpire-VERSION-full-preview-windows-x64-setup.exe`. There's no ARM64
 installer; ARM64 PCs take the ARM64 ZIP. The installer needs no administrator
 rights: it installs for the current user into `%LOCALAPPDATA%\Programs\Yapfast`,
 adds Yapfast to the Start menu, optionally to the desktop, and starts it when
@@ -22,10 +22,10 @@ data folder. Neither is signed, so SmartScreen warns before either runs.
 
 For the ZIP:
 
-1. Copy `Yapfast-VERSION-windows-x64.zip` or
-   `Yapfast-VERSION-windows-arm64.zip` to the tester's PC. The Matrix preview
+1. Copy `xpire-VERSION-windows-x64.zip` or
+   `xpire-VERSION-windows-arm64.zip` to the tester's PC. The Matrix preview
    adds `-full-preview` after the version.
-2. Extract the whole ZIP, then double-click `yapfast.exe` in the extracted folder.
+2. Extract the whole ZIP, then double-click `xpire.exe` in the extracted folder.
 3. Link Discord by its QR code, or, in the full preview, sign in with a Matrix
    account. Matrix voice needs a homeserver that offers MatrixRTC (see
    [voice](voice.md)).
@@ -57,13 +57,13 @@ application icon chosen in Settings → Window.
 
 ## Portable copy
 
-To keep a copy's data beside `yapfast.exe`, put an empty file named
+To keep a copy's data beside `xpire.exe`, put an empty file named
 `portable.txt` in the same folder. Unless `--data-dir` says otherwise,
 Yapfast then uses `data` in that folder instead of
 `%LOCALAPPDATA%\Yapfast\Yapfast\data` for its settings, sessions, plugins,
 themes and `yapfast.log`, creating it on first start. Session secrets still
 use Windows Credential Manager. The marker is read beside whichever
-`yapfast.exe` runs, so the installer's copy is unaffected, and the ZIP needs
+`xpire.exe` runs, so the installer's copy is unaffected, and the ZIP needs
 nothing extra until the file is added.
 
 ## Rendering on Windows
@@ -249,7 +249,7 @@ nix develop path:./nix#windows --command scripts/build-windows full   # full pre
 nix develop path:./nix#windows-arm64 --command scripts/build-windows # ARM64 Discord release
 ```
 
-Both flavours build to the same `yapfast.exe`, so each run packages straight
+Both flavours build to the same `xpire.exe`, so each run packages straight
 away; the packaging script tells them apart by the Matrix SDK's source paths
 and refuses the wrong one. This installs the pinned Rust toolchain's Windows
 target, cross-compiles with cargo-xwin and Clang, then packages the executable.
@@ -272,8 +272,8 @@ A [one-line WebRTC patch](../vendor/webrtc-sys/README.yapfast.md) also fixes an
 MSVC class/struct declaration mismatch, matching the upstream resolution.
 
 The package contains dependency notices, original licenses and build hashes.
-The source snapshot, `Yapfast-VERSION-source.zip` (the full preview's
-`Yapfast-VERSION-full-preview-source.zip`), sits beside the packages in
+The source snapshot, `xpire-VERSION-source.zip` (the full preview's
+`xpire-VERSION-full-preview-source.zip`), sits beside the packages in
 `target/dist/FLAVOUR` rather than in them, and goes on the release page with
 them, tag `vVERSION` or `vVERSION-full-preview`: `SOURCE.txt` in each package
 names that page and `BUILD.json` the snapshot's SHA-256, which the AGPL
@@ -296,7 +296,7 @@ cargo run --locked --profile fast -- --preview
 cargo test --locked --profile fast -p yapfast-core history
 ```
 
-Nix and Wine are not required. The executable is `target/fast/yapfast.exe`.
+Nix and Wine are not required. The executable is `target/fast/xpire.exe`.
 For Discord development, run against the fake server using the PowerShell
 commands in [Contributing](../CONTRIBUTING.md#build-and-test), which also
 lists the checks to run before review.
@@ -319,7 +319,7 @@ nix develop path:./nix#windows --command bash -c '
 ```
 
 Add `--features matrix` for the full build. The executable is
-`target/x86_64-pc-windows-msvc/fast/yapfast.exe`. `yapfast.exe --help` and
+`target/x86_64-pc-windows-msvc/fast/xpire.exe`. `xpire.exe --help` and
 `--smoke-test` run under Wine without a display; `--audio-devices` lists the
 microphones, speakers and cameras Wine sees.
 
@@ -384,7 +384,7 @@ nix develop path:./nix#windows --command env TMPDIR=/tmp \
 There are two ways to show the window, and each misses something:
 
 - Wine's Wayland driver, on the session's Weston: the script unsets `DISPLAY`
-  and runs plain `wine yapfast.exe "$@"`. This is enough for most UI checks.
+  and runs plain `wine xpire.exe "$@"`. This is enough for most UI checks.
   `wine explorer /desktop=…` fails here with "xdg_surface geometry … is
   larger than the configured fullscreen state", since the desktop's frame
   doesn't fit the kiosk window. Screen capture gets no frames, the preview of
@@ -400,7 +400,7 @@ There are two ways to show the window, and each misses something:
   starts `Xwayland :58 -geometry 1120x760` (the session's size; not
   `-fullscreen`, which gives 640×480 stretched), then, with `DISPLAY=:58`
   and `WAYLAND_DISPLAY` unset, runs `wine explorer
-  /desktop=yapfast,1120x760 yapfast.exe "$@"`. GDI then captures the real
+  /desktop=yapfast,1120x760 xpire.exe "$@"`. GDI then captures the real
   screen, and the window can be moved, resized and maximized. Stop the extra
   Xwayland by its PID after `scripts/ui-session stop`.
 

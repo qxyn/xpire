@@ -5,13 +5,13 @@ checking Yapfast for development is in [building](building.md).
 
 ## The plugin helper
 
-Every release has the plugins feature, and plugins run in `yapfast-plugins`, a
-binary of its own that Yapfast looks for beside its own executable (or where
-`YAPFAST_PLUGINS` says). A package with only `yapfast` starts, and its Plugins
+Every release has the plugins feature, and plugins run in `xpire-plugins`, a
+binary of its own that xpire looks for beside its own executable (or where
+`XPIRE_PLUGINS` says; the old name beside xpire is accepted too). A package with only `xpire` starts, and its Plugins
 page says plugins can't run. Each package ships it: the AppImage copies it into
 `usr/bin` beside the app (`nix/appimage.nix`), `nix/package.nix` installs and
 wraps it, the PKGBUILD installs it into `/usr/bin`, and
-`scripts/package-windows.py` puts `yapfast-plugins.exe` beside `yapfast.exe`,
+`scripts/package-windows.py` puts `xpire-plugins.exe` beside `xpire.exe`,
 refusing to make a package without it. A plain `cargo build` at the root builds
 it, as the workspace's default members include `crates/yapfast-plugin-host`.
 
@@ -82,9 +82,9 @@ nix develop path:./nix#windows --command scripts/build-windows
 nix develop path:./nix#windows-arm64 --command scripts/build-windows
 ```
 
-`target/dist/discord` then holds `Yapfast-VERSION-windows-x64.zip`, the
-per-user installer `Yapfast-VERSION-windows-x64-setup.exe`, and
-`Yapfast-VERSION-windows-arm64.zip`. There's no ARM64 installer: Inno Setup
+`target/dist/discord` then holds `xpire-VERSION-windows-x64.zip`, the
+per-user installer `xpire-VERSION-windows-x64-setup.exe`, and
+`xpire-VERSION-windows-arm64.zip`. There's no ARM64 installer: Inno Setup
 runs under Wine only in the x64 shell, and the ARM64 ZIP is portable only. For
 the Matrix preview, pass `full`, and the files land in `target/dist/full`. The
 [Windows guide](windows-beta.md) has the rest.
@@ -165,7 +165,7 @@ shells, with cargo-xwin's MSVC files and the compiled Rust dependencies
 installer from the x64 ZIP with `scripts/package-windows.py
 --installer-from-zip`, installs it and starts the installed copy with
 `--smoke-test`; an ARM64 Windows runner starts the ARM64 ZIP's
-`yapfast.exe` the same way. The last job checks that every build zipped the
+`xpire.exe` the same way. The last job checks that every build zipped the
 same source snapshot (each zips it with the commit's time on every file, so
 they make the same file), and publishes the AppImages and their `.zsync`
 files, the Arch package, both Windows ZIPs, the installer, the source snapshot,
@@ -280,7 +280,7 @@ About's "Install updates automatically" switch stays greyed out and off.
   until then.
 - **Windows' installer**, when `unins000.exe` is beside the program (the
   installer wrote it) and the folder can be written to. The release's
-  `Yapfast-VERSION-windows-x64-setup.exe` is downloaded to a unique
+  `xpire-VERSION-windows-x64-setup.exe` is downloaded to a unique
   temporary file in `%TEMP%\yapfast-update` and checked the same way. Yapfast quits, and a
   hidden `cmd` runs the installer with `/SILENT /SUPPRESSMSGBOXES /NORESTART
   /CLOSEAPPLICATIONS`, waits for it, starts Yapfast again and deletes the
@@ -388,9 +388,9 @@ made one that runs the same file. On X11 the window also carries the icon
 itself. Notifications name the entry, so the notification server shows the
 same name and icon.
 
-On Windows, `build.rs` compiles `packaging/windows/yapfast.rc` with `llvm-rc`,
+On Windows, `build.rs` compiles `packaging/windows/xpire.rc` with `llvm-rc`,
 or the Windows SDK's `rc.exe` where there is none,
-and links the icon into `yapfast.exe`, for Explorer and shortcuts; the window
+and links the icon into `xpire.exe`, for Explorer and shortcuts; the window
 loads it from there for its title bar and the taskbar, each at the size
 Windows draws it. After changing `assets/icons/app/icon.svg`, run
-`scripts/make-windows-icon` to regenerate `assets/icons/app/yapfast.ico`.
+`scripts/make-windows-icon` to regenerate `assets/icons/app/xpire.ico`.

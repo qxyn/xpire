@@ -351,7 +351,7 @@ fn the_helper_prints_one_json_object() {
         "a plugin the helper can print",
     );
 
-    let output = Command::new(env!("CARGO_BIN_EXE_yapfast-plugins"))
+    let output = Command::new(env!("CARGO_BIN_EXE_xpire-plugins"))
         .arg("fetch")
         .arg(repository.url(""))
         .output()
@@ -390,7 +390,7 @@ fn a_failure_is_one_json_object_and_a_non_zero_status() {
     let repository = Repository::new();
     repository.commit(&[("README.md", b"nothing here")], "no plugin at all");
 
-    let output = Command::new(env!("CARGO_BIN_EXE_yapfast-plugins"))
+    let output = Command::new(env!("CARGO_BIN_EXE_xpire-plugins"))
         .arg("fetch")
         .arg(repository.url(""))
         .output()
@@ -456,7 +456,7 @@ fn verify_entry_checks_the_pinned_bundle_digest_and_syntax() {
     listing["source"] = repository.url("").into();
     let verify = |listing: &serde_json::Value, valid: bool| {
         std::fs::write(&file, listing.to_string()).unwrap();
-        let output = Command::new(env!("CARGO_BIN_EXE_yapfast-plugins"))
+        let output = Command::new(env!("CARGO_BIN_EXE_xpire-plugins"))
             .arg("verify-entry")
             .arg(&file)
             .output()

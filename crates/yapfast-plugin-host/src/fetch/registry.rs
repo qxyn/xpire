@@ -5,7 +5,7 @@
 //! browsing fetches the repository and reads files.
 //!
 //! ```text
-//! yapfast-plugins/
+//! xpire-plugins/
 //!   plugins/com.example.word-filter.json   kind, repo, path, rev, sha256, category, tags
 //!   icons/com.example.word-filter.webp     128×128, ≤ 24 KiB
 //!   index.json                             built by CI
@@ -595,12 +595,12 @@ pub fn run_verify(arguments: Vec<String>) -> i32 {
     let mut file: Option<PathBuf> = None;
     for argument in arguments {
         if argument.starts_with('-') {
-            eprintln!("yapfast-plugins: unknown argument `{argument}`");
+            eprintln!("xpire-plugins: unknown argument `{argument}`");
             return 1;
         }
         if let Some(first) = &file {
             eprintln!(
-                "yapfast-plugins: `verify-entry` takes one file, not `{}` and `{argument}`",
+                "xpire-plugins: `verify-entry` takes one file, not `{}` and `{argument}`",
                 first.display()
             );
             return 1;
@@ -642,11 +642,11 @@ pub fn run_catalog(arguments: Vec<String>) -> i32 {
     let mut url: Option<String> = None;
     for argument in arguments {
         if argument.starts_with('-') {
-            eprintln!("yapfast-plugins: unknown argument `{argument}`");
+            eprintln!("xpire-plugins: unknown argument `{argument}`");
             return 1;
         }
         if let Some(first) = &url {
-            eprintln!("yapfast-plugins: `catalog` takes one URL, not `{first}` and `{argument}`");
+            eprintln!("xpire-plugins: `catalog` takes one URL, not `{first}` and `{argument}`");
             return 1;
         }
         url = Some(argument);
@@ -661,7 +661,7 @@ pub fn run_catalog(arguments: Vec<String>) -> i32 {
     match read_catalog(&url) {
         Ok(fetched) => {
             if let Err(error) = super::print(&fetched.report) {
-                eprintln!("yapfast-plugins: the report couldn't be written: {error}");
+                eprintln!("xpire-plugins: the report couldn't be written: {error}");
                 return 1;
             }
             fetched.keep();

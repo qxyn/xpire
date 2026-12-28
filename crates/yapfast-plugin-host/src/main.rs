@@ -1,4 +1,4 @@
-//! `yapfast-plugins`, the process plugins run in.
+//! `xpire-plugins`, the process plugins run in.
 //!
 //! It exists only while at least one plugin instance does: the parent starts it
 //! on the first activation and it exits when the last instance is evicted, so
@@ -20,14 +20,14 @@ use yapfast_plugin_host::{fetch, host, sandbox};
 
 /// Prints what this build can do, and exits.
 const HELP: &str = "\
-yapfast-plugins — the process xpire runs plugins in
+xpire-plugins — the process xpire runs plugins in
 
 Usage:
-  yapfast-plugins run [--store DIR] [--dev DIR]
-  yapfast-plugins fetch <URL>
-  yapfast-plugins catalog <URL>
-  yapfast-plugins verify-entry <FILE>
-  yapfast-plugins check-manifest <FILE>
+  xpire-plugins run [--store DIR] [--dev DIR]
+  xpire-plugins fetch <URL>
+  xpire-plugins catalog <URL>
+  xpire-plugins verify-entry <FILE>
+  xpire-plugins check-manifest <FILE>
 
 `run` speaks the framed protocol on stdin and stdout and exits when the
 parent closes it or when no plugin instance is left.
@@ -55,7 +55,7 @@ security, and whether the store reads with each token step tried on a copy.
 
 fn main() {
     if let Err(error) = run() {
-        eprintln!("yapfast-plugins: {error:#}");
+        eprintln!("xpire-plugins: {error:#}");
         std::process::exit(1);
     }
 }
@@ -80,7 +80,7 @@ fn run() -> anyhow::Result<()> {
         }
         Some("check-manifest") => {
             let Some(file) = arguments.next().filter(|_| arguments.next().is_none()) else {
-                anyhow::bail!("usage: yapfast-plugins check-manifest <FILE>");
+                anyhow::bail!("usage: xpire-plugins check-manifest <FILE>");
             };
             fetch::check_manifest(Path::new(&file))
         }
@@ -91,6 +91,6 @@ fn run() -> anyhow::Result<()> {
             print!("{HELP}");
             Ok(())
         }
-        Some(other) => anyhow::bail!("unknown subcommand `{other}`; try `yapfast-plugins --help`"),
+        Some(other) => anyhow::bail!("unknown subcommand `{other}`; try `xpire-plugins --help`"),
     }
 }

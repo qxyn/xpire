@@ -2,7 +2,7 @@
 //!
 //! Windows has no call that confines the calling process the way Landlock
 //! does; the strong walls are built by whoever starts the process. The
-//! parent (`yapfast-plugins`' `spawn`) starts the helper inside an
+//! parent (`xpire-plugins`' `spawn`) starts the helper inside an
 //! **AppContainer** (a token that reaches only the files its SID was granted:
 //! the store to read, the cache to write, the helper's own folder to run from;
 //! no network without a capability, and it is given none) and inside a **job
@@ -1137,7 +1137,7 @@ mod live {
         }
     }
 
-    /// `yapfast-plugins sandbox-diag`'s lines: what this token is, what the
+    /// `xpire-plugins sandbox-diag`'s lines: what this token is, what the
     /// cache and the store say about themselves, whether this token could
     /// label the cache, and whether the store reads with each token step on a
     /// copy, privileges removed with and without bypass traverse checking.

@@ -101,6 +101,10 @@ msgstr "（編集済み）"
 msgid "(fake, only on this device)"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "(shrug), (tableflip), (lenny) and friends expand when sent."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "+  Add Connection"
 msgstr "+ 接続を追加"
@@ -281,6 +285,10 @@ msgstr "1分残り"
 msgid "<1 day ago"
 msgstr "<1日前"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "=2+3, /roll 2d6, /b64e, /b64d, /ts and /convert 5 km mi."
+msgstr ""
+
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid ">1y ago"
 msgstr ">1年前"
@@ -351,6 +359,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A message slowmode holds queues instead of staying a draft."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A message with an email or long number asks once before sending."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -1257,6 +1269,10 @@ msgstr "この権限を持つメンバーは、デフォルトでこのチャン
 msgid "Always"
 msgstr "常に表示"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Always trust links"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/mod.rs
 msgid "An animated icon unlocks at boost level 1."
 msgstr "アニメーションアイコンはブーストレベル1で解錠されます。"
@@ -1433,6 +1449,10 @@ msgstr "ファイルを添付"
 msgid "Attach files"
 msgstr "ファイルを添付"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Attachments and embeds are not drawn in messages."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Audio"
 msgstr "音声"
@@ -1464,6 +1484,10 @@ msgstr "自動"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto follows your system's time format."
 msgstr "自動にするとシステムの時刻形式に従います。"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto spoiler"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/channel_settings.rs
 msgid "Automatic"
@@ -1869,6 +1893,10 @@ msgstr "指定チャンネル内を検索"
 msgid "CHANNEL NAME"
 msgstr "チャンネル名"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Channel names show without decorative emoji."
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Channel Permissions"
 msgstr "チャンネルの権限"
@@ -2022,6 +2050,10 @@ msgid "Chosen device"
 msgstr "選択されたデバイス"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clean channel names"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Clean links you send"
 msgstr ""
 
@@ -2076,6 +2108,10 @@ msgstr "新しい内容を確認するためにはクリック"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Clicks, hovers, menus and send. Only while xpire is in front, never in Do Not Disturb."
 msgstr "クリック、ホバー、メニュー、送信。xpireが前面に表示されているときのみ、Do Not Disturbモードでは実行しません。"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clip long messages"
+msgstr ""
 
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/image_viewer.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/profile/editor/mod.rs crates/yapfast-iced/src/profile/name_style.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/sidebar/boosts.rs crates/yapfast-iced/src/thread.rs crates/yapfast-iced-kit/src/dialog.rs
 msgid "Close"
@@ -2141,6 +2177,10 @@ msgstr "色や効果はサーバーでは表示されず、Discord によって�
 msgid "Colours, fonts, shapes and spacing only: no theme animation, effect or motion."
 msgstr "色、フォント、形状、間隔のみ：アニメーション、効果、動きは含まない"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Comma separated. Matching messages are hidden."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "Compact"
 msgstr "コンパクト"
@@ -2155,6 +2195,10 @@ msgstr "完了"
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Composer tools"
 msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
@@ -2801,6 +2845,10 @@ msgstr "{}を削除"
 msgid "Deleted messages kept per conversation"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Deleting a message asks nothing first."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Deleting..."
 msgstr "削除中..."
@@ -2844,6 +2892,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Devices"
 msgstr "デバイス"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Diagnostics"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Didn’t receive a code or it expired? Resend it."
@@ -3334,6 +3386,10 @@ msgid "EVERY COLOUR"
 msgstr "すべての色"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Every message you send is wrapped as a spoiler."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Every message you send notifies nobody."
 msgstr ""
 
@@ -3493,6 +3549,10 @@ msgstr "ファイルはAPNG、JPG、PNG、またはGIFで、512KBまでです"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Files you send are renamed to file plus extension."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Fill the rich presence state line. Turn it on under RPC."
 msgstr ""
 
 #: crates/yapfast-iced/src/window_bar.rs
@@ -3955,6 +4015,10 @@ msgstr "ストリーミングモードで隠されています"
 msgid "Hidden channels use Discord settings' own switch too."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Hidden words"
+msgstr ""
+
 #: crates/yapfast-iced/src/members.rs
 msgid "Hide Activity Cards"
 msgstr "アクティビティカードを非表示"
@@ -3962,6 +4026,10 @@ msgstr "アクティビティカードを非表示"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Hide cursor when sharing"
 msgstr "共有中はカーソルを非表示にする"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide media"
+msgstr ""
 
 #: crates/yapfast-iced/src/header.rs
 msgid "Hide member list"
@@ -3991,6 +4059,10 @@ msgstr "預告を非表示"
 msgid "Hide profile"
 msgstr "プロフィールを非表示"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide rich presence"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Hide Styles"
 msgstr "スタイルを非表示にする"
@@ -3998,6 +4070,10 @@ msgstr "スタイルを非表示にする"
 #: crates/yapfast-iced/src/sidebar/channels.rs
 msgid "Hide Voice Channels"
 msgstr "ボイスチャンネルを非表示"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide words"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "High"
@@ -4511,6 +4587,10 @@ msgstr "マイクに近づいたり離れたときに声を安定させます。
 msgid "Kept on this device across restarts. Sends when xpire is running."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Kept on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Keybinds"
 msgstr "キー割り当て"
@@ -4700,6 +4780,10 @@ msgid "Links"
 msgstr "リンク"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Links open without the leaving question."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."
 msgstr ""
 
@@ -4858,6 +4942,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
 msgstr "長いメッセージやコードは最初の行を表示し、さらに表示するには「表示する」をタップ"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Long messages fold until opened."
+msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Longer slowmode"
@@ -5191,6 +5279,10 @@ msgstr "メッセージ {}"
 msgid "Messages"
 msgstr "メッセージ"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Messages containing your words below are hidden."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages from server members without a role will be filtered for sensitive image-based media."
 msgstr "ロールのないサーバーメンバーからのメッセージは、センシティブな画像ベースのメディアに対してフィルターされます。"
@@ -5431,6 +5523,10 @@ msgstr ""
 msgid "Nameplate"
 msgstr "ネームプレート"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Names draw in soft pastel shades."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Neon"
 msgstr "ネオン"
@@ -5482,6 +5578,10 @@ msgstr "新しいメッセージ"
 #: crates/yapfast-iced/src/forum.rs
 msgid "New Post"
 msgstr "新しい投稿"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "New replies start with the ping off."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "New theme"
@@ -5871,6 +5971,10 @@ msgstr "{} に関するノート"
 msgid "Note: Members with the \"Mention @everyone, @here, and All Roles\" permission will always be able to ping this role."
 msgstr "注: 「@everyone、@here、全てのロールにメンション」権限のあるメンバーは、いつでもこのロールにpingできます。"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Notes"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Nothing"
 msgstr "通知しない"
@@ -5930,6 +6034,10 @@ msgstr "通知"
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Notifications disabled"
 msgstr "通知が無効です"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Notifications say only that something came, never what."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Number keys for quick reactions"
@@ -6267,6 +6375,10 @@ msgstr "貼り付け"
 msgid "Paste an invite link or code to join a server you were invited to."
 msgstr "サーバーへの招待リンクまたはコードを貼り付けてください。"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Pastel name colors"
+msgstr ""
+
 #: crates/yapfast-iced/src/playback.rs
 msgid "Pause"
 msgstr "ポーズ"
@@ -6452,6 +6564,10 @@ msgstr "数字、文字、アンダーバー（_）、ピリオドのみを使�
 msgid "Plugins"
 msgstr "プラグイン"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Polish wording"
+msgstr ""
+
 #: crates/yapfast-iced/src/polls.rs
 msgid "Poll closed"
 msgstr "投票終了"
@@ -6587,6 +6703,10 @@ msgstr "プライベートカテゴリー"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Private Channel"
 msgstr "プライベートチャンネル"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Private notifications"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/body.rs
 msgid "Private Profile"
@@ -6908,6 +7028,10 @@ msgstr "グループから削除"
 msgid "Remove From Top"
 msgstr "背面に表示"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Remove hidden characters"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/profile.rs crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "Remove Icon"
 msgstr "アイコンを削除"
@@ -6983,6 +7107,10 @@ msgstr "インストール"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Replace server previews in closed folders with a single coloured icon."
 msgstr "閉じたフォルダ内のサーバープレビューを、単一の色のアイコンに変更する"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Replies don't ping by default"
+msgstr ""
 
 #: crates/yapfast-iced/src/menus.rs crates/yapfast-iced/src/message/hover_bar.rs
 msgid "Reply"
@@ -7067,6 +7195,10 @@ msgstr "保存されたセッションを再試行"
 #: crates/yapfast-iced/src/call/popout.rs
 msgid "Return to xpire"
 msgstr "xpire に戻る"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Reveal all spoilers"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Revert"
@@ -7484,6 +7616,10 @@ msgstr "センシティブなコンテンツに対するフィルター"
 msgid "Sent excessive DMs to non-friend server members in last 24 hrs"
 msgstr "過去24時間に、フレンドでないサーバーメンバーに過剰な数のDMを送信した"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Sent messages start capitalised and end with a full stop."
+msgstr ""
+
 #: crates/yapfast-iced/src/friends/requests.rs
 msgid "Sent you a friend request"
 msgstr "友達申請を送りました"
@@ -7579,6 +7715,10 @@ msgstr "サーバー名"
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server nickname"
 msgstr "サーバーニックネーム"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Server notes"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/profile.rs
 msgid "Server Profile"
@@ -7900,6 +8040,10 @@ msgstr ""
 msgid "Skip"
 msgstr "スキップ"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Skip delete confirmation"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "Skip this version"
 msgstr "今回のバージョンをスキップ"
@@ -8100,6 +8244,10 @@ msgstr "Discordの長いメッセージを分割する"
 msgid "SPOILER"
 msgstr "ネタバレ"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Spoiler covers start revealed."
+msgstr ""
+
 #: src/build_info.rs
 msgid "Stable"
 msgstr "ステーブル版"
@@ -8179,6 +8327,10 @@ msgstr "カメラを開始中..."
 #: crates/yapfast-iced/src/call/stage/layout.rs
 msgid "Starting your stream..."
 msgstr "ストリーミングを開始中..."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Status presets"
+msgstr ""
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Stay focused on a conversation with a thread - a temporary text channel."
@@ -8447,6 +8599,10 @@ msgstr "テキストチャンネル権限"
 #: crates/yapfast-iced/src/sidebar/rows.rs crates/yapfast-iced/src/sidebar/tree.rs
 msgid "TEXT CHANNELS"
 msgstr "テキストチャンネル"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Text shortcuts"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "Text size in chat"
@@ -9884,6 +10040,10 @@ msgstr "ボットの検索結果を除外したいですか？"
 msgid "Wants to message you"
 msgstr "メッセージを送りたいと願っています"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Warn before sending personal info"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/activity.rs
 msgid "Watch"
 msgstr "視聴する"
@@ -10043,6 +10203,10 @@ msgstr "通知を受け取ったとき、xpire に戻るまで続きます。"
 #: crates/yapfast-iced/src/active_now.rs
 msgid "with {}"
 msgstr "{} で"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "word, another word"
+msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
 msgid "Would you like to sync {0} permissions with {1}?"
@@ -10377,6 +10541,10 @@ msgstr "サーバーに参加するよう招待されました"
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "招待されましたが"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your custom rich presence is not sent."
+msgstr ""
+
 #: src/keybinds.rs
 msgid "Your desktop doesn't offer xpire global shortcuts"
 msgstr "あなたのデスクトップは xpire のグローバルショートカットを提供していません"
@@ -10472,6 +10640,10 @@ msgstr "あなたのワンズリストはプライベートです：みるだけ
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "YouTube (Integration)"
 msgstr "YouTube（連携）"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Zero-width and direction-control characters come out of sent messages."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Zoom in"

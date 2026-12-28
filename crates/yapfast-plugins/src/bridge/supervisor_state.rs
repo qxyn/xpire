@@ -618,7 +618,7 @@ mod own_memory_tests {
 
     #[test]
     fn the_helpers_memory_is_its_anonymous_pages_and_its_swap() {
-        let status = "Name:\tyapfast-plugins\nVmRSS:\t   21504 kB\nRssAnon:\t   10752 kB\nRssFile:\t   10752 kB\nVmSwap:\t     256 kB\n";
+        let status = "Name:\txpire-plugins\nVmRSS:\t   21504 kB\nRssAnon:\t   10752 kB\nRssFile:\t   10752 kB\nVmSwap:\t     256 kB\n";
         assert_eq!(own_memory(status), Some((10752 + 256) * 1024));
     }
 

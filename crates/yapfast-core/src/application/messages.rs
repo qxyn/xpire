@@ -79,6 +79,9 @@ impl Application {
     }
 
     pub(super) fn request_delete(&mut self, item: String) -> Vec<Effect> {
+        if self.state.xpire2.skip_delete_confirm {
+            return self.delete_now(item);
+        }
         if self
             .state
             .message(&item)

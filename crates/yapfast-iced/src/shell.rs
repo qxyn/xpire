@@ -1121,8 +1121,12 @@ impl App {
         }
         // The question before leaving takes the keys, as a masked link's does.
         if let Some(link) = self.client.take_leaving() {
-            self.leaving = Some(link);
-            tasks.push(iced::widget::operation::focus(crate::app::NOBODY));
+            if self.layout.prefs.xpire2.trust_links {
+                crate::browser::open(&link);
+            } else {
+                self.leaving = Some(link);
+                tasks.push(iced::widget::operation::focus(crate::app::NOBODY));
+            }
         }
         if self.shell.pending_link.is_some() && self.shell.window.is_some() {
             tasks.push(self.open_pending_link());
@@ -1171,6 +1175,16 @@ impl App {
             && self.shell.notifier.is_some()
         {
             let mut text = prefs.notification_text.unwrap_or(true);
+            if prefs.xpire2.private_notifications {
+                text = false;
+                alert.title = if alert.call {
+                    "Incoming call".into()
+                } else {
+                    "New message".into()
+                };
+                alert.body.clear();
+                alert.picture = None;
+            }
             if anonymous {
                 text = false;
                 let title = if alert.call {

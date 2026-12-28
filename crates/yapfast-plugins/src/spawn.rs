@@ -1,4 +1,4 @@
-//! Starting the `yapfast-plugins` helper, and starting it again after a crash.
+//! Starting the `xpire-plugins` helper, and starting it again after a crash.
 //!
 //! The helper is disposable. It is started the first time a plugin has
 //! something to do and ends with the last instance, so a Yapfast whose plugins
@@ -38,8 +38,16 @@ use std::time::{Duration, Instant};
 use anyhow::{Context, Result, bail};
 use yapfast_plugin_api::limits;
 
-/// The helper's file name, beside the running Yapfast.
+/// The helper's file name, beside the running xpire.
 const PROGRAM: &str = if cfg!(windows) {
+    "xpire-plugins.exe"
+} else {
+    "xpire-plugins"
+};
+
+/// The helper's name before it was renamed, still accepted beside xpire so
+/// an install that only replaced the app keeps its plugins.
+const OLD_PROGRAM: &str = if cfg!(windows) {
     "yapfast-plugins.exe"
 } else {
     "yapfast-plugins"
@@ -679,7 +687,7 @@ pub const WINDOWS_ENVIRONMENT: &[&str] = &[
 /// Starts `program` with `arguments` and exactly `environment`, its stdin and
 /// stdout as pipes, confined as this platform's parent can.
 ///
-/// Public so a Windows test can run `yapfast-plugins sandbox-check` through
+/// Public so a Windows test can run `xpire-plugins sandbox-check` through
 /// the same walls the real helper gets.
 pub fn launch(
     program: &Path,
@@ -874,26 +882,31 @@ pub fn command(program: &Path) -> Command {
 
 /// Where the helper should be, whether or not it is there.
 ///
-/// `YAPFAST_PLUGINS` names it outright, which is how a build of the helper in a
-/// target directory is tried without installing it. Otherwise it sits beside
-/// the running Yapfast, which is where a package puts it, and keeps it the same
-/// version as the window it talks to.
+/// `XPIRE_PLUGINS` (or its old name `YAPFAST_PLUGINS`) names it outright,
+/// which is how a build of the helper in a target directory is tried without
+/// installing it. Otherwise it sits beside the running xpire, which is where
+/// a package puts it, and keeps it the same version as the window it talks
+/// to; the helper's old name beside xpire is accepted too.
 pub fn program() -> Result<PathBuf> {
-    if let Some(program) = std::env::var_os("YAPFAST_PLUGINS") {
-        let program = PathBuf::from(program);
-        if !program.is_file() {
-            bail!(
-                "YAPFAST_PLUGINS names {}, which isn't a file",
-                program.display()
-            );
+    for variable in ["XPIRE_PLUGINS", "YAPFAST_PLUGINS"] {
+        if let Some(program) = std::env::var_os(variable) {
+            let program = PathBuf::from(program);
+            if !program.is_file() {
+                bail!("{variable} names {}, which isn't a file", program.display());
+            }
+            return Ok(program);
         }
-        return Ok(program);
     }
-    let beside = running_dir()?.join(PROGRAM);
-    if !beside.is_file() {
-        bail!("{} isn't installed, so plugins can't run", beside.display());
+    let directory = running_dir()?;
+    let beside = directory.join(PROGRAM);
+    if beside.is_file() {
+        return Ok(beside);
     }
-    Ok(beside)
+    let old = directory.join(OLD_PROGRAM);
+    if old.is_file() {
+        return Ok(old);
+    }
+    bail!("{} isn't installed, so plugins can't run", beside.display())
 }
 
 /// The directory the running Yapfast was started from.

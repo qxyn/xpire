@@ -949,6 +949,7 @@ impl App {
             rgb(self.theme.muted),
         );
         let revealed = &self.timeline.revealed;
+        let reveal_all = self.client.state().xpire2.reveal_spoilers;
         let prefs = &self.layout.prefs;
         let clock = timeline::Clock {
             twelve_hour: prefs.twelve_hour(),
@@ -973,7 +974,9 @@ impl App {
                     mention,
                     ink,
                     muted,
-                    |spoiler| revealed.contains(&format!("{}/{spoiler}", message.item)),
+                    |spoiler| {
+                        reveal_all || revealed.contains(&format!("{}/{spoiler}", message.item))
+                    },
                     colours,
                     decor,
                 ))

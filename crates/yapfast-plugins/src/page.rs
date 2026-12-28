@@ -108,7 +108,7 @@ impl View {
     }
 }
 
-/// The `yapfast-plugins` helper process, which runs while any plugin
+/// The `xpire-plugins` helper process, which runs while any plugin
 /// instance lives.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub enum Helper {

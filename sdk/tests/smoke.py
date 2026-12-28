@@ -9,7 +9,7 @@ import tempfile
 
 SDK = Path(__file__).resolve().parents[1]
 ROOT = SDK.parent
-WORKER = ROOT / "target/fast/yapfast-plugins"
+WORKER = ROOT / "target/fast/xpire-plugins"
 sys.path.insert(0, str(ROOT / "testing"))
 from measure_plugins import Helper, REQUEST, REPLY
 

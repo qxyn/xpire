@@ -1,9 +1,9 @@
-// Yapfast's icon, which Explorer shows for yapfast.exe and its shortcuts, and the
+// xpire's icon, which Explorer shows for xpire.exe and its shortcuts, and the
 // window loads by its number (src/icon.rs). scripts/make-windows-icon draws it.
 1 ICON "../../assets/icons/app/xpire.ico"
 
 // RT_MANIFEST, CREATEPROCESS_MANIFEST_RESOURCE_ID.
-1 24 "yapfast.manifest"
+1 24 "xpire.manifest"
 
 // Windows displays FileDescription in the Task Manager Processes tab.
 1 VERSIONINFO

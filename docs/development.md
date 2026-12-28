@@ -22,7 +22,7 @@ cargo run --locked --profile fast
 ```
 
 On both platforms, `cargo run` starts the desktop app and uses Cargo to
-build or refresh the separate `yapfast-plugins` helper in the same profile.
+build or refresh the separate `xpire-plugins` helper in the same profile.
 Passing `-- --no-plugins` skips that step, as does setting `YAPFAST_PLUGINS`
 to a helper you built separately. A plain `cargo build` builds both binaries.
 

@@ -101,6 +101,10 @@ msgstr "（已编辑）"
 msgid "(fake, only on this device)"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "(shrug), (tableflip), (lenny) and friends expand when sent."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "+  Add Connection"
 msgstr "+ 添加连接"
@@ -281,6 +285,10 @@ msgstr "还剩1分钟"
 msgid "<1 day ago"
 msgstr "<1 天前"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "=2+3, /roll 2d6, /b64e, /b64d, /ts and /convert 5 km mi."
+msgstr ""
+
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid ">1y ago"
 msgstr ">1 年前"
@@ -351,6 +359,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "A message slowmode holds queues instead of staying a draft."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "A message with an email or long number asks once before sending."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -1257,6 +1269,10 @@ msgstr "默认允许成员查看此频道。为 @everyone 关闭此权限则会�
 msgid "Always"
 msgstr "总是"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Always trust links"
+msgstr ""
+
 #: crates/yapfast-core/src/application/server_settings/mod.rs
 msgid "An animated icon unlocks at boost level 1."
 msgstr "角色图标在提升至1级时解锁动画。"
@@ -1433,6 +1449,10 @@ msgstr "添加附件"
 msgid "Attach files"
 msgstr "添加附件"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Attachments and embeds are not drawn in messages."
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/share.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Audio"
 msgstr "音频"
@@ -1464,6 +1484,10 @@ msgstr "自动"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto follows your system's time format."
 msgstr "自动模式使用系统时间格式。"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto spoiler"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/channel_settings.rs
 msgid "Automatic"
@@ -1869,6 +1893,10 @@ msgstr "频道"
 msgid "CHANNEL NAME"
 msgstr "频道名称"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Channel names show without decorative emoji."
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Channel Permissions"
 msgstr "频道权限"
@@ -2022,6 +2050,10 @@ msgid "Chosen device"
 msgstr "选择的设备"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clean channel names"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Clean links you send"
 msgstr ""
 
@@ -2076,6 +2108,10 @@ msgstr "点击查看最新动态"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Clicks, hovers, menus and send. Only while xpire is in front, never in Do Not Disturb."
 msgstr "点击、悬停、菜单和发送。仅在xpire处于前台时有效，不会在勿扰模式下生效"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Clip long messages"
+msgstr ""
 
 #: crates/yapfast-iced/src/bot_modal.rs crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/header_popovers.rs crates/yapfast-iced/src/image_viewer.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/profile/editor/mod.rs crates/yapfast-iced/src/profile/name_style.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/sidebar/boosts.rs crates/yapfast-iced/src/thread.rs crates/yapfast-iced-kit/src/dialog.rs
 msgid "Close"
@@ -2141,6 +2177,10 @@ msgstr "颜色和效果在服务器中不会显示，且在 Discord 中可能显
 msgid "Colours, fonts, shapes and spacing only: no theme animation, effect or motion."
 msgstr "颜色、字体、形状和间距：不包含主题动画、特效或运动"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Comma separated. Matching messages are hidden."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "Compact"
 msgstr "紧凑"
@@ -2155,6 +2195,10 @@ msgstr "完成"
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Composer tools"
 msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
@@ -2801,6 +2845,10 @@ msgstr "删除 {}"
 msgid "Deleted messages kept per conversation"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Deleting a message asks nothing first."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Deleting..."
 msgstr "正在删除..."
@@ -2844,6 +2892,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Devices"
 msgstr "设备"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Diagnostics"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "Didn’t receive a code or it expired? Resend it."
@@ -3334,6 +3386,10 @@ msgid "EVERY COLOUR"
 msgstr "所有颜色"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Every message you send is wrapped as a spoiler."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Every message you send notifies nobody."
 msgstr ""
 
@@ -3493,6 +3549,10 @@ msgstr "文件格式应为 APNG、JPG、PNG 或 GIF（最大 512 KB）"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Files you send are renamed to file plus extension."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Fill the rich presence state line. Turn it on under RPC."
 msgstr ""
 
 #: crates/yapfast-iced/src/window_bar.rs
@@ -3955,6 +4015,10 @@ msgstr "流媒体模式隐藏"
 msgid "Hidden channels use Discord settings' own switch too."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Hidden words"
+msgstr ""
+
 #: crates/yapfast-iced/src/members.rs
 msgid "Hide Activity Cards"
 msgstr "隐藏活动卡"
@@ -3962,6 +4026,10 @@ msgstr "隐藏活动卡"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Hide cursor when sharing"
 msgstr "共享时隐藏光标"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide media"
+msgstr ""
 
 #: crates/yapfast-iced/src/header.rs
 msgid "Hide member list"
@@ -3991,6 +4059,10 @@ msgstr "隐藏预览"
 msgid "Hide profile"
 msgstr "隐藏资料"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide rich presence"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/styles.rs
 msgid "Hide Styles"
 msgstr "隐藏样式"
@@ -3998,6 +4070,10 @@ msgstr "隐藏样式"
 #: crates/yapfast-iced/src/sidebar/channels.rs
 msgid "Hide Voice Channels"
 msgstr "隐藏语音频道"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Hide words"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "High"
@@ -4511,6 +4587,10 @@ msgstr "保持你的声音稳定，无论你靠近还是远离麦克风。"
 msgid "Kept on this device across restarts. Sends when xpire is running."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Kept on this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/mod.rs
 msgid "Keybinds"
 msgstr "快捷键"
@@ -4700,6 +4780,10 @@ msgid "Links"
 msgstr "链接"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Links open without the leaving question."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Links quoted as code go as written, and parameters that may sign or expire a link are never taken out. The same switch as Messages' tracking one."
 msgstr ""
 
@@ -4858,6 +4942,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Long messages and code show their first lines, with Show more to see the rest."
 msgstr "长消息和代码仅显示前几行，点击“显示更多”查看其余内容"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Long messages fold until opened."
+msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Longer slowmode"
@@ -5191,6 +5279,10 @@ msgstr "消息 {}"
 msgid "Messages"
 msgstr "消息"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Messages containing your words below are hidden."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages from server members without a role will be filtered for sensitive image-based media."
 msgstr "对无身份组的服务器成员发送的消息进行图片类敏感媒体内容过滤。"
@@ -5431,6 +5523,10 @@ msgstr ""
 msgid "Nameplate"
 msgstr "铭牌"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Names draw in soft pastel shades."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/name_style.rs
 msgid "Neon"
 msgstr "氖光"
@@ -5482,6 +5578,10 @@ msgstr "新消息"
 #: crates/yapfast-iced/src/forum.rs
 msgid "New Post"
 msgstr "新帖"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "New replies start with the ping off."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "New theme"
@@ -5871,6 +5971,10 @@ msgstr "关于 {} 的备注"
 msgid "Note: Members with the \"Mention @everyone, @here, and All Roles\" permission will always be able to ping this role."
 msgstr "请注意：拥有“提及@everyone，@here和所有身份组”权限的成员总是能够提及该身份组。"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Notes"
+msgstr ""
+
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Nothing"
 msgstr "无通知"
@@ -5930,6 +6034,10 @@ msgstr "通知"
 #: crates/yapfast-iced/src/unreads.rs
 msgid "Notifications disabled"
 msgstr "通知已关闭"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Notifications say only that something came, never what."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Number keys for quick reactions"
@@ -6267,6 +6375,10 @@ msgstr "粘贴"
 msgid "Paste an invite link or code to join a server you were invited to."
 msgstr "粘贴一个邀请链接或代码以加入你被邀请的服务器"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Pastel name colors"
+msgstr ""
+
 #: crates/yapfast-iced/src/playback.rs
 msgid "Pause"
 msgstr "暂停"
@@ -6452,6 +6564,10 @@ msgstr "只能使用数字、字母、下划线（_）或者英文句号。"
 msgid "Plugins"
 msgstr "插件"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Polish wording"
+msgstr ""
+
 #: crates/yapfast-iced/src/polls.rs
 msgid "Poll closed"
 msgstr "投票已关闭"
@@ -6587,6 +6703,10 @@ msgstr "私密类别"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "Private Channel"
 msgstr "私密频道"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Private notifications"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/body.rs
 msgid "Private Profile"
@@ -6908,6 +7028,10 @@ msgstr "从群组中删除"
 msgid "Remove From Top"
 msgstr "移除置顶"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Remove hidden characters"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/server_settings/profile.rs crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "Remove Icon"
 msgstr "删除图标"
@@ -6983,6 +7107,10 @@ msgstr "替换"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Replace server previews in closed folders with a single coloured icon."
 msgstr "在关闭的文件夹中用单个颜色图标替代服务器预览"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Replies don't ping by default"
+msgstr ""
 
 #: crates/yapfast-iced/src/menus.rs crates/yapfast-iced/src/message/hover_bar.rs
 msgid "Reply"
@@ -7067,6 +7195,10 @@ msgstr "重试已保存的会话"
 #: crates/yapfast-iced/src/call/popout.rs
 msgid "Return to xpire"
 msgstr "返回 xpire"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Reveal all spoilers"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Revert"
@@ -7484,6 +7616,10 @@ msgstr "敏感内容过滤器"
 msgid "Sent excessive DMs to non-friend server members in last 24 hrs"
 msgstr "在过去 24 小时内向服务器成员（非好友）发送过量私信"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Sent messages start capitalised and end with a full stop."
+msgstr ""
+
 #: crates/yapfast-iced/src/friends/requests.rs
 msgid "Sent you a friend request"
 msgstr "已向你发送好友请求"
@@ -7579,6 +7715,10 @@ msgstr "服务器名称"
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Server nickname"
 msgstr "服务器昵称"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Server notes"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs crates/yapfast-iced/src/server_settings/profile.rs
 msgid "Server Profile"
@@ -7900,6 +8040,10 @@ msgstr ""
 msgid "Skip"
 msgstr "跳过"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Skip delete confirmation"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/updates.rs
 msgid "Skip this version"
 msgstr "跳过此版本"
@@ -8100,6 +8244,10 @@ msgstr "拆分过长的 Discord 消息"
 msgid "SPOILER"
 msgstr "警告内容"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Spoiler covers start revealed."
+msgstr ""
+
 #: src/build_info.rs
 msgid "Stable"
 msgstr "稳定版"
@@ -8179,6 +8327,10 @@ msgstr "正在启动摄像头..."
 #: crates/yapfast-iced/src/call/stage/layout.rs
 msgid "Starting your stream..."
 msgstr "正在开始直播..."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Status presets"
+msgstr ""
 
 #: crates/yapfast-iced/src/header_popovers.rs
 msgid "Stay focused on a conversation with a thread - a temporary text channel."
@@ -8447,6 +8599,10 @@ msgstr "文字频道权限"
 #: crates/yapfast-iced/src/sidebar/rows.rs crates/yapfast-iced/src/sidebar/tree.rs
 msgid "TEXT CHANNELS"
 msgstr "文字频道"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Text shortcuts"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/accessibility.rs
 msgid "Text size in chat"
@@ -9884,6 +10040,10 @@ msgstr "要过滤掉机器人生成的搜索结果吗？"
 msgid "Wants to message you"
 msgstr "想给你发消息"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Warn before sending personal info"
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/activity.rs
 msgid "Watch"
 msgstr "观看"
@@ -10043,6 +10203,10 @@ msgstr "有通知时，直到你返回 xpire。"
 #: crates/yapfast-iced/src/active_now.rs
 msgid "with {}"
 msgstr "与 {}"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "word, another word"
+msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
 msgid "Would you like to sync {0} permissions with {1}?"
@@ -10377,6 +10541,10 @@ msgstr "您已被邀请加入一个服务器"
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "您已被邀请，但"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your custom rich presence is not sent."
+msgstr ""
+
 #: src/keybinds.rs
 msgid "Your desktop doesn't offer xpire global shortcuts"
 msgstr "你的桌面不支持 xpire 的全局快捷键"
@@ -10472,6 +10640,10 @@ msgstr "你的愿望清单是私密的：只有你能看到它。"
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "YouTube (Integration)"
 msgstr "YouTube（集成）"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Zero-width and direction-control characters come out of sent messages."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Zoom in"

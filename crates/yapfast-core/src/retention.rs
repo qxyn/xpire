@@ -670,7 +670,7 @@ mod tests {
         let dir = folder.path().join("xpire-retained");
         {
             let mut kept = Kept::new(dir.clone());
-            let rows = vec![
+            let rows = [
                 at("d:1", 10, true),
                 at("n:99", 20, true),
                 at("d:2", 30, true),

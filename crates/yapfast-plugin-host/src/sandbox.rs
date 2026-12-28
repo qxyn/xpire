@@ -464,7 +464,7 @@ pub fn diagnose(path: &Path, error: &std::io::Error) -> String {
     }
 }
 
-/// `yapfast-plugins sandbox-diag STORE CACHE`, Windows only: prints, one
+/// `xpire-plugins sandbox-diag STORE CACHE`, Windows only: prints, one
 /// `key=value` line each, the token this process holds, the cache's and the
 /// store's security, whether this token could label the cache
 /// (`WRITE_OWNER`) or grant on it (`WRITE_DAC`), and whether the store reads
@@ -473,7 +473,7 @@ pub fn diagnose(path: &Path, error: &std::io::Error) -> String {
 /// it from an ordinary (not elevated) terminal, as Yapfast runs.
 pub fn diag(arguments: Vec<String>) -> i32 {
     let [store, cache] = arguments.as_slice() else {
-        eprintln!("usage: yapfast-plugins sandbox-diag STORE CACHE");
+        eprintln!("usage: xpire-plugins sandbox-diag STORE CACHE");
         return 2;
     };
     #[cfg(windows)]
@@ -491,13 +491,13 @@ pub fn diag(arguments: Vec<String>) -> i32 {
     }
 }
 
-/// `yapfast-plugins selftest LEVEL STORE CACHE`: the parent's check, before it
+/// `xpire-plugins selftest LEVEL STORE CACHE`: the parent's check, before it
 /// starts the helper for real, that a helper sandboxed at `LEVEL` can still do
 /// the one thing it is for: read the plugin store. Prints `store=ok`, or
 /// `store=` and why, and the lines `sandbox-check` prints about what applied.
 pub fn selftest(arguments: Vec<String>) -> i32 {
     let [level, store, cache] = arguments.as_slice() else {
-        eprintln!("usage: yapfast-plugins selftest LEVEL STORE CACHE");
+        eprintln!("usage: xpire-plugins selftest LEVEL STORE CACHE");
         return 2;
     };
     let paths = Paths {
@@ -536,7 +536,7 @@ pub fn canary(store: &Path) -> Result<(), (std::io::Error, PathBuf)> {
         .map_err(|error| (error, store.to_path_buf()))
 }
 
-/// `yapfast-plugins sandbox-check STORE CACHE OUTSIDE [SEND_TO]`: applies the
+/// `xpire-plugins sandbox-check STORE CACHE OUTSIDE [SEND_TO]`: applies the
 /// sandbox as `run` would and reports, one `key=value` line each, whether the
 /// store can be read, the cache written, `OUTSIDE` read, a socket opened and
 /// used, a program started, and a thread made. `SEND_TO` (default
@@ -555,9 +555,7 @@ pub fn check(arguments: Vec<String>) -> i32 {
             (store, cache, outside, send_to.as_str(), Some(script))
         }
         _ => {
-            eprintln!(
-                "usage: yapfast-plugins sandbox-check STORE CACHE OUTSIDE [SEND_TO [SCRIPT]]"
-            );
+            eprintln!("usage: xpire-plugins sandbox-check STORE CACHE OUTSIDE [SEND_TO [SCRIPT]]");
             return 2;
         }
     };

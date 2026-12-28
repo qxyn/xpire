@@ -12,7 +12,7 @@
 //! ```
 //!
 //! Browsing fetches that repository through the same machinery a URL install
-//! uses — `yapfast-plugins catalog`, which runs for seconds in a process of its
+//! uses — `xpire-plugins catalog`, which runs for seconds in a process of its
 //! own and prints what it read. Everything after the fetch happens here, on
 //! plain JSON and bytes, so what a registry is allowed to contain is checked
 //! where it can be tested without a repository ([`Catalog::read`]).
@@ -818,7 +818,7 @@ fn check_icon(path: &str, bytes: &[u8]) -> Result<(), Refusal> {
     }
 }
 
-/// What the helper prints for `yapfast-plugins catalog`, one JSON object tagged
+/// What the helper prints for `xpire-plugins catalog`, one JSON object tagged
 /// by `kind`; see `yapfast-plugin-host`'s `fetch` module for the other side.
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]

@@ -10,7 +10,7 @@ interface, and what a running plugin draws in it
 
 Installing a plugin from a repository is what ships: Settings → Plugins has a
 marketplace, and **Add plugin** installs from a link. The page's request turns into
-`yapfast-plugins fetch`, which is the helper's other subcommand, and what it
+`xpire-plugins fetch`, which is the helper's other subcommand, and what it
 reads is reviewed, installed and turned on
 ([the marketplace](marketplace.md)). Add plugin also installs a local
 plugin from its `.js` file through the system's file picker, or loads a local

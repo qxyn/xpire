@@ -56,7 +56,7 @@ impl Options {
                     let path = arguments.next().context("`--dev` needs a directory")?;
                     options.dev = Some(PathBuf::from(path));
                 }
-                other => bail!("unknown argument `{other}`; try `yapfast-plugins --help`"),
+                other => bail!("unknown argument `{other}`; try `xpire-plugins --help`"),
             }
         }
         Ok(options)

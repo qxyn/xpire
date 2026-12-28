@@ -31,7 +31,7 @@ test-fixtures = []
 # The plugin system's state: manifests, the changes they make to the
 # interface and their settings (docs/plugins/interface.md), the registry of
 # what is enabled, the permissions and network gate in front of it, and the
-# bridge to the `yapfast-plugins` helper. Every build Yapfast ships carries
+# bridge to the `xpire-plugins` helper. Every build Yapfast ships carries
 # it: `yapfast` defaults to `plugins`, and `yapfast-plugin-host` is a default
 # member only because of it. What the feature buys is the choice of leaving
 # that state out, as `--no-plugins` does for one run: without it there is no

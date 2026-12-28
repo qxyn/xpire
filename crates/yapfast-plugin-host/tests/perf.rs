@@ -428,7 +428,7 @@ impl Helper {
         // A copy of the binary can be named, so a measurement isn't of whatever
         // another build left in a shared target directory.
         let binary = std::env::var_os("YAPFAST_PLUGINS")
-            .unwrap_or_else(|| env!("CARGO_BIN_EXE_yapfast-plugins").into());
+            .unwrap_or_else(|| env!("CARGO_BIN_EXE_xpire-plugins").into());
         let mut child = Command::new(binary)
             .arg("run")
             // As the parent starts it: with the store named, so the OS sandbox

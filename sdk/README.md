@@ -123,6 +123,6 @@ test("the signature uses the current setting", () => {
 | `bun run build` | Checks types and writes a minified script, manifest and declared assets to dist for TypeScript |
 | `bun run check` | Builds, validates the manifest with the Rust installer parser and activates the script in a local QuickJS worker |
 
-For **check**, put the matching API 2 `yapfast-plugins` executable on PATH or set `YAPFAST_PLUGINS` to its absolute path. It must support the `check-manifest` subcommand. The worker gets default settings and no live account. Unavailable parent services reply `"unsupported"`. Test actions needing the application in a disposable development profile. A successful activation does not exercise every callback.
+For **check**, put the matching API 2 `xpire-plugins` executable on PATH or set `YAPFAST_PLUGINS` to its absolute path. It must support the `check-manifest` subcommand. The worker gets default settings and no live account. Unavailable parent services reply `"unsupported"`. Test actions needing the application in a disposable development profile. A successful activation does not exercise every callback.
 
 **Build only trusted source projects.** The TypeScript build imports the author's module in Bun to read the definition. Top-level code and dependencies run with your developer account's privileges. Keep side effects inside callbacks. Use Yapfast's install flow for third-party bundles. Review the generated manifest before distribution. No CLI command publishes a package.

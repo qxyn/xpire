@@ -331,7 +331,7 @@ fn helper_pid() -> u32 {
             continue;
         };
         let parent = rest.split_whitespace().nth(1).unwrap_or_default();
-        if parent == me && name.ends_with("(yapfast-plugins") {
+        if parent == me && name.ends_with("(xpire-plugins") {
             return pid;
         }
     }

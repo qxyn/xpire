@@ -16,8 +16,8 @@ function frame(kind: number, id: number, data: object) {
 }
 
 export async function check({ dir, meta }: Awaited<ReturnType<typeof build>>) {
-    const binary = process.env.YAPFAST_PLUGINS || Bun.which("yapfast-plugins");
-    if (!binary) throw Error("Set YAPFAST_PLUGINS to the API 2 yapfast-plugins executable");
+    const binary = process.env.YAPFAST_PLUGINS || Bun.which("xpire-plugins") || Bun.which("yapfast-plugins");
+    if (!binary) throw Error("Set YAPFAST_PLUGINS to the API 2 xpire-plugins executable");
     const validation = Bun.spawnSync([binary, "check-manifest", join(dir, "yapfast-plugin.json")], { timeout: 5000 });
     if (!validation.success) throw Error(validation.stderr.toString() || "Manifest validation failed");
     const script = join(dir, meta.script);

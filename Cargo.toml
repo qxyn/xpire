@@ -64,7 +64,7 @@ discord = ["yapfast-core/discord", "yapfast-core/default"]
 # window.
 desktop = ["discord", "dep:yapfast-iced", "dep:raw-window-handle", "dep:resvg", "dep:ksni", "dep:zbus", "dep:windows-sys", "dep:windows", "dep:reqwest", "dep:rustls", "dep:sha2", "dep:minisign-verify", "dep:wayland-client", "dep:wayland-backend", "dep:wayland-protocols", "dep:arboard", "dep:image", "dep:tempfile", "dep:wl-clipboard-rs", "dep:smithay-clipboard", "dep:x11rb", "dep:futures-util", "dep:winit"]
 # The plugin system, on by default: the registry, the permissions and the
-# network gate, the bridge to the `yapfast-plugins` helper, and the window's
+# network gate, the bridge to the `xpire-plugins` helper, and the window's
 # plugins and plugin-settings screens. `--no-plugins` turns it off for one run,
 # and a build with the feature off carries none of it.
 plugins = ["yapfast-core/plugins", "yapfast-iced?/plugins"]

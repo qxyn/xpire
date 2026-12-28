@@ -422,7 +422,7 @@ the default, or the full preview with Matrix, and passes the options to
 `scripts/package-windows.py`, such as `--no-installer`.
 `scripts/package-windows.py`, which `scripts/build-windows` runs, makes the
 flavour's portable ZIP. On x64 it also compiles the Inno Setup installer,
-`packaging/windows/yapfast.iss`, with Wine. The first run downloads Inno Setup's installer,
+`packaging/windows/xpire.iss`, with Wine. The first run downloads Inno Setup's installer,
 pinned by SHA-256, and installs it into its own Wine prefix in
 `.local/windows/inno-setup`, under `xvfb-run`, since it opens windows even
 when silent. `--no-installer` makes only the ZIP.

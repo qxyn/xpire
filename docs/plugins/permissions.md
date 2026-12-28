@@ -551,7 +551,7 @@ inside one frame. A response body above 752 KiB is written to
 
 The gate is handed a transport by the application,
 [`transport.rs`](../../crates/yapfast-plugins/src/transport.rs), because
-`yapfast-plugins` has no HTTP client and no trust roots of its own:
+`xpire-plugins` has no HTTP client and no trust roots of its own:
 [`network.rs`](../../crates/yapfast-plugins/src/network.rs) defines `Transport`
 and `Resolver` and leaves them to the crate that owns the client.
 A successful response too large to fit inline carries a `body_id` and its length

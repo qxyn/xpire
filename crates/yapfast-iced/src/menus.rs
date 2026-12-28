@@ -797,6 +797,7 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
             (FakeAct::Message, "Fake message below"),
             (FakeAct::System, "Fake system message below"),
             (FakeAct::Edit, "Fake edit (only here)"),
+            (FakeAct::Tag, "Fake tag (only here)"),
         ] {
             rows.push(MenuRow {
                 separated: act == FakeAct::Message,
@@ -831,6 +832,13 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
                     )),
                 );
             }
+        }
+        if !message.body.is_empty() {
+            rows.push(MenuRow {
+                separated: first,
+                ..row(MenuAct::CopyTextLink, "Copy raw text", Icon::Copy).key(message.body.clone())
+            });
+            first = false;
         }
         if let Some(user) = yapfast_core::discord::sender_user(&message.sender) {
             rows.push(MenuRow {

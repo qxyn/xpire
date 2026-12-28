@@ -8,7 +8,7 @@ fn validate_a_local_manifest_without_opening_its_script() {
     let path = folder.path().join("yapfast-plugin.json");
     let check = |text: &str| {
         std::fs::write(&path, text).unwrap();
-        Command::new(env!("CARGO_BIN_EXE_yapfast-plugins"))
+        Command::new(env!("CARGO_BIN_EXE_xpire-plugins"))
             .arg("check-manifest")
             .arg(&path)
             .output()

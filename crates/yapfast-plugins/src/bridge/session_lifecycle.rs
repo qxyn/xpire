@@ -30,7 +30,7 @@ impl Session {
         } = spawn::start(data_dir, stderr(), memory_bytes)?;
         let (frames, inbound) = tokio::sync::mpsc::unbounded_channel();
         let reader = std::thread::Builder::new()
-            .name("yapfast-plugins-read".to_owned())
+            .name("xpire-plugins-read".to_owned())
             .spawn(move || {
                 // Buffered, so a frame is one read rather than its header and
                 // its payload apart, and a burst of answers is a few.
@@ -56,7 +56,7 @@ impl Session {
             .context("could not start the thread reading the plugin helper")?;
         let (writer, writes) = std::sync::mpsc::channel::<Frame>();
         std::thread::Builder::new()
-            .name("yapfast-plugins-write".to_owned())
+            .name("xpire-plugins-write".to_owned())
             .spawn(move || {
                 // One write per frame rather than its header and its payload
                 // apart; `write_frame` flushes at the end of each.

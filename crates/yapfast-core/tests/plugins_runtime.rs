@@ -84,7 +84,7 @@ fn a_message_reaches_an_installed_plugin_and_disabling_it_ends_the_helper() {
         std::thread::sleep(Duration::from_millis(100));
     }
     let processes = std::process::Command::new("pgrep")
-        .args(["-fa", "yapfast-plugins"])
+        .args(["-fa", "xpire-plugins"])
         .output()
         .map(|output| String::from_utf8_lossy(&output.stdout).into_owned())
         .unwrap_or_default();

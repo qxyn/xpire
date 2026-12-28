@@ -161,10 +161,10 @@ jobs:
           name: windows-x64
           path: dist
       - name: Build the x64 Setup EXE
-        run: python scripts/package-windows.py --installer-from-zip "dist/Yapfast-$env:VERSION-windows-x64.zip" --output installer
+        run: python scripts/package-windows.py --installer-from-zip "dist/xpire-$env:VERSION-windows-x64.zip" --output installer
       - name: Install and smoke-test the x64 Setup EXE
         run: |
-          $setup = (Resolve-Path "installer/Yapfast-$env:VERSION-windows-x64-setup.exe").Path
+          $setup = (Resolve-Path "installer/xpire-$env:VERSION-windows-x64-setup.exe").Path
           $installDir = Join-Path $env:RUNNER_TEMP yapfast-setup
           $log = Join-Path $env:RUNNER_TEMP yapfast-setup.log
           $arguments = '/SP- /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /TASKS="" /DIR="{0}" /LOG="{1}"' -f $installDir, $log
@@ -173,7 +173,7 @@ jobs:
             Get-Content $log -Tail 100
             exit $install.ExitCode
           }
-          $program = Join-Path $installDir yapfast.exe
+          $program = Join-Path $installDir xpire.exe
           exit (Start-Process $program -ArgumentList '--smoke-test' -Wait -PassThru -WindowStyle Hidden).ExitCode
       - uses: actions/upload-artifact@v7
         with:
@@ -196,9 +196,9 @@ jobs:
           path: dist
       - name: Extract and smoke-test the ZIP
         run: |
-          $name = "Yapfast-$env:VERSION-windows-arm64"
+          $name = "xpire-$env:VERSION-windows-arm64"
           Expand-Archive "dist/$name.zip" -DestinationPath $env:RUNNER_TEMP
-          $program = Join-Path $env:RUNNER_TEMP "$name/yapfast.exe"
+          $program = Join-Path $env:RUNNER_TEMP "$name/xpire.exe"
           exit (Start-Process $program -ArgumentList '--smoke-test' -Wait -PassThru -WindowStyle Hidden).ExitCode
 
   release:
@@ -232,7 +232,7 @@ jobs:
           set -o pipefail
           # The builds zip the commit's source; SOURCE.txt and each BUILD.json
           # name the one file the release carries.
-          source="Yapfast-$VERSION-source.zip"
+          source="xpire-$VERSION-source.zip"
           for build in linux-aarch64 windows-x64 windows-arm64; do
             cmp "dist/linux-x86_64/$source" "dist/$build/$source"
           done
@@ -242,7 +242,7 @@ jobs:
             cp dist/linux-"$arch"/*.AppImage{,.zsync} release/
           done
           cp dist/windows-x64/*-windows-x64.zip dist/windows-arm64/*-windows-arm64.zip release/
-          cp "dist/installer/Yapfast-$VERSION-windows-x64-setup.exe" release/
+          cp "dist/installer/xpire-$VERSION-windows-x64-setup.exe" release/
           (cd release && sha256sum -- * > SHA256SUMS.txt)
           # The updater installs a nightly only with the nightly key's
           # signature, naming its tag. The key has no password: the secret

@@ -1,8 +1,8 @@
-; Yapfast's Windows installer. scripts/package-windows.py compiles it with
+; xpire's Windows installer. scripts/package-windows.py compiles it with
 ; Inno Setup 7 on Windows or under Wine, from the same files as the portable ZIP.
 ;
 ; It installs for the person running it, without administrator rights, and can
-; start Yapfast in the tray when they sign in. That is the Run key value
+; start xpire in the tray when they sign in. That is the Run key value
 ; Settings > Advanced > "Start when you sign in" writes (src/autostart.rs), so
 ; the installer and the setting turn the same thing on and off.
 
@@ -19,7 +19,7 @@
 #endif
 
 [Setup]
-; Windows knows an installed Yapfast by this; never change it.
+; Windows knows an installed xpire by this; never change it.
 AppId={{19FF8D53-8D7E-4E66-91BB-E2F5BE307E9A}
 AppName=xpire
 AppVersion={#AppVersion}
@@ -29,7 +29,7 @@ AppPublisherURL=https://github.com/qxyn/xpire
 AppSupportURL=https://github.com/qxyn/xpire/issues
 AppUpdatesURL=https://github.com/qxyn/xpire/releases
 VersionInfoVersion={#VersionNumber}
-; Per user: %LOCALAPPDATA%\Programs\Yapfast, with no UAC prompt.
+; Per user: %LOCALAPPDATA%\Programs\xpire, with no UAC prompt.
 PrivilegesRequired=lowest
 DefaultDirName={autopf}\xpire
 DisableProgramGroupPage=yes
@@ -38,12 +38,12 @@ ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 OutputBaseFilename=xpire-{#AppVersion}{#FileSuffix}-windows-x64-setup
 SetupIconFile=..\..\assets\icons\app\xpire.ico
-UninstallDisplayIcon={app}\yapfast.exe
+UninstallDisplayIcon={app}\xpire.exe
 UninstallDisplayName={#DisplayName}
 WizardStyle=modern
 Compression=lzma2/max
 SolidCompression=yes
-; Yapfast keeps running in the tray with its window closed, so an update or
+; xpire keeps running in the tray with its window closed, so an update or
 ; uninstall closes it rather than asking.
 CloseApplications=force
 RestartApplications=no
@@ -67,23 +67,23 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "{#SourceDir}\*"; Excludes: "README.txt"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{autoprograms}\xpire"; Filename: "{app}\yapfast.exe"
-Name: "{autodesktop}\xpire"; Filename: "{app}\yapfast.exe"; Tasks: desktopicon
+Name: "{autoprograms}\xpire"; Filename: "{app}\xpire.exe"
+Name: "{autodesktop}\xpire"; Filename: "{app}\xpire.exe"; Tasks: desktopicon
 
 [Registry]
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "xpire"; ValueData: """{app}\yapfast.exe"" --background"; Tasks: startonsignin
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "xpire"; ValueData: """{app}\xpire.exe"" --background"; Tasks: startonsignin
 ; Chosen here, it starts even if Task Manager had turned it off before.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "xpire"; Flags: deletevalue dontcreatekey; Tasks: startonsignin
-; Yapfast's own links open here; claiming Discord's stays the person's choice.
+; xpire's own links open here; claiming Discord's stays the person's choice.
 Root: HKCU; Subkey: "Software\Classes\yapfast"; ValueType: string; ValueName: ""; ValueData: "URL:xpire Protocol"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\yapfast"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\yapfast\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\yapfast.exe"",0"; Flags: uninsdeletekey
-Root: HKCU; Subkey: "Software\Classes\yapfast\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\yapfast.exe"" --open-link ""%1"""; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\yapfast\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: """{app}\xpire.exe"",0"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\yapfast\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\xpire.exe"" --open-link ""%1"""; Flags: uninsdeletekey
 ; Settings keeps the app discord:// links opened before claiming them here;
 ; uninstalling gives them back (below) and drops what was kept.
-Root: HKCU; Subkey: "Software\Yapfast"; Flags: uninsdeletekeyifempty dontcreatekey
-Root: HKCU; Subkey: "Software\Yapfast\DiscordProtocol"; Flags: uninsdeletekey dontcreatekey
-; Each start registers Yapfast's name and icon for its notifications
+Root: HKCU; Subkey: "Software\xpire"; Flags: uninsdeletekeyifempty dontcreatekey
+Root: HKCU; Subkey: "Software\xpire\DiscordProtocol"; Flags: uninsdeletekey dontcreatekey
+; Each start registers xpire's name and icon for its notifications
 ; (src/notify.rs); uninstalling forgets them.
 Root: HKCU; Subkey: "Software\Classes\AppUserModelId\io.github.qxyn.xpire"; Flags: uninsdeletekey dontcreatekey
 ; Uninstalling stops starting at sign-in, however it was turned on.
@@ -91,9 +91,9 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "xpire"; Flags: uninsdeletevalue dontcreatekey
 
 [Run]
-Filename: "{app}\yapfast.exe"; Description: "{cm:LaunchProgram,xpire}"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\xpire.exe"; Description: "{cm:LaunchProgram,xpire}"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
 ; Before the files go: discord:// links open in the app that had them again,
-; if Settings claimed them for this Yapfast.
-Filename: "{app}\yapfast.exe"; Parameters: "--release-discord-links"; Flags: runhidden waituntilterminated; RunOnceId: "ReleaseDiscordLinks"
+; if Settings claimed them for this xpire.
+Filename: "{app}\xpire.exe"; Parameters: "--release-discord-links"; Flags: runhidden waituntilterminated; RunOnceId: "ReleaseDiscordLinks"

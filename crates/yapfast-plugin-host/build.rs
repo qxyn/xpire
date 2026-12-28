@@ -18,8 +18,8 @@ fn main() {
         return;
     }
     for dll in ["shell32.dll", "ole32.dll", "crypt32.dll", "userenv.dll"] {
-        println!("cargo:rustc-link-arg-bin=yapfast-plugins=/DELAYLOAD:{dll}");
+        println!("cargo:rustc-link-arg-bin=xpire-plugins=/DELAYLOAD:{dll}");
     }
     // The delay-load helper (__delayLoadHelper2) is the CRT's.
-    println!("cargo:rustc-link-arg-bin=yapfast-plugins=delayimp.lib");
+    println!("cargo:rustc-link-arg-bin=xpire-plugins=delayimp.lib");
 }

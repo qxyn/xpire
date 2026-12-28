@@ -21,7 +21,7 @@ Yapfast and the plugin helper both build,
 own knowledge — manifests, the store and marketplace, permissions, the network
 gate and what the Plugins page shows — and
 [`crates/yapfast-plugin-host`](../crates/yapfast-plugin-host) is the ninth: it
-builds `yapfast-plugins`, a process that runs plugins and nothing else, as
+builds `xpire-plugins`, a process that runs plugins and nothing else, as
 [plugins](plugins/README.md) describes.
 [`testing/hosts`](../testing/hosts) builds the stand-ins `scripts/ui-session`
 runs beside Yapfast: a tray and a recorder of its test display.
@@ -280,7 +280,7 @@ behavior without claiming the native backend already runs on the web or Android.
 
 ## The plugin helper
 
-`yapfast-plugins` is a second executable, built from
+`xpire-plugins` is a second executable, built from
 [`crates/yapfast-plugin-host`](../crates/yapfast-plugin-host). Plugins run in it
 so the engine and plugin heaps leave with the worker.
 [Plugins](plugins/README.md) describes the lifecycle.

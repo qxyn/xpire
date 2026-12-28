@@ -263,6 +263,7 @@ fn favorite_star<'a>(
 /// picture a plugin covers (`blur_media`) not yet clicked.
 pub fn covered(ctx: crate::ctx::Ctx<'_>, message: &ChatMessage, at: usize) -> bool {
     (message.attachments[at].spoiler || plugin_blurs(ctx, message))
+        && !ctx.state.xpire2.reveal_spoilers
         && !ctx
             .lanes
             .timeline

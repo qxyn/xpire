@@ -47,6 +47,27 @@ pub struct Xpire2 {
     pub copy_suite: bool,
     pub anon_filenames: bool,
     pub silent_messages: bool,
+    pub auto_spoiler: bool,
+    pub remove_hidden_chars: bool,
+    pub polish_wording: bool,
+    pub composer_tools: bool,
+    pub text_shortcuts: bool,
+    pub warn_personal_info: bool,
+    pub reply_no_ping: bool,
+    pub trust_links: bool,
+    pub skip_delete_confirm: bool,
+    pub private_notifications: bool,
+    pub hide_rich_presence: bool,
+    pub clean_channel_names: bool,
+    pub hide_media: bool,
+    pub reveal_spoilers: bool,
+    pub hide_words_on: bool,
+    pub pastel_names: bool,
+    pub clip_long_messages: bool,
+    /// Words whose messages are hidden, comma separated.
+    pub hide_words: String,
+    /// A note kept on this device, shown on the QoL page.
+    pub server_notes: String,
 }
 
 impl Default for Xpire2 {
@@ -81,6 +102,25 @@ impl Default for Xpire2 {
             copy_suite: true,
             anon_filenames: false,
             silent_messages: false,
+            auto_spoiler: false,
+            remove_hidden_chars: false,
+            polish_wording: false,
+            composer_tools: false,
+            text_shortcuts: false,
+            warn_personal_info: false,
+            reply_no_ping: false,
+            trust_links: false,
+            skip_delete_confirm: false,
+            private_notifications: false,
+            hide_rich_presence: false,
+            clean_channel_names: false,
+            hide_media: false,
+            reveal_spoilers: false,
+            hide_words_on: false,
+            pastel_names: false,
+            clip_long_messages: false,
+            hide_words: String::new(),
+            server_notes: String::new(),
         }
     }
 }
@@ -451,6 +491,293 @@ pub fn fix_embed_links(body: &str) -> String {
     out
 }
 
+/// Wrap a whole message as a spoiler, unless it already is one.
+pub fn auto_spoiler(body: &str) -> String {
+    let trimmed = body.trim();
+    if trimmed.is_empty() || (trimmed.starts_with("||") && trimmed.ends_with("||")) {
+        return body.to_owned();
+    }
+    format!("||{trimmed}||")
+}
+
+/// Drop zero-width and bidi-control characters.
+pub fn remove_hidden_chars(body: &str) -> String {
+    body.chars()
+        .filter(|c| {
+            !matches!(
+                c,
+                '\u{200b}'..='\u{200f}'
+                    | '\u{202a}'..='\u{202e}'
+                    | '\u{2060}'..='\u{2064}'
+                    | '\u{feff}'
+            )
+        })
+        .collect()
+}
+
+/// Capitalize the first letter and end with a full stop.
+pub fn polish_wording(body: &str) -> String {
+    let trimmed = body.trim();
+    if trimmed.is_empty() || trimmed.starts_with(['/', '=', '<', '>', '|', '`']) {
+        return body.to_owned();
+    }
+    let mut chars = trimmed.chars();
+    let first = chars.next().unwrap_or_default();
+    let mut out: String = first.to_uppercase().collect();
+    out.push_str(chars.as_str());
+    if !out.ends_with(['.', '!', '?', '…']) {
+        out.push('.');
+    }
+    out
+}
+
+/// Emoticon shortcuts.
+pub fn text_shortcuts(body: &str) -> String {
+    const TABLE: &[(&str, &str)] = &[
+        ("(shrug)", "¯\\_(ツ)_/¯"),
+        ("(tableflip)", "(╯°□°)╯︵ ┻━┻"),
+        ("(unflip)", "┬─┬ ノ( ゜-゜ノ)"),
+        ("(lenny)", "( ͡° ͜ʖ ͡°)"),
+        ("(disapprove)", "ಠ_ಠ"),
+        ("(bear)", "ʕ•ᴥ•ʔ"),
+    ];
+    let mut out = body.to_owned();
+    for (from, to) in TABLE {
+        out = out.replace(from, to);
+    }
+    out
+}
+
+/// Whether a message looks like it carries personal info: an email
+/// address or a long digit run.
+pub fn looks_personal(body: &str) -> bool {
+    for word in body.split_whitespace() {
+        let word = word.trim_matches(|c: char| !c.is_alphanumeric() && c != '@' && c != '.');
+        if let Some((local, domain)) = word.split_once('@')
+            && !local.is_empty()
+            && domain.contains('.')
+            && domain.len() > 3
+        {
+            return true;
+        }
+    }
+    let mut digits = 0usize;
+    for c in body.chars() {
+        if c.is_ascii_digit() {
+            digits += 1;
+            if digits >= 10 {
+                return true;
+            }
+        } else if !matches!(c, ' ' | '-' | '(' | ')' | '+') {
+            digits = 0;
+        }
+    }
+    false
+}
+
+fn eval_arith(expr: &str) -> Option<f64> {
+    let tokens: Vec<&str> = expr
+        .split_inclusive(['+', '-', '*', '/', '(', ')'])
+        .flat_map(|part| {
+            let (head, tail) = part.split_at(part.len().saturating_sub(1));
+            if tail.chars().all(|c| "+-*/()".contains(c)) && !head.is_empty() {
+                vec![head.trim(), tail]
+            } else {
+                vec![part.trim()]
+            }
+        })
+        .filter(|t| !t.is_empty())
+        .collect();
+    fn parse(tokens: &[&str], at: &mut usize) -> Option<f64> {
+        let mut value = term(tokens, at)?;
+        while matches!(tokens.get(*at), Some(&"+") | Some(&"-")) {
+            let op = tokens[*at];
+            *at += 1;
+            let rhs = term(tokens, at)?;
+            value = if op == "+" { value + rhs } else { value - rhs };
+        }
+        Some(value)
+    }
+    fn term(tokens: &[&str], at: &mut usize) -> Option<f64> {
+        let mut value = factor(tokens, at)?;
+        while matches!(tokens.get(*at), Some(&"*") | Some(&"/")) {
+            let op = tokens[*at];
+            *at += 1;
+            let rhs = factor(tokens, at)?;
+            value = if op == "*" { value * rhs } else { value / rhs };
+        }
+        Some(value)
+    }
+    fn factor(tokens: &[&str], at: &mut usize) -> Option<f64> {
+        match tokens.get(*at) {
+            Some(&"(") => {
+                *at += 1;
+                let value = parse(tokens, at)?;
+                if tokens.get(*at) == Some(&")") {
+                    *at += 1;
+                    Some(value)
+                } else {
+                    None
+                }
+            }
+            Some(&"-") => {
+                *at += 1;
+                factor(tokens, at).map(|v| -v)
+            }
+            Some(text) => {
+                *at += 1;
+                text.parse().ok()
+            }
+            None => None,
+        }
+    }
+    let mut at = 0;
+    let value = parse(&tokens, &mut at)?;
+    (at == tokens.len() && value.is_finite()).then_some(value)
+}
+
+fn b64_encode(data: &[u8]) -> String {
+    const ALPHABET: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::new();
+    for chunk in data.chunks(3) {
+        let n =
+            chunk.iter().fold(0u32, |acc, b| (acc << 8) | u32::from(*b)) << (8 * (3 - chunk.len()));
+        for i in 0..4 {
+            if i <= chunk.len() {
+                out.push(ALPHABET[((n >> (18 - 6 * i)) & 63) as usize] as char);
+            } else {
+                out.push('=');
+            }
+        }
+    }
+    out
+}
+
+fn b64_decode(text: &str) -> Option<String> {
+    let mut values = Vec::new();
+    for c in text.trim().trim_end_matches('=').chars() {
+        let value = match c {
+            'A'..='Z' => c as u32 - 'A' as u32,
+            'a'..='z' => c as u32 - 'a' as u32 + 26,
+            '0'..='9' => c as u32 - '0' as u32 + 52,
+            '+' => 62,
+            '/' => 63,
+            _ => return None,
+        };
+        values.push(value);
+    }
+    let mut bytes = Vec::new();
+    for chunk in values.chunks(4) {
+        let n = chunk.iter().fold(0u32, |acc, v| (acc << 6) | v) << (6 * (4 - chunk.len()));
+        for i in 0..chunk.len().saturating_sub(1) {
+            bytes.push((n >> (16 - 8 * i)) as u8);
+        }
+    }
+    String::from_utf8(bytes).ok()
+}
+
+/// Composer tools: a whole message that is one tool call becomes its
+/// result. `=2+3`, `/roll 2d6`, `/b64e text`, `/b64d text`, `/ts`,
+/// `/convert 5 km mi`. Anything else goes as written.
+pub fn composer_tool(body: &str, now_unix: u64, seed: u64) -> Option<String> {
+    let trimmed = body.trim();
+    if let Some(expr) = trimmed.strip_prefix('=') {
+        let expr = expr.trim();
+        let value = eval_arith(expr)?;
+        let shown = if value.fract() == 0.0 && value.abs() < 1e15 {
+            format!("{}", value as i64)
+        } else {
+            format!("{value:.6}")
+                .trim_end_matches('0')
+                .trim_end_matches('.')
+                .to_owned()
+        };
+        return Some(format!("{expr} = {shown}"));
+    }
+    let (command, rest) = trimmed.split_once(' ').unwrap_or((trimmed, ""));
+    match command {
+        "/ts" => Some(format!("<t:{now_unix}:f>")),
+        "/b64e" if !rest.is_empty() => Some(b64_encode(rest.as_bytes())),
+        "/b64d" if !rest.is_empty() => b64_decode(rest),
+        "/roll" => {
+            let (count, sides) = rest.trim().split_once('d')?;
+            let count: u32 = if count.is_empty() {
+                1
+            } else {
+                count.parse().ok()?
+            };
+            let sides: u32 = sides.parse().ok()?;
+            if !(1..=100).contains(&count) || !(2..=1000).contains(&sides) {
+                return None;
+            }
+            let mut state = seed ^ now_unix.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1;
+            let mut rolls = Vec::new();
+            for _ in 0..count {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                rolls.push(state % u64::from(sides) + 1);
+            }
+            let total: u64 = rolls.iter().sum();
+            Some(format!(
+                "Rolled {count}d{sides}: {} (total {total})",
+                rolls
+                    .iter()
+                    .map(u64::to_string)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ))
+        }
+        "/convert" => {
+            let mut parts = rest.split_whitespace();
+            let amount: f64 = parts.next()?.parse().ok()?;
+            let from = parts.next()?;
+            let to = parts.next()?;
+            let factor = match (from, to) {
+                ("km", "mi") => 0.621_371,
+                ("mi", "km") => 1.609_34,
+                ("kg", "lb") => 2.204_62,
+                ("lb", "kg") => 0.453_592,
+                ("m", "ft") => 3.280_84,
+                ("ft", "m") => 0.304_8,
+                ("c", "f") => {
+                    return Some(format!("{amount}°C = {:.1}°F", amount * 9.0 / 5.0 + 32.0));
+                }
+                ("f", "c") => {
+                    return Some(format!("{amount}°F = {:.1}°C", (amount - 32.0) * 5.0 / 9.0));
+                }
+                _ => return None,
+            };
+            Some(format!("{amount} {from} = {:.3} {to}", amount * factor))
+        }
+        _ => None,
+    }
+}
+
+/// Channel names without decorative emoji and separators.
+pub fn clean_channel_name(name: &str) -> String {
+    let kept: String = name
+        .chars()
+        .filter(|c| c.is_alphanumeric() || matches!(c, '-' | '_' | ' '))
+        .collect();
+    let kept = kept.trim_matches(['-', '_', ' ']).to_owned();
+    if kept.is_empty() {
+        name.to_owned()
+    } else {
+        kept
+    }
+}
+
+/// Whether a message body hits the hidden-words list.
+pub fn hits_hidden_words(body: &str, words: &str) -> bool {
+    let body = body.to_lowercase();
+    words
+        .split(',')
+        .map(str::trim)
+        .filter(|word| !word.is_empty())
+        .any(|word| body.contains(&word.to_lowercase()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -602,6 +929,39 @@ mod tests {
         assert_eq!(store.counts(), (0, 0));
         let _ = std::fs::remove_dir_all(dir);
     }
+
+    #[test]
+    fn xpire_easy_transforms() {
+        assert_eq!(auto_spoiler("hi"), "||hi||");
+        assert_eq!(auto_spoiler("||hi||"), "||hi||");
+        assert_eq!(remove_hidden_chars("a\u{200b}b\u{202e}c"), "abc");
+        assert_eq!(polish_wording("hello there"), "Hello there.");
+        assert_eq!(polish_wording("already done!"), "Already done!");
+        assert!(text_shortcuts("(shrug)").contains('ツ'));
+        assert!(looks_personal("mail me at a@b.co"));
+        assert!(looks_personal("call 5551234567"));
+        assert!(!looks_personal("see you at 5"));
+        assert_eq!(clean_channel_name("✨・general-chat"), "general-chat");
+        assert!(hits_hidden_words("this SPAM here", "spam, eggs"));
+        assert!(!hits_hidden_words("ham", "spam"));
+    }
+
+    #[test]
+    fn xpire_composer_tools() {
+        assert_eq!(composer_tool("=2+3*4", 0, 1).unwrap(), "2+3*4 = 14");
+        assert_eq!(composer_tool("=(2+3)*4", 0, 1).unwrap(), "(2+3)*4 = 20");
+        assert_eq!(composer_tool("/ts", 42, 1).unwrap(), "<t:42:f>");
+        assert_eq!(composer_tool("/b64e hello", 0, 1).unwrap(), "aGVsbG8=");
+        assert_eq!(composer_tool("/b64d aGVsbG8=", 0, 1).unwrap(), "hello");
+        let roll = composer_tool("/roll 2d6", 7, 9).unwrap();
+        assert!(roll.starts_with("Rolled 2d6:"), "{roll}");
+        assert!(
+            composer_tool("/convert 5 km mi", 0, 1)
+                .unwrap()
+                .contains("3.107")
+        );
+        assert!(composer_tool("just text", 0, 1).is_none());
+    }
 }
 
 use super::{Application, Effect};
@@ -633,6 +993,10 @@ pub enum Act {
         id: String,
         animated: bool,
     },
+    /// Write the friends list to a text file in the data folder.
+    ExportFriends,
+    /// A local reminder this many minutes from now.
+    RemindMe(u64),
 }
 
 impl Application {
@@ -647,10 +1011,20 @@ impl Application {
             }
         }
         let mut effects = Vec::new();
+        if now.hide_words_on != was.hide_words_on || now.hide_words != was.hide_words {
+            let all = match self.with_blocked.take() {
+                Some((all, shown)) if std::sync::Arc::ptr_eq(&shown, &self.state.messages) => all,
+                _ => self.state.messages.clone(),
+            };
+            self.state.messages = self.without_blocked(all);
+        }
         // Custom activity and fake deafen change what others see, so
         // they are told at once when they change.
-        if now.custom_activity != was.custom_activity || now.rpc != was.rpc {
-            let shown = if now.custom_activity {
+        if now.custom_activity != was.custom_activity
+            || now.rpc != was.rpc
+            || now.hide_rich_presence != was.hide_rich_presence
+        {
+            let shown = if now.custom_activity && !now.hide_rich_presence {
                 let since = *self
                     .state
                     .xpire_rpc_since
@@ -765,6 +1139,18 @@ impl Application {
                 self.xpire2_write_export("xpire-messages.txt", &text)
             }
             Act::ExportEmojis => self.xpire2_export_emojis(),
+            Act::ExportFriends => {
+                let mut text = String::from("xpire friends\n");
+                for friend in &self.state.friends {
+                    text.push_str(&format!("{} ({})\n", friend.name, friend.id));
+                }
+                self.xpire2_write_export("xpire-friends.txt", &text)
+            }
+            Act::RemindMe(minutes) => {
+                self.state.xpire_reminder = Some(crate::clock::now_ms() + minutes * 60_000);
+                self.state.notice = Some(format!("Reminder set for {minutes} minutes from now."));
+                vec![]
+            }
             Act::CloneEmoji { name, id, animated } => match self.state.selected.clone() {
                 Some(server) => {
                     self.state.notice = Some(format!("Cloning :{name}: into this server."));
@@ -998,6 +1384,10 @@ impl Application {
             }
             effects.extend(self.send_composed(row.room, row.text, None, Vec::new()));
         }
+        if self.state.xpire_reminder.is_some_and(|due| now >= due) {
+            self.state.xpire_reminder = None;
+            self.state.notice = Some("Reminder: the time you set has passed.".into());
+        }
         if let Some((room, since)) = self.state.xpire_voice_since.clone() {
             let minutes = now.saturating_sub(since) / 60_000;
             if minutes > 0 {
@@ -1011,6 +1401,7 @@ impl Application {
     /// Whether the tick subscription should run.
     pub fn xpire2_waiting(&self) -> bool {
         self.state.xpire_undo.is_some()
+            || self.state.xpire_reminder.is_some()
             || self
                 .state
                 .xpire_scheduled

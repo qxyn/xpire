@@ -160,7 +160,7 @@ private `records.md` beside this file.
 
 [QuickJS worker measurements](#plugin-worker-measurements) cover the production worker, memory,
 startup, event processing and binary size. For the eviction check, run
-`python3 testing/measure_plugins.py --helper target/measure/yapfast-plugins --plugin testing/plugins/echo.js`
+`python3 testing/measure_plugins.py --helper target/measure/xpire-plugins --plugin testing/plugins/echo.js`
 on Linux. The helper should leave after the final eviction. Run
 [the parent measurement](../plugins/testing.md) separately. To exercise the
 desktop preview on a private display, build both measure binaries, then pass
@@ -175,8 +175,8 @@ outside the build tree before switching revisions. On Linux, run
 [the benchmark](../../testing/measure_plugin_worker.py) on an idle machine.
 
 ```sh
-nix develop path:./nix --command cargo build --locked --profile measure -p yapfast-plugin-host --bin yapfast-plugins
-strip -o /tmp/yapfast-worker target/measure/yapfast-plugins
+nix develop path:./nix --command cargo build --locked --profile measure -p yapfast-plugin-host --bin xpire-plugins
+strip -o /tmp/yapfast-worker target/measure/xpire-plugins
 python3 -B testing/measure_plugin_worker.py /tmp/yapfast-worker --catalog /path/to/yapfast-plugins
 python3 -B testing/measure_plugin_worker.py /tmp/yapfast-worker --handoff-bytes 262144
 ```

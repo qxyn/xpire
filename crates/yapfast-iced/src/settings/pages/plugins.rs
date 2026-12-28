@@ -1741,7 +1741,7 @@ impl<'a> Page<'a> {
         let stopped = match &view.helper {
             Helper::Missing => Some((
                 "Plugins can't run here",
-                "The yapfast-plugins helper isn't beside xpire. Installing xpire again puts it \
+                "The xpire-plugins helper isn't beside xpire. Installing xpire again puts it \
                  back.",
             )),
             Helper::Crashed => Some((

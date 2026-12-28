@@ -57,12 +57,13 @@ pub fn found_marked(
     words: &yapfast_core::search_words::Words,
 ) -> Found {
     let revealed = &app.timeline.revealed;
+    let reveal_all = app.client.state().xpire2.reveal_spoilers;
     let mut body = crate::timeline::body_of(
         &message,
         crate::theme::rgb(app.theme.mention),
         crate::theme::rgb(app.theme.text),
         crate::theme::rgb(app.theme.muted),
-        |spoiler| revealed.contains(&format!("{}/{spoiler}", message.item)),
+        |spoiler| reveal_all || revealed.contains(&format!("{}/{spoiler}", message.item)),
         |block| crate::code::spans(app.client.state(), block),
         |item| crate::code::decor(app.client.state(), item),
     );

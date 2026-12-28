@@ -15,7 +15,7 @@ workspace = true
 doctest = false
 
 [[bin]]
-name = "yapfast-plugins"
+name = "xpire-plugins"
 path = "src/main.rs"
 
 [dependencies]

@@ -125,9 +125,7 @@ impl Artwork {
         match self {
             Self::Default => rasterize(svg.as_bytes(), size),
             Self::Theme(theme) => {
-                let svg = svg
-                    .replace("#ffbf47", &format!("#{:06x}", theme.accent.rgb_part()))
-                    .replace("#1d1607", &format!("#{:06x}", theme.on_accent.rgb_part()));
+                let svg = svg.replace("#c81020", &format!("#{:06x}", theme.accent.rgb_part()));
                 rasterize(svg.as_bytes(), size)
             }
             Self::Custom(image) => Some(rgba(scale(image, size))),
@@ -175,40 +173,31 @@ impl Artwork {
     }
 
     pub fn tray(&self, size: u32, unread: bool) -> Option<Rgba> {
-        let accent = match self {
-            Self::Default => 0xffbf47,
-            Self::Theme(theme) => theme.accent.rgb_part(),
-            Self::Custom(image) => {
-                let mut pixels = scale(image, size);
-                if unread {
-                    let badge = rasterize(
-                        br##"<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78">
-                            <circle cx="61" cy="61" r="16" fill="#202126"/>
-                            <circle cx="61" cy="61" r="12" fill="#f0545e"/>
-                        </svg>"##,
-                        size,
-                    )?;
-                    let badge = RgbaImage::from_raw(badge.width, badge.height, badge.pixels)?;
-                    imageops::overlay(&mut pixels, &badge, 0, 0);
-                }
-                return Some(rgba(pixels));
+        let mut pixels = match self {
+            Self::Default => {
+                let icon = rasterize(include_bytes!("../assets/icons/app/icon.svg"), size)?;
+                RgbaImage::from_raw(icon.width, icon.height, icon.pixels)?
             }
+            Self::Theme(theme) => {
+                let svg = include_str!("../assets/icons/app/icon.svg")
+                    .replace("#c81020", &format!("#{:06x}", theme.accent.rgb_part()));
+                let icon = rasterize(svg.as_bytes(), size)?;
+                RgbaImage::from_raw(icon.width, icon.height, icon.pixels)?
+            }
+            Self::Custom(image) => scale(image, size),
         };
-        let mut svg = include_str!("../assets/icons/ui/logo.svg").replacen(
-            r##"fill="#fff" mask"##,
-            &format!("fill=\"#{accent:06x}\" mask"),
-            1,
-        );
         if unread {
-            svg = svg
-                .replacen("</mask>", r#"<circle cx="74" cy="74" r="21" /></mask>"#, 1)
-                .replacen(
-                    "</svg>",
-                    r##"<circle cx="74" cy="74" r="15" fill="#f0545e" /></svg>"##,
-                    1,
-                );
+            let badge = rasterize(
+                br##"<svg xmlns="http://www.w3.org/2000/svg" width="78" height="78">
+                    <circle cx="61" cy="61" r="16" fill="#202126"/>
+                    <circle cx="61" cy="61" r="12" fill="#f0545e"/>
+                </svg>"##,
+                size,
+            )?;
+            let badge = RgbaImage::from_raw(badge.width, badge.height, badge.pixels)?;
+            imageops::overlay(&mut pixels, &badge, 0, 0);
         }
-        rasterize(svg.as_bytes(), size)
+        Some(rgba(pixels))
     }
 }
 
@@ -255,7 +244,7 @@ pub fn rasterize(svg: &[u8], size: u32) -> Option<Rgba> {
     })
 }
 
-/// The icon in packaging/windows/yapfast.rc.
+/// The icon in packaging/windows/xpire.rc.
 #[cfg(windows)]
 const RESOURCE: u16 = 1;
 

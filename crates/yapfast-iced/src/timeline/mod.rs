@@ -737,7 +737,10 @@ pub fn body_for(app: &App, index: usize) -> Option<Laid> {
         rgb(app.theme.mention),
         rgb(app.theme.text),
         rgb(app.theme.muted),
-        |spoiler| revealed.contains(&format!("{}/{spoiler}", message.item)),
+        |spoiler| {
+            app.client.state().xpire2.reveal_spoilers
+                || revealed.contains(&format!("{}/{spoiler}", message.item))
+        },
         |block| crate::code::spans(app.client.state(), block),
         |item| crate::code::decor(app.client.state(), item),
     ))

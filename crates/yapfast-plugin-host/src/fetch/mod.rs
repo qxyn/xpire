@@ -1,4 +1,4 @@
-//! `yapfast-plugins fetch`: what a plugin's repository holds, read once and
+//! `xpire-plugins fetch`: what a plugin's repository holds, read once and
 //! handed to the parent.
 //!
 //! It runs for seconds in a process of its own, so `gix` and its 18 MiB leave
@@ -231,7 +231,7 @@ pub fn run(arguments: Vec<String>) -> i32 {
             // The files stay only now: a report that failed to print has told
             // the parent nothing, so nothing would come for them.
             if let Err(error) = print(&fetched.report) {
-                eprintln!("yapfast-plugins: the report couldn't be written: {error}");
+                eprintln!("xpire-plugins: the report couldn't be written: {error}");
                 return 1;
             }
             fetched.keep();
@@ -242,7 +242,7 @@ pub fn run(arguments: Vec<String>) -> i32 {
                 error: error.to_string(),
             };
             if let Err(write) = print(&report) {
-                eprintln!("yapfast-plugins: the error couldn't be written: {write}");
+                eprintln!("xpire-plugins: the error couldn't be written: {write}");
             }
             1
         }
@@ -470,7 +470,7 @@ fn url(arguments: Vec<String>) -> anyhow::Result<String> {
     let mut url = None;
     for argument in arguments {
         if argument.starts_with('-') {
-            bail!("unknown argument `{argument}`; try `yapfast-plugins --help`");
+            bail!("unknown argument `{argument}`; try `xpire-plugins --help`");
         }
         if let Some(first) = &url {
             bail!("`fetch` takes one URL, not `{first}` and `{argument}`");

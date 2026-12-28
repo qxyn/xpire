@@ -129,6 +129,8 @@ pub enum Pref {
     Xpire2IdleMinutes(u64),
     /// xpire's observation cap, chosen from buttons.
     Xpire2ObservationCap(usize),
+    /// An xpire text field: which one, and its text.
+    XpireText(&'static str, String),
     /// Snapshot favourite GIF urls into a named local collection.
     XpireGifSnapshot(String, Vec<String>),
     SplitLongMessages(bool),
@@ -464,6 +466,10 @@ impl Settings {
                         cx.layout.unmute_on_join = Some(!on);
                         cx.keep("unmute_on_join", !on);
                     }
+                    crate::layout::Xpire2Field::ClipLongMessages => {
+                        cx.layout.collapse_long = on;
+                        cx.keep("collapse_long", on);
+                    }
                     crate::layout::Xpire2Field::ShowHiddenThings => {
                         prefs.show_hidden_channels = on;
                         cx.keep("show_hidden_channels", on);
@@ -503,6 +509,15 @@ impl Settings {
             }
             Pref::Xpire2ObservationCap(cap) => {
                 prefs.xpire2.observation_cap = cap;
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::XpireText(which, text) => {
+                match which {
+                    "hide_words" => prefs.xpire2.hide_words = text,
+                    _ => prefs.xpire2.server_notes = text,
+                }
                 let kept = prefs.xpire2.clone();
                 cx.keep("xpire2", &kept);
                 cx.dispatch(Action::Xpire2Settings(kept.to_core()));

@@ -89,7 +89,7 @@ QuickJS behavior. Direct JavaScript works without any build tools.
 
 ## Validate a generated project
 
-Set `YAPFAST_PLUGINS` to the absolute path of the matching `yapfast-plugins`
+Set `XPIRE_PLUGINS` to the absolute path of the matching `xpire-plugins`
 binary or put the binary on PATH. In the generated project, run `bun run check`.
 This builds the bundle, runs `check-manifest` with the install parser and
 activates it in the real QuickJS worker without a live account. Unavailable

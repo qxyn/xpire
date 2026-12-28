@@ -4,7 +4,7 @@
 //!
 //! What a plugin *is* — its manifest, its settings, the store it is installed
 //! into, what it may do and reach, and what the Plugins page shows — is
-//! `yapfast-plugins`, which knows about plugins and nothing about Yapfast. What
+//! `xpire-plugins`, which knows about plugins and nothing about Yapfast. What
 //! is here is the other half: [`state::PluginState`] holds a session's plugins
 //! and answers for them, [`world`] hands a plugin the application's own state as
 //! the value the wire carries, [`audio`] gives it the sounds and recordings only

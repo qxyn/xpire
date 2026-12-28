@@ -361,7 +361,7 @@ pub fn message_content<'a>(
     }
     // A plugin that hides the row's media (`hide_media`) takes its pictures,
     // stickers and files out of it.
-    let media = !look.body.media_hidden;
+    let media = !look.body.media_hidden && !ctx.state.xpire2.hide_media;
     // Pictures a plugin hid or made stickers of (`hide_links`,
     // `sticker_links`) are placed as it said.
     let attachments = look.body.attachments(message);
@@ -593,7 +593,18 @@ pub fn message_content<'a>(
                     crate::people::NameInk::new(
                         14.0,
                         500,
-                        message.color.map_or(theme.text, crate::style::hex),
+                        if ctx.state.xpire2.pastel_names {
+                            message.color.map_or(theme.text, |c| {
+                                let base = crate::style::hex(c);
+                                iced::Color::from_rgb(
+                                    base.r + (1.0 - base.r) * 0.55,
+                                    base.g + (1.0 - base.g) * 0.55,
+                                    base.b + (1.0 - base.b) * 0.55,
+                                )
+                            })
+                        } else {
+                            message.color.map_or(theme.text, crate::style::hex)
+                        },
                     )
                     .style(style.as_ref())
                     .key(message.sender.as_str()),

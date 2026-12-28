@@ -206,7 +206,7 @@ impl Application {
                 file.image && file.placement == chat::Placement::Message && !file.from_embed
             }),
             emoji,
-            ping: self.state.reply_ping,
+            ping: self.state.reply_ping && !self.state.xpire2.reply_no_ping,
         };
         #[cfg(feature = "plugins")]
         let started = (id.clone(), reply.clone());
@@ -357,6 +357,32 @@ impl Application {
         } else {
             text
         };
+        let xp = &self.state.xpire2;
+        let mut owned: Option<String> = None;
+        if xp.composer_tools {
+            let now = std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .map(|d| d.as_secs())
+                .unwrap_or_default();
+            owned = super::xpire2::composer_tool(&text, now, self.state.xpire_fake_next ^ 0x5eed);
+        }
+        if owned.is_none() {
+            let mut body = text.into_owned();
+            if xp.remove_hidden_chars {
+                body = super::xpire2::remove_hidden_chars(&body);
+            }
+            if xp.text_shortcuts {
+                body = super::xpire2::text_shortcuts(&body);
+            }
+            if xp.polish_wording {
+                body = super::xpire2::polish_wording(&body);
+            }
+            if xp.auto_spoiler {
+                body = super::xpire2::auto_spoiler(&body);
+            }
+            owned = Some(body);
+        }
+        let text: std::borrow::Cow<'_, str> = std::borrow::Cow::Owned(owned.unwrap_or_default());
         if self.state.preview {
             return text.into_owned();
         }
@@ -600,6 +626,16 @@ impl Application {
         let silent = silent_text.is_some()
             || (self.state.xpire2.silent_messages && Network::of(&id) == Network::Discord);
         let text = silent_text.map_or(draft.as_str(), str::trim_start);
+        if self.state.xpire2.warn_personal_info
+            && super::xpire2::looks_personal(text)
+            && self.state.xpire_warned.as_deref() != Some(text)
+        {
+            self.state.xpire_warned = Some(text.to_owned());
+            self.state.notice =
+                Some("That looks like personal info. Send again to send it anyway.".into());
+            return vec![];
+        }
+        self.state.xpire_warned = None;
         let body = self.outgoing_body(&id, text, Vec::new());
         if body.len() > chat::MAX_MESSAGE_BYTES {
             self.state.notice = Some("Keep messages under 16 KB.".into());

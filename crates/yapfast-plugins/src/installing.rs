@@ -1,7 +1,7 @@
 //! Asking the helper to read a plugin out of its repository, and turning what
 //! it found into a review and a package the store can write.
 //!
-//! The reading happens in `yapfast-plugins fetch`, which runs for seconds in a
+//! The reading happens in `xpire-plugins fetch`, which runs for seconds in a
 //! process of its own and prints one JSON object ([`Report`]); this side copies
 //! the module and the icon it names out of the helper's scratch directory and
 //! deletes that directory, so neither side leaves anything behind. Nothing here

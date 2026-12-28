@@ -258,7 +258,15 @@ impl<'a> Page<'a> {
                     Key::XpireSilentMessages,
                     Xpire2Field::SilentMessages
                 ))
-                .push(flip2!(Key::XpireAnonFiles, Xpire2Field::AnonFilenames)),
+                .push(flip2!(Key::XpireAnonFiles, Xpire2Field::AnonFilenames))
+                .push(flip2!(
+                    Key::XpirePrivateNotifications,
+                    Xpire2Field::PrivateNotifications
+                ))
+                .push(flip2!(
+                    Key::XpireHideRichPresence,
+                    Xpire2Field::HideRichPresence
+                )),
             Section::XpireRpc => self
                 .card(Card::XpireRpc)
                 .push(flip2!(
@@ -457,7 +465,20 @@ impl<'a> Page<'a> {
                     state.xpire_undo.is_some(),
                 ))
                 .push(flip2!(Key::XpireSlowmodeQueue, Xpire2Field::SlowmodeQueue))
-                .push(flip2!(Key::XpireCharCounter, Xpire2Field::CharCounter)),
+                .push(flip2!(Key::XpireCharCounter, Xpire2Field::CharCounter))
+                .push(flip2!(Key::XpireAutoSpoiler, Xpire2Field::AutoSpoiler))
+                .push(flip2!(
+                    Key::XpireRemoveHidden,
+                    Xpire2Field::RemoveHiddenChars
+                ))
+                .push(flip2!(Key::XpirePolish, Xpire2Field::PolishWording))
+                .push(flip2!(Key::XpireComposerTools, Xpire2Field::ComposerTools))
+                .push(flip2!(Key::XpireTextShortcuts, Xpire2Field::TextShortcuts))
+                .push(flip2!(
+                    Key::XpireWarnPersonal,
+                    Xpire2Field::WarnPersonalInfo
+                ))
+                .push(flip2!(Key::XpireReplyNoPing, Xpire2Field::ReplyNoPing)),
             Section::XpireServerMedia => self
                 .card(Card::XpireServerMedia)
                 .push(flip2!(
@@ -497,6 +518,32 @@ impl<'a> Page<'a> {
                     Key::XpireGifCollections,
                     Xpire2Field::GifCollections
                 ))
+                .push(flip2!(
+                    Key::XpireCleanChannelNames,
+                    Xpire2Field::CleanChannelNames
+                ))
+                .push(flip2!(Key::XpireHideMedia, Xpire2Field::HideMedia))
+                .push(flip2!(
+                    Key::XpireRevealSpoilers,
+                    Xpire2Field::RevealSpoilers
+                ))
+                .push(flip2!(Key::XpireHideWords, Xpire2Field::HideWordsOn))
+                .push(
+                    form::setting(tr("Hidden words"))
+                        .hint(tr("Comma separated. Matching messages are hidden."))
+                        .below(
+                            form::field(
+                                theme,
+                                "settings-xpire-hide-words",
+                                tr("word, another word"),
+                                &prefs.xpire2.hide_words,
+                            )
+                            .on_input(|text| pref(Pref::XpireText("hide_words", text))),
+                        )
+                        .view(look),
+                )
+                .push(flip2!(Key::XpirePastelNames, Xpire2Field::PastelNames))
+                .push(flip2!(Key::XpireClipLong, Xpire2Field::ClipLongMessages))
                 .push(
                     form::setting(tr("GIF collections"))
                         .hint(if prefs.xpire2.gif_collections_map.is_empty() {
@@ -597,7 +644,82 @@ impl<'a> Page<'a> {
                     prefs.strip_tracking.unwrap_or(true),
                     Pref::StripTracking,
                 ))
-                .push(flip2!(Key::XpireCopySuite, Xpire2Field::CopySuite)),
+                .push(flip2!(Key::XpireCopySuite, Xpire2Field::CopySuite))
+                .push(flip2!(Key::XpireTrustLinks, Xpire2Field::TrustLinks))
+                .push(flip2!(
+                    Key::XpireSkipDeleteConfirm,
+                    Xpire2Field::SkipDeleteConfirm
+                ))
+                .push(
+                    form::setting(tr("Server notes"))
+                        .hint(tr("Kept on this device."))
+                        .below(
+                            form::field(
+                                theme,
+                                "settings-xpire-server-notes",
+                                tr("Notes"),
+                                &prefs.xpire2.server_notes,
+                            )
+                            .on_input(|text| pref(Pref::XpireText("server_notes", text))),
+                        )
+                        .view(look),
+                )
+                .push(act_button(
+                    "Export friends",
+                    "Names and ids, to a text file in the data folder.",
+                    Xpire2Act::ExportFriends,
+                    true,
+                ))
+                .push(act_button(
+                    "Remind me in 5 minutes",
+                    "A notice here when the time passes. Local only.",
+                    Xpire2Act::RemindMe(5),
+                    true,
+                ))
+                .push(act_button(
+                    "Remind me in 30 minutes",
+                    "A notice here when the time passes. Local only.",
+                    Xpire2Act::RemindMe(30),
+                    true,
+                ))
+                .push(
+                    form::setting(tr("Status presets"))
+                        .hint(tr(
+                            "Fill the rich presence state line. Turn it on under RPC.",
+                        ))
+                        .below(form::buttons(
+                            ["busy", "away", "focus", "offline-ish"]
+                                .into_iter()
+                                .map(|preset| {
+                                    controls::action(
+                                        theme,
+                                        preset,
+                                        controls::Kind::Ghost,
+                                        Some(pref(Pref::XpireRpcText(
+                                            yapfast_core::chat::RpcField::State,
+                                            preset.to_owned(),
+                                        ))),
+                                    )
+                                    .small()
+                                    .into()
+                                }),
+                        ))
+                        .view(look),
+                )
+                .push(
+                    form::setting(tr("Diagnostics"))
+                        .hint(format!(
+                            "xpire {} · {} log lines · {} scheduled",
+                            env!("CARGO_PKG_VERSION"),
+                            state.xpire_log_recent.len(),
+                            state
+                                .xpire_scheduled
+                                .as_ref()
+                                .map(|store| store.rows.len())
+                                .unwrap_or_default()
+                        ))
+                        .view(look),
+                ),
             _ => unreachable!("xpire pages only"),
         };
         if section == Section::XpireComposer {

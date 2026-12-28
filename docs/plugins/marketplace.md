@@ -125,7 +125,7 @@ request adds one entry and its icon, and CI runs:
 
 ```
 cargo build --profile fast -p yapfast-plugin-host
-target/fast/yapfast-plugins verify-entry plugins/com.example.word-filter.json
+target/fast/xpire-plugins verify-entry plugins/com.example.word-filter.json
 ```
 
 `verify-entry` checks what a machine can check (a theme's entry: the first

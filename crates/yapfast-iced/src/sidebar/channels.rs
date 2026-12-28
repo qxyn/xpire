@@ -1105,10 +1105,17 @@ impl<'a> super::View<'a> {
                 faded(icon_ink, opacity),
             ));
         }
+        let cleaned;
+        let shown_name = if self.cx.state.xpire2.clean_channel_names {
+            cleaned = yapfast_core::application::xpire_clean_channel_name(&room.name);
+            &cleaned
+        } else {
+            &room.name
+        };
         let marked = self.cx.themes.marked(
             &theme.id,
             yapfast_core::themes::chrome::Place::Channel,
-            &room.name,
+            shown_name,
         );
         let name = crate::themes::list_case(list.and_then(|rows| rows.case), &marked);
         let row_role = list

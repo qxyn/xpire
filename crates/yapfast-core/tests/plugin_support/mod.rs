@@ -1,6 +1,6 @@
 //! Fixtures for integration tests that run the real plugin helper.
 //!
-//! Build the helper in the test profile or set `YAPFAST_PLUGINS` to its path.
+//! Build the helper in the test profile or set `XPIRE_PLUGINS` to its path.
 //! To run one suite on Linux, substitute its name for `plugins_runtime`.
 //!
 //! ```sh
@@ -21,22 +21,27 @@ pub fn fixture(name: &str) -> PathBuf {
 /// Cargo runs tests under either `deps` or `build/<crate>/<hash>/out`.
 /// Look for the helper in the same profile, respecting an explicit override.
 pub fn locate() -> PathBuf {
-    if let Some(path) = std::env::var_os("YAPFAST_PLUGINS") {
-        let path = PathBuf::from(path);
-        assert!(
-            path.is_file(),
-            "YAPFAST_PLUGINS names {}, which isn't a file",
-            path.display()
-        );
-        return path;
+    for variable in ["XPIRE_PLUGINS", "YAPFAST_PLUGINS"] {
+        if let Some(path) = std::env::var_os(variable) {
+            let path = PathBuf::from(path);
+            assert!(
+                path.is_file(),
+                "{variable} names {}, which isn't a file",
+                path.display()
+            );
+            return path;
+        }
     }
     let exe = std::env::current_exe().expect("a path to the test binary");
-    let name = format!("yapfast-plugins{}", std::env::consts::EXE_SUFFIX);
+    let names = [
+        format!("xpire-plugins{}", std::env::consts::EXE_SUFFIX),
+        format!("yapfast-plugins{}", std::env::consts::EXE_SUFFIX),
+    ];
     exe.ancestors()
         .skip(1)
-        .map(|dir| dir.join(&name))
+        .flat_map(|dir| names.iter().map(move |name| dir.join(name)))
         .find(|path| path.is_file())
-        .expect("build with `cargo build -p yapfast-plugin-host` or set YAPFAST_PLUGINS")
+        .expect("build with `cargo build -p yapfast-plugin-host` or set XPIRE_PLUGINS")
 }
 
 /// Serialize tests sharing the process-wide helper and safe-mode flags.

@@ -25,7 +25,7 @@ Build the worker first so the parent and sandbox tests start the same binary.
 
 ```powershell
 cargo build --locked --profile fast -p yapfast-plugin-host
-$env:YAPFAST_PLUGINS = (Resolve-Path .\target\fast\yapfast-plugins.exe).Path
+$env:XPIRE_PLUGINS = (Resolve-Path .\target\fast\xpire-plugins.exe).Path
 cargo test --locked --profile fast -p yapfast-plugin-api -p yapfast-plugin-host -p yapfast-plugins
 cargo test --locked --profile fast -p yapfast-core --no-default-features --features plugins --test plugins_runtime
 ```
@@ -47,7 +47,7 @@ version and compares them with the committed files.
 
 See [the worker measurements](../measurements/README.md#plugin-worker-measurements) for a Linux
 benchmark. To see the cost of usage sampling, run
-`python3 testing/measure_plugin_worker.py target/measure/yapfast-plugins --heap-probe --runs 6`.
+`python3 testing/measure_plugin_worker.py target/measure/xpire-plugins --heap-probe --runs 6`.
 The probe retains 99,000 objects under a 16 MiB limit and times two consecutive
 command replies after each idle interval. Compare both replies and their
 combined time because sampling can run between them.
