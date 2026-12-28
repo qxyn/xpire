@@ -8,17 +8,50 @@ use std::{
     path::{Path, PathBuf},
     sync::{
         Mutex,
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicU64, Ordering},
         mpsc::{SyncSender, sync_channel},
     },
+    thread::JoinHandle,
 };
 
 static ACTIVE: AtomicBool = AtomicBool::new(false);
-static SENDER: Mutex<Option<SyncSender<Vec<i16>>>> = Mutex::new(None);
+static FRAMES: AtomicU64 = AtomicU64::new(0);
+/// The last writer failure nobody has been told about yet.
+static FAILURE: Mutex<Option<String>> = Mutex::new(None);
+static LIVE: Mutex<Option<Live>> = Mutex::new(None);
 
-/// Whether a recording is being written now.
+struct Live {
+    sender: SyncSender<Vec<i16>>,
+    writer: JoinHandle<Result<(), String>>,
+}
+
+/// Whether a recording is being written now. False again the
+/// moment the writer dies, so nothing claims a recording that
+/// has already ended in failure.
 pub fn active() -> bool {
     ACTIVE.load(Ordering::Relaxed)
+}
+
+/// Frames that reached the recorder since it started. Zero a few
+/// seconds in means no call audio is reaching it: deafened, or no
+/// output device for the mix to be made for.
+pub fn frames() -> u64 {
+    FRAMES.load(Ordering::Relaxed)
+}
+
+/// The writer failure waiting to be shown, if any. Taken once.
+pub fn take_failure() -> Option<String> {
+    FAILURE
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .take()
+}
+
+fn note_failure(error: &str) {
+    let mut failure = FAILURE.lock().unwrap_or_else(|error| error.into_inner());
+    if failure.is_none() {
+        *failure = Some(error.to_owned());
+    }
 }
 
 /// One mixed frame of the call, 48 kHz interleaved stereo. Called
@@ -28,10 +61,11 @@ pub fn tap(frame: &[i16]) {
     if !active() {
         return;
     }
-    if let Ok(sender) = SENDER.lock()
-        && let Some(sender) = sender.as_ref()
+    FRAMES.fetch_add(1, Ordering::Relaxed);
+    if let Ok(live) = LIVE.lock()
+        && let Some(live) = live.as_ref()
     {
-        let _ = sender.try_send(frame.to_vec());
+        let _ = live.sender.try_send(frame.to_vec());
     }
 }
 
@@ -39,8 +73,23 @@ pub fn tap(frame: &[i16]) {
 /// The file is opened here, so a failure means nothing records.
 /// The header is finalized when [`stop`] ends the writer.
 pub fn start(data_dir: &Path, now_ms: u64) -> Result<PathBuf, String> {
-    if active() {
-        return Err("already recording".into());
+    {
+        let mut live = LIVE.lock().unwrap_or_else(|error| error.into_inner());
+        if let Some(running) = live.as_ref() {
+            if !running.writer.is_finished() {
+                return Err("already recording".into());
+            }
+            // The writer died on its own. Its failure is reported
+            // instead of silently starting over it; the next press
+            // starts clean.
+            let dead = live.take().unwrap();
+            drop(dead.sender);
+            let _ = dead.writer.join();
+            ACTIVE.store(false, Ordering::Relaxed);
+            if let Some(error) = take_failure() {
+                return Err(format!("the last recording failed: {error}"));
+            }
+        }
     }
     let dir = data_dir.join("xpire-recordings");
     std::fs::create_dir_all(&dir).map_err(|error| error.to_string())?;
@@ -49,36 +98,73 @@ pub fn start(data_dir: &Path, now_ms: u64) -> Result<PathBuf, String> {
     file.write_all(&wav_header(0))
         .map_err(|error| error.to_string())?;
     let (sender, receiver) = sync_channel::<Vec<i16>>(100);
-    std::thread::spawn(move || {
+    let writer = std::thread::spawn(move || {
         let mut bytes: u64 = 0;
+        let mut failure: Option<String> = None;
         while let Ok(frame) = receiver.recv() {
             let mut raw = Vec::with_capacity(frame.len() * 2);
             for sample in frame {
                 raw.extend_from_slice(&sample.to_le_bytes());
             }
-            if file.write_all(&raw).is_err() {
+            if let Err(error) = file.write_all(&raw) {
+                failure = Some(error.to_string());
                 break;
             }
             bytes += raw.len() as u64;
         }
-        // Finalize: the real sizes into the header written at start.
-        let _ = file.seek(SeekFrom::Start(0));
-        let _ = file.write_all(&wav_header(bytes.min(u64::from(u32::MAX - 36)) as u32));
-        let _ = file.flush();
+        // Finalize: the real sizes into the header written at start,
+        // even after a write failure, so what was written stays a
+        // readable WAV.
+        let finalized = file
+            .seek(SeekFrom::Start(0))
+            .and_then(|_| file.write_all(&wav_header(bytes.min(u64::from(u32::MAX - 36)) as u32)))
+            .and_then(|_| file.flush());
+        if failure.is_none()
+            && let Err(error) = finalized
+        {
+            failure = Some(error.to_string());
+        }
+        ACTIVE.store(false, Ordering::Relaxed);
+        match failure {
+            Some(error) => {
+                note_failure(&error);
+                Err(error)
+            }
+            None => Ok(()),
+        }
     });
-    *SENDER.lock().unwrap_or_else(|error| error.into_inner()) = Some(sender);
+    FRAMES.store(0, Ordering::Relaxed);
+    *LIVE.lock().unwrap_or_else(|error| error.into_inner()) = Some(Live { sender, writer });
     ACTIVE.store(true, Ordering::Relaxed);
     Ok(path)
 }
 
-/// Stop recording; the writer finalizes the file's header as its
-/// queue drains. Whether one was running.
-pub fn stop() -> bool {
-    let was = ACTIVE.swap(false, Ordering::Relaxed);
-    if let Ok(mut sender) = SENDER.lock() {
-        *sender = None;
+/// Stop recording and wait for the writer to finalize the file's
+/// header. `Ok(true)` is a finished recording, `Ok(false)` none
+/// was running, and `Err` is the writer's failure: the file may
+/// hold only part of the call, and must not be reported as saved
+/// whole.
+pub fn stop() -> Result<bool, String> {
+    let live = LIVE
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .take();
+    let Some(live) = live else {
+        ACTIVE.store(false, Ordering::Relaxed);
+        return Ok(false);
+    };
+    ACTIVE.store(false, Ordering::Relaxed);
+    drop(live.sender);
+    match live.writer.join() {
+        Ok(Ok(())) => Ok(true),
+        Ok(Err(error)) => {
+            // The failure is this stop's answer; it is not also
+            // left waiting to surface again later.
+            let _ = take_failure();
+            Err(error)
+        }
+        Err(_) => Err("the recording writer stopped unexpectedly".into()),
     }
-    was
 }
 
 /// A 44-byte WAV header for 48 kHz stereo 16-bit PCM holding
@@ -112,17 +198,12 @@ mod tests {
         assert!(active());
         tap(&[100, -100, 200, -200]);
         tap(&[300, -300, 400, -400]);
-        assert!(stop());
+        // Stop waits for the writer, so the header is final as
+        // soon as it returns.
+        assert_eq!(stop(), Ok(true));
         assert!(!active());
-        // The writer finalizes as it drains; wait for the header.
-        let mut bytes = Vec::new();
-        for _ in 0..100 {
-            bytes = std::fs::read(&path).unwrap_or_default();
-            if bytes.len() == 44 + 16 && &bytes[40..44] == 16u32.to_le_bytes() {
-                break;
-            }
-            std::thread::sleep(std::time::Duration::from_millis(10));
-        }
+        assert_eq!(stop(), Ok(false));
+        let bytes = std::fs::read(&path).unwrap_or_default();
         assert_eq!(bytes.len(), 44 + 16);
         assert_eq!(&bytes[0..4], b"RIFF");
         assert_eq!(&bytes[22..24], 2u16.to_le_bytes());

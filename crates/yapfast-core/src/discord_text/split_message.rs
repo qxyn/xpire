@@ -7,7 +7,7 @@ struct Cut<'a> {
     fence: Option<&'a str>,
 }
 
-pub(super) fn parts(mut text: &str, limit: usize) -> impl Iterator<Item = String> {
+pub(crate) fn parts(mut text: &str, limit: usize) -> impl Iterator<Item = String> {
     let mut fence: Option<&str> = None;
     let mut at_line_start = true;
     std::iter::from_fn(move || {

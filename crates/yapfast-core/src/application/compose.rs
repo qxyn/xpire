@@ -784,7 +784,23 @@ impl Application {
         };
         let split_delay = (self.state.split_long_messages && Network::of(&id) == Network::Discord)
             .then(|| std::time::Duration::from_millis(self.slowmode_ms(&id)));
-        self.xpire_ghost_sent(&id, &body);
+        // Ghost remembers what will actually appear: each split
+        // chunk as its own message, or the file of an
+        // attachment-only send, which has no body to match.
+        if split_delay.is_some() && body.chars().count() > self.discord_message_limit() {
+            for part in
+                crate::discord_text::split_message::parts(&body, self.discord_message_limit())
+            {
+                self.xpire_ghost_sent(&id, &part);
+            }
+        } else if body.trim().is_empty() {
+            if let Some(file) = files.first() {
+                let size = std::fs::metadata(&file.path).map_or(0, |meta| meta.len());
+                self.xpire_ghost_sent_file(&id, &file.name, size);
+            }
+        } else {
+            self.xpire_ghost_sent(&id, &body);
+        }
         effects.push(Effect::Backend(Command::Send {
             room: id,
             body,
@@ -977,8 +993,11 @@ impl Application {
     /// lives in xpire's data folder; the original is untouched.
     /// With metadata stripping on, a file that cannot be stripped
     /// is refused with the notice in `Err`: the original never goes
-    /// out in its place. The other tools keep their old fallback.
-    fn xpire3_transform_file(&self, out: &mut chat::OutgoingFile) -> Result<(), String> {
+    /// out in its place. Watermarking fails closed the same way for
+    /// anything that is a picture, by name or by its first bytes:
+    /// an unmarked picture never goes out while the switch is on.
+    /// GIF re-encode and compression keep their old fallback.
+    pub(super) fn xpire3_transform_file(&self, out: &mut chat::OutgoingFile) -> Result<(), String> {
         let xp = &self.state.xpire2;
         if !xp.strip_exif && !xp.watermark_uploads && !xp.make_gif && !xp.compress_uploads {
             return Ok(());
@@ -989,71 +1008,92 @@ impl Application {
                 out.name
             )
         };
-        let Some(root) = self.state.xpire_data_dir.clone() else {
-            return if xp.strip_exif {
-                Err(refused("could not be stripped without a data folder"))
-            } else {
-                Ok(())
-            };
+        let unmarked = |why: &str| {
+            format!(
+                "Watermark sent pictures is on and {} {why}, so nothing was sent. Convert it to JPEG or PNG, or turn the switch off.",
+                out.name
+            )
         };
+        let named_image = image_name(&out.name);
+        // A file too large to process here is only read when a
+        // privacy transform must refuse it; best-effort tools
+        // leave it alone without loading it whole.
+        if std::fs::metadata(&out.path).is_ok_and(|meta| meta.len() > 64_000_000)
+            && !xp.strip_exif
+            && !(xp.watermark_uploads && named_image)
+        {
+            return Ok(());
+        }
         let Ok(bytes) = std::fs::read(&out.path) else {
             return if xp.strip_exif {
                 Err(refused("could not be read to strip it"))
+            } else if xp.watermark_uploads && named_image {
+                Err(unmarked("could not be read to mark it"))
             } else {
                 Ok(())
             };
         };
+        let is_image = named_image || image_bytes(&bytes);
+        // The two privacy transforms refuse rather than fall back.
+        let must_transform = xp.strip_exif || (xp.watermark_uploads && is_image);
+        let refuse = |why: &str| {
+            if xp.strip_exif {
+                refused(why)
+            } else {
+                unmarked(why)
+            }
+        };
         if bytes.len() > 64_000_000 {
-            return if xp.strip_exif {
-                Err(refused("is too large to strip here"))
+            return if must_transform {
+                Err(refuse("is too large to process here"))
             } else {
                 Ok(())
             };
         }
+        let Some(root) = self.state.xpire_data_dir.clone() else {
+            return if must_transform {
+                Err(refuse("could not be processed without a data folder"))
+            } else {
+                Ok(())
+            };
+        };
         let mut current = bytes;
         let mut name = out.name.clone();
+        let mut changed = false;
         if xp.strip_exif {
             match super::xpire3::strip_metadata(&current) {
-                Some(stripped) => current = stripped,
+                Some(stripped) => {
+                    current = stripped;
+                    changed = true;
+                }
                 None => return Err(refused("is not a JPEG or PNG that can be stripped")),
             }
         }
-        if xp.watermark_uploads {
-            let image_like = name.rsplit_once('.').is_some_and(|(_, ext)| {
-                matches!(
-                    ext.to_ascii_lowercase().as_str(),
-                    "jpg" | "jpeg" | "png" | "gif" | "webp"
-                )
-            });
-            if image_like {
-                if xp.watermark_text.trim().is_empty() {
-                    return Err(
-                        "Watermark sent pictures is on but no watermark text is set, so nothing was sent."
-                            .into(),
+        if xp.watermark_uploads && is_image {
+            if xp.watermark_text.trim().is_empty() {
+                return Err(
+                    "Watermark sent pictures is on but no watermark text is set, so nothing was sent."
+                        .into(),
+                );
+            }
+            match super::xpire3::watermark_image(&current, &xp.watermark_text) {
+                Some(marked) => {
+                    current = marked;
+                    changed = true;
+                    name = format!(
+                        "{}.jpg",
+                        name.rsplit_once('.')
+                            .map_or(name.as_str(), |(stem, _)| stem)
                     );
                 }
-                match super::xpire3::watermark_image(&current, &xp.watermark_text) {
-                    Some(marked) => {
-                        current = marked;
-                        name = format!(
-                            "{}.jpg",
-                            name.rsplit_once('.')
-                                .map_or(name.as_str(), |(stem, _)| stem)
-                        );
-                    }
-                    None => {
-                        return Err(format!(
-                            "Watermark sent pictures is on and {} could not be marked, so nothing was sent.",
-                            out.name
-                        ));
-                    }
-                }
+                None => return Err(unmarked("could not be marked")),
             }
         }
         if xp.make_gif
             && let Some(gif) = super::xpire3::make_gif(&current)
         {
             current = gif;
+            changed = true;
             name = format!(
                 "{}.gif",
                 name.rsplit_once('.')
@@ -1064,22 +1104,122 @@ impl Application {
             && let Some(smaller) = super::xpire3::compress_image(&current, 1920)
         {
             current = smaller;
+            changed = true;
             name = format!(
                 "{}.jpg",
                 name.rsplit_once('.')
                     .map_or(name.as_str(), |(stem, _)| stem)
             );
         }
+        if !changed {
+            // Nothing changed: a plain file under watermark-only, or
+            // a best-effort tool that could not help. The original
+            // path is fine and no scratch copy is needed.
+            return Ok(());
+        }
         let dir = root.join("xpire-outgoing");
-        let path = dir.join(&name);
+        // A fresh scratch name each time, so two sends whose files
+        // share a name (anonymous names all do) never overwrite a
+        // copy an earlier upload has not read yet.
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+        let stamp = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let path = dir.join(format!("{stamp}-{name}"));
         if std::fs::create_dir_all(&dir).is_ok() && std::fs::write(&path, &current).is_ok() {
             out.path = path;
             out.name = name;
             Ok(())
-        } else if xp.strip_exif {
-            Err(refused("could not be written out stripped"))
+        } else if must_transform {
+            Err(refuse("could not be written out processed"))
         } else {
             Ok(())
         }
+    }
+}
+
+/// Whether a file name says picture, whatever its bytes hold.
+fn image_name(name: &str) -> bool {
+    name.rsplit_once('.').is_some_and(|(_, ext)| {
+        matches!(
+            ext.to_ascii_lowercase().as_str(),
+            "jpg"
+                | "jpeg"
+                | "jfif"
+                | "png"
+                | "gif"
+                | "webp"
+                | "bmp"
+                | "tif"
+                | "tiff"
+                | "heic"
+                | "heif"
+                | "avif"
+                | "svg"
+        )
+    })
+}
+
+/// Whether the first bytes say picture, whatever the name says.
+fn image_bytes(bytes: &[u8]) -> bool {
+    bytes.starts_with(&[0xff, 0xd8, 0xff])
+        || bytes.starts_with(b"\x89PNG\r\n\x1a\n")
+        || bytes.starts_with(b"GIF8")
+        || (bytes.len() > 26 && bytes.starts_with(b"BM") && bytes[6..10] == [0, 0, 0, 0])
+        || (bytes.len() > 12 && &bytes[..4] == b"RIFF" && &bytes[8..12] == b"WEBP")
+}
+
+#[cfg(test)]
+mod watermark_tests {
+    use super::super::Application;
+    use crate::chat::OutgoingFile;
+
+    fn app_with(dir: Option<std::path::PathBuf>) -> Application {
+        let mut app = Application::default();
+        app.state.xpire2.watermark_uploads = true;
+        app.state.xpire2.watermark_text = "mine".into();
+        app.state.xpire_data_dir = dir;
+        app
+    }
+
+    fn staged(name: &str, bytes: &[u8]) -> (std::path::PathBuf, OutgoingFile) {
+        let dir = std::env::temp_dir().join(format!(
+            "xpire-watermark-test-{}-{name}",
+            std::process::id()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join(name);
+        std::fs::write(&path, bytes).unwrap();
+        (
+            dir,
+            OutgoingFile {
+                path,
+                name: name.into(),
+                spoiler: false,
+            },
+        )
+    }
+
+    #[test]
+    fn watermark_fails_closed() {
+        // No data folder: a picture is refused, a plain file is not.
+        let app = app_with(None);
+        let (dir, mut pic) = staged("photo.bmp", b"BM not really a bmp");
+        assert!(app.xpire3_transform_file(&mut pic).is_err());
+        let (_, mut renamed) = staged("notes.txt", b"\xff\xd8\xff jpeg in disguise");
+        assert!(app.xpire3_transform_file(&mut renamed).is_err());
+        let (_, mut plain) = staged("notes2.txt", b"just words");
+        assert!(app.xpire3_transform_file(&mut plain).is_ok());
+        // Unreadable picture is refused too.
+        let mut missing = OutgoingFile {
+            path: dir.join("gone.png"),
+            name: "gone.png".into(),
+            spoiler: false,
+        };
+        assert!(app.xpire3_transform_file(&mut missing).is_err());
+        // With a data folder, an unmarkable picture format refuses
+        // instead of going out unmarked.
+        let app = app_with(Some(dir.clone()));
+        let (_, mut heic) = staged("photo.heic", b"not an image the marker reads");
+        assert!(app.xpire3_transform_file(&mut heic).is_err());
+        let _ = std::fs::remove_dir_all(dir);
     }
 }

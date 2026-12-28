@@ -123,6 +123,12 @@ pub fn secret_decrypt(body: &str, passphrase: &str) -> Option<String> {
     if parts.next().is_some() {
         return None;
     }
+    // The wire form's fixed parts are 16 bytes each. Anything else
+    // is not a secret message, and is refused before the expensive
+    // key derivation a fake row would otherwise force.
+    if salt.len() != 16 || nonce.len() != 16 || tag.len() != 16 {
+        return None;
+    }
     let key = if v2 {
         derive_v2(passphrase, &salt)
     } else {
@@ -138,6 +144,38 @@ pub fn secret_decrypt(body: &str, passphrase: &str) -> Option<String> {
         .map(|(byte, pad)| byte ^ pad)
         .collect();
     String::from_utf8(plain).ok()
+}
+
+/// [`secret_decrypt`] with a session cache, keyed by the
+/// ciphertext and a fingerprint of the passphrase, failures
+/// included. The timeline re-decrypts its rows on every arrival;
+/// without this, each secret row (and each fake one) would cost a
+/// fresh scrypt derivation every time.
+pub fn secret_decrypt_cached(body: &str, passphrase: &str) -> Option<String> {
+    use std::collections::HashMap;
+    use std::sync::{Mutex, OnceLock};
+    static CACHE: OnceLock<Mutex<HashMap<(String, String), Option<String>>>> = OnceLock::new();
+    if body.len() > 65_536 {
+        return secret_decrypt(body, passphrase);
+    }
+    let key = (
+        b64(&sha256(&[passphrase.as_bytes()])),
+        body.trim().to_owned(),
+    );
+    let cache = CACHE.get_or_init(|| Mutex::new(HashMap::new()));
+    if let Ok(held) = cache.lock()
+        && let Some(hit) = held.get(&key)
+    {
+        return hit.clone();
+    }
+    let plain = secret_decrypt(body, passphrase);
+    if let Ok(mut held) = cache.lock() {
+        if held.len() >= 512 {
+            held.clear();
+        }
+        held.insert(key, plain.clone());
+    }
+    plain
 }
 
 /// Whether a body is a secret message, in either wire form.
@@ -477,16 +515,67 @@ pub fn review_lines(response: &serde_json::Value) -> Vec<String> {
 }
 
 /// Whether a user-configured endpoint is one xpire will talk to:
-/// https anywhere, http only on this machine.
+/// https anywhere, http only on this machine. Scheme and host are
+/// case-insensitive, as URLs are. Credentials in the address are
+/// refused outright, so `http://localhost:80@evil.example` cannot
+/// dress a remote host up as a local one.
 pub fn endpoint_ok(url: &str) -> bool {
-    if let Some(rest) = url.strip_prefix("https://") {
-        return !rest.is_empty() && !rest.starts_with('/');
+    if url.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return false;
     }
-    let Some(rest) = url.strip_prefix("http://") else {
+    let Some((scheme, rest)) = url.split_once("://") else {
         return false;
     };
-    let host = rest.split(['/', ':', '?', '#']).next().unwrap_or_default();
-    matches!(host, "127.0.0.1" | "localhost" | "[::1]")
+    let scheme = scheme.to_ascii_lowercase();
+    if scheme != "https" && scheme != "http" {
+        return false;
+    }
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.is_empty() || authority.contains('@') {
+        return false;
+    }
+    let (host, port) = if let Some(bracketed) = authority.strip_prefix('[') {
+        let Some((host, tail)) = bracketed.split_once(']') else {
+            return false;
+        };
+        let port = match tail.strip_prefix(':') {
+            Some(port) => Some(port),
+            None if tail.is_empty() => None,
+            None => return false,
+        };
+        (host.to_ascii_lowercase(), port)
+    } else {
+        match authority.split_once(':') {
+            Some((host, port)) => {
+                if port.contains(':') {
+                    return false;
+                }
+                (host.to_ascii_lowercase(), Some(port))
+            }
+            None => (authority.to_ascii_lowercase(), None),
+        }
+    };
+    if let Some(port) = port
+        && (port.is_empty()
+            || !port.bytes().all(|byte| byte.is_ascii_digit())
+            || port.parse::<u32>().is_ok_and(|port| port > 65_535))
+    {
+        return false;
+    }
+    if scheme == "http" {
+        return matches!(
+            host.as_str(),
+            "127.0.0.1" | "localhost" | "localhost." | "::1"
+        );
+    }
+    // https: a real host, name or address, nothing else.
+    !host.is_empty()
+        && !host.starts_with(['.', '-'])
+        && !host.ends_with('-')
+        && !host.contains("..")
+        && host
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | ':'))
 }
 
 /// How long to wait before the next bulk action: a floor between
@@ -553,6 +642,50 @@ mod tests {
             secret_decrypt(&old, "correct horse").as_deref(),
             Some("hello")
         );
+    }
+
+    #[test]
+    fn xpire_secret_decrypt_is_cached() {
+        let wire = secret_encrypt("cache me", "passphrase-one", 7);
+        assert_eq!(
+            secret_decrypt_cached(&wire, "passphrase-one").as_deref(),
+            Some("cache me")
+        );
+        // Second reads, and failures, come from the cache: the same
+        // answers with no second derivation. A passphrase change is
+        // a different entry and still decrypts correctly.
+        assert_eq!(
+            secret_decrypt_cached(&wire, "passphrase-one").as_deref(),
+            Some("cache me")
+        );
+        assert_eq!(secret_decrypt_cached(&wire, "wrong"), None);
+        assert_eq!(secret_decrypt_cached(&wire, "wrong"), None);
+        assert_eq!(
+            secret_decrypt_cached(&wire, "passphrase-one").as_deref(),
+            Some("cache me")
+        );
+        // A fake row with malformed parts is refused before any
+        // key derivation, cached or not.
+        assert_eq!(secret_decrypt_cached("xpire-secret2:a.b.c.d", "x"), None);
+    }
+
+    #[test]
+    fn xpire_external_redirects_are_not_followed() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut request = [0u8; 1024];
+            let _ = stream.read(&mut request);
+            let _ = stream.write_all(
+                b"HTTP/1.1 302 Found\r\nLocation: http://example.com/elsewhere\r\nContent-Length: 0\r\n\r\n",
+            );
+        });
+        let answer = fetch_blocking(&format!("http://127.0.0.1:{port}/up"), None);
+        server.join().unwrap();
+        let error = answer.expect_err("a redirect is an error, not a followed hop");
+        assert!(error.contains("302"), "{error}");
     }
 
     #[test]
@@ -638,6 +771,18 @@ mod tests {
         assert!(!endpoint_ok("http://localhost.evil.example/up"));
         assert!(!endpoint_ok("http://127.0.0.1.evil.example/up"));
         assert!(endpoint_ok("http://localhost:8080/up"));
+        assert!(endpoint_ok("http://[::1]:8080/up"));
+        assert!(endpoint_ok("http://[::1]/up"));
+        assert!(endpoint_ok("HTTPS://LOCALHOST/up"));
+        assert!(endpoint_ok("Http://LocalHost:8080/up"));
+        assert!(!endpoint_ok("http://localhost:80@evil.example/up"));
+        assert!(!endpoint_ok("http://127.0.0.1@evil.example/up"));
+        assert!(!endpoint_ok("https://user:pass@example.com/up"));
+        assert!(!endpoint_ok("https://"));
+        assert!(!endpoint_ok("https:///up"));
+        assert!(!endpoint_ok("http://[::2]/up"));
+        assert!(!endpoint_ok("http://localhost:99999/up"));
+        assert!(!endpoint_ok("ftp://localhost/up"));
         assert_eq!(bulk_delay_ms(0), 1200);
         assert!(bulk_delay_ms(3) > bulk_delay_ms(1));
         assert_eq!(bulk_delay_ms(99), 38_400);
@@ -677,18 +822,27 @@ pub fn fetch_external(
     });
 }
 
+/// The client every external endpoint gets. Redirects are never
+/// followed: the address was checked against [`endpoint_ok`], and
+/// a redirect could walk the request (and an upload's file) to an
+/// address that was not.
+fn external_client(timeout_secs: u64) -> Result<reqwest::blocking::Client, String> {
+    rustls::crypto::aws_lc_rs::default_provider()
+        .install_default()
+        .ok();
+    reqwest::blocking::Client::builder()
+        .user_agent(concat!("xpire/", env!("CARGO_PKG_VERSION")))
+        .timeout(std::time::Duration::from_secs(timeout_secs))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|error| error.to_string())
+}
+
 fn fetch_blocking(url: &str, post_json: Option<&str>) -> Result<String, String> {
     if !endpoint_ok(url) {
         return Err("that address is not https".into());
     }
-    rustls::crypto::aws_lc_rs::default_provider()
-        .install_default()
-        .ok();
-    let client = reqwest::blocking::Client::builder()
-        .user_agent(concat!("xpire/", env!("CARGO_PKG_VERSION")))
-        .timeout(std::time::Duration::from_secs(20))
-        .build()
-        .map_err(|error| error.to_string())?;
+    let client = external_client(20)?;
     let request = match post_json {
         Some(body) => client
             .post(url)
@@ -729,12 +883,13 @@ pub fn upload_external(
     url: String,
     path: std::path::PathBuf,
     name: String,
+    token: u64,
 ) {
     std::thread::spawn(move || {
         let result = upload_blocking(&url, &path, &name);
         let text = match result {
-            Ok(body) => format!("upload\n{body}"),
-            Err(error) => format!("upload\nerror: {error}"),
+            Ok(body) => format!("upload {token}\n{body}"),
+            Err(error) => format!("upload {token}\nerror: {error}"),
         };
         let _ = std::fs::create_dir_all(&dir);
         let _ = std::fs::write(dir.join("xpire-external-result.txt"), text);
@@ -773,14 +928,7 @@ fn upload_blocking(url: &str, path: &std::path::Path, name: &str) -> Result<Stri
         std::io::Read::chain(std::io::Cursor::new(head.into_bytes()), file),
         std::io::Cursor::new(tail.into_bytes()),
     );
-    rustls::crypto::aws_lc_rs::default_provider()
-        .install_default()
-        .ok();
-    let client = reqwest::blocking::Client::builder()
-        .user_agent(concat!("xpire/", env!("CARGO_PKG_VERSION")))
-        .timeout(std::time::Duration::from_secs(120))
-        .build()
-        .map_err(|error| error.to_string())?;
+    let client = external_client(120)?;
     let response = client
         .post(url)
         .header(

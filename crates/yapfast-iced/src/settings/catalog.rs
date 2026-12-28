@@ -685,7 +685,7 @@ catalog! {
         later("Images over the size cap shrink before upload when they can. On this device."),
         "", "compress shrink image upload";
     XpireWatermarkUploads in XpireComposer: later("Watermark sent pictures"),
-        later("Your watermark text is stamped on images you send. On this device."),
+        later("Your watermark text is stamped on images you send. A picture that cannot be marked is not sent. On this device."),
         "", "watermark stamp image";
     XpireMakeGif in XpireComposer: later("Make GIFs from images"),
         later("Staged images are re-encoded as GIFs before upload when they can be."),
@@ -709,11 +709,11 @@ catalog! {
         later("Mentions post to your ntfy or webhook address below. It sees the ping text."),
         "", "ping forward ntfy webhook mention";
     XpireBigUpload in XpireComposer: later("Big-file upload host"),
-        later("Upload a staged file to your upload address below and put the returned link in your draft."),
+        later("Upload a staged file to your upload address below and put the returned link in your draft. Anonymous names, metadata strip and watermark apply as they do to a send."),
         "", "big file upload host";
     XpireCallRecorder in XpireVoice: later("Call recorder"),
         later("Record what you hear in calls to a local WAV file. Tell the call first."),
-        later("Your microphone is not recorded. The indicator shows the whole time."),
+        later("Your microphone is not recorded. A bar at the top of the window shows the whole time, and leaving the call stops it."),
         "call recorder record voice";
     XpireHistoryExport in XpireLogs: later("Channel history export"),
         later("Export loaded and archived messages, capped, to a local file."),
@@ -726,7 +726,7 @@ catalog! {
         later("Master switch for the account-risk switches below. These can get the account flagged or banned."),
         "", "account risk automation warning";
     XpireRiskMimic in XpireQol: later("Mimic"),
-        later("Copy another user's new messages as your own in the open room. Account risk. Set who below."),
+        later("Copy another user's new messages as your own in the open room, with their pings defused. Account risk. Set who below: a user id or exact name."),
         "", "mimic copy user";
     XpireRiskAutoReact in XpireQol: later("Auto react"),
         later("React to new messages from others in the open room. Account risk."),
@@ -741,10 +741,10 @@ catalog! {
         later("Delete channels you manage with no confirmation. Account risk."),
         "", "fast delete channels";
     XpireRiskFollowVoice in XpireQol: later("Follow voice user"),
-        later("Move with a user between voice channels. Account risk. Set their user id below."),
+        later("Move with a user between voice channels you can join. Leaving by hand is not undone. Account risk. Set their user id below."),
         "", "follow voice user";
     XpireRiskGhostMessages in XpireQol: later("Ghost messages"),
-        later("Messages you send delete themselves about ten seconds after they appear. Account risk."),
+        later("Messages you send delete themselves about ten seconds after they appear, files and GIFs included. Account risk."),
         "", "ghost messages self delete";
     XpireRiskTypingSpoofer in XpireQol: later("Typing spoofer"),
         later("Show typing in the open room when you are not. Account risk."),

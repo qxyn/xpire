@@ -888,17 +888,23 @@ pub struct AppState {
     pub xpire_recording_since: Option<u64>,
     /// Bulk-delete queue: room, item, due ms. One at a time, slowly.
     pub xpire_bulk_queue: Vec<(String, String, u64)>,
-    /// An external fetch still out: its kind and when to give up on
-    /// it, in ms. The tick runs while one waits, so its answer shows.
-    pub xpire_external_pending: Option<(&'static str, u64)>,
+    /// An external fetch still out: its kind, when to give up on
+    /// it (ms), and the token its answer must carry, so a late
+    /// answer to an earlier request is never taken for this one's.
+    /// The tick runs while one waits, so its answer shows.
+    pub xpire_external_pending: Option<(&'static str, u64, u64)>,
     /// A big-file upload still out: its room and the staged file's
     /// path, so its answer lands in that room's draft.
     pub xpire_upload_pending: Option<(String, PathBuf)>,
     /// Where the call recorder is writing, while it records.
     pub xpire_recording_path: Option<PathBuf>,
+    /// The call being recorded. Leaving it, or moving to another,
+    /// stops the recording: consent was for that call.
+    pub xpire_recording_room: Option<String>,
     /// Ghost messages sent and not yet seen back: room, wire body,
-    /// own items that already matched when sent, and when to give up.
-    pub xpire_ghost_pending: Vec<(String, String, Vec<String>, u64)>,
+    /// own items that already matched when sent, when it was sent
+    /// (ms), and when to give up (ms).
+    pub xpire_ghost_pending: Vec<(String, String, Vec<String>, u64, u64)>,
     /// Ghost deletes waiting: room, item, due ms.
     pub xpire_ghost_queue: Vec<(String, String, u64)>,
     /// Auto reacts waiting: room, item, due ms.
@@ -912,6 +918,10 @@ pub struct AppState {
     /// When the typing spoofer and follow-voice last acted, in ms.
     pub xpire_typing_last: u64,
     pub xpire_follow_last: u64,
+    /// The voice room follow-voice last moved to for its target.
+    /// The same room again is not a move: leaving it by hand is
+    /// not undone until the target actually goes somewhere else.
+    pub xpire_follow_room: Option<String>,
     /// Send Discord drafts over the account's limit in separate messages.
     pub split_long_messages: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the
@@ -6975,6 +6985,7 @@ impl Application {
                 if self.state.sending.as_ref() == Some(&room) {
                     self.state.sending = None;
                 }
+                let wire_body = body.clone();
                 let sent = self.sent_draft.take().unwrap_or(SentDraft::Visible(body));
                 let files = std::mem::take(&mut self.sent_files);
                 let reply = self.sent_reply.take();
@@ -6995,6 +7006,7 @@ impl Application {
                         self.state.notice = None;
                     }
                     Err(error) => {
+                        self.xpire_ghost_send_failed(&room, &wire_body);
                         #[cfg(feature = "plugins")]
                         if let SentDraft::Cleared(text) = sent
                             && self.state.drafts.get(&room).is_none_or(String::is_empty)
@@ -7099,6 +7111,20 @@ impl Application {
             "Connecting to Discord...".into()
         });
         vec![Effect::Start(start)]
+    }
+
+    /// The Discord account's message length limit in characters,
+    /// by its Nitro tier exactly as the send path reads it.
+    pub(super) fn discord_message_limit(&self) -> usize {
+        #[cfg(feature = "discord")]
+        if let Some(snapshot) = &self.discord {
+            let premium = snapshot
+                .account
+                .as_ref()
+                .map_or(0, |account| account.premium_type);
+            return yapfast_discord::api::message_limit(premium);
+        }
+        2_000
     }
 
     /// Whether the Discord account has Nitro, which join sounds need.

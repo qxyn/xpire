@@ -361,7 +361,7 @@ impl Application {
 
     /// Secret messages decrypt for display when the passphrase is
     /// set; the stored row stays encrypted.
-    fn xpire3_decrypt(&self, messages: Vec<Arc<ChatMessage>>) -> Vec<Arc<ChatMessage>> {
+    pub(super) fn xpire3_decrypt(&self, messages: Vec<Arc<ChatMessage>>) -> Vec<Arc<ChatMessage>> {
         let xp = &self.state.xpire2;
         if !xp.secret_messages || xp.secret_passphrase.is_empty() {
             return messages;
@@ -371,7 +371,7 @@ impl Application {
             .map(|message| {
                 if super::xpire3::is_secret(&message.body)
                     && let Some(plain) =
-                        super::xpire3::secret_decrypt(&message.body, &xp.secret_passphrase)
+                        super::xpire3::secret_decrypt_cached(&message.body, &xp.secret_passphrase)
                 {
                     let mut row = (*message).clone();
                     row.body = plain;

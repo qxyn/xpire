@@ -58,14 +58,23 @@ pub fn command(
         }
         return;
     }
-    if let Command::Typing { room, typing, .. } = &command
+    if let Command::Typing {
+        room,
+        typing,
+        force,
+    } = &command
         && Network::of(room) == Network::Discord
     {
         let now = Instant::now();
-        let again = channels
-            .typed
-            .as_ref()
-            .is_none_or(|(typed, at)| typed != room || now.duration_since(*at) >= TYPING_AGAIN);
+        // A forced notice (the typing spoofer, which limits
+        // itself) is not dropped by the throttle: at the same
+        // eight seconds, the two clocks would otherwise race and
+        // every other notice would vanish.
+        let again = *force
+            || channels
+                .typed
+                .as_ref()
+                .is_none_or(|(typed, at)| typed != room || now.duration_since(*at) >= TYPING_AGAIN);
         if !typing {
             channels.typed = None;
         } else if again

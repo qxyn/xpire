@@ -898,6 +898,11 @@ impl App {
         if let Some(bar) = crate::plugin_slots::recording_bar(self.ctx()) {
             layers = layers.push(bar);
         }
+        // The call recorder is named at the top the same way, over
+        // settings and friends too, for as long as it records.
+        if let Some(bar) = crate::banners::recording_bar(self.ctx()) {
+            layers = layers.push(bar);
+        }
         #[cfg(feature = "plugins")]
         if let Some(consent) = crate::plugin_safe::view(self.crash_later, self.ctx())
             .or_else(|| crate::dialogs::consent_view(self.ctx()))

@@ -431,7 +431,7 @@ impl Api {
     pub fn new(token: String) -> Result<Self> {
         let _ = rustls::crypto::aws_lc_rs::default_provider().install_default();
         let http = crate::net::with_proxy(Client::builder())
-            .user_agent(client::user_agent())
+            .user_agent(client::discord_user_agent())
             .cookie_provider(crate::cookies::jar())
             .connect_timeout(std::time::Duration::from_secs(15))
             // Requests to a host share one HTTP/2 connection. While some are
@@ -552,6 +552,7 @@ impl Api {
         let request = self
             .http
             .request(method, format!("{}{path}", self.base))
+            .header(header::USER_AGENT, client::discord_user_agent())
             .header("X-Super-Properties", client::super_properties())
             .header(header::ACCEPT_LANGUAGE, client::ACCEPT_LANGUAGE)
             .header("X-Discord-Locale", client::LOCALE);
