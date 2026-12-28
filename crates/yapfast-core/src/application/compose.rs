@@ -309,6 +309,10 @@ impl Application {
         {
             return self.request_delete(edit.item);
         }
+        if self.secret_blocked(&edit.text) {
+            self.state.notice = Some(secret_notice());
+            return vec![];
+        }
         // People the message mentioned stay mentioned, even if they're no
         // longer among those to suggest (they left, or were never listed);
         // otherwise their `@Name` would go back as plain text.
@@ -340,6 +344,15 @@ impl Application {
             item: edit.item,
             body,
         })]
+    }
+
+    /// Whether sending `text` would go out plain while secret
+    /// messages are on: the switch is on but no passphrase is set.
+    /// Such a send is refused, never sent unencrypted.
+    pub(super) fn secret_blocked(&self, text: &str) -> bool {
+        self.state.xpire2.secret_messages
+            && self.state.xpire2.secret_passphrase.is_empty()
+            && !text.trim().is_empty()
     }
 
     /// What a message carries on the wire for text as typed in a room: links
@@ -380,11 +393,17 @@ impl Application {
             if xp.auto_spoiler {
                 body = super::xpire2::auto_spoiler(&body);
             }
-            if xp.secret_messages && !xp.secret_passphrase.is_empty() && !body.trim().is_empty() {
-                let seed = crate::clock::now_ms() ^ self.state.xpire_fake_next.wrapping_mul(0x9e37);
-                body = super::xpire3::secret_encrypt(&body, &xp.secret_passphrase, seed);
-            }
             owned = Some(body);
+        }
+        // Encryption comes last, so a composer tool's answer is
+        // encrypted too, not sent as it came out.
+        if xp.secret_messages
+            && !xp.secret_passphrase.is_empty()
+            && owned.as_deref().is_some_and(|body| !body.trim().is_empty())
+        {
+            let seed = crate::clock::now_ms() ^ self.state.xpire_fake_next.wrapping_mul(0x9e37);
+            owned =
+                owned.map(|body| super::xpire3::secret_encrypt(&body, &xp.secret_passphrase, seed));
         }
         let text: std::borrow::Cow<'_, str> = std::borrow::Cow::Owned(owned.unwrap_or_default());
         if self.state.preview {
@@ -537,6 +556,19 @@ impl Application {
         if !self.state.can_send_in(&id) {
             return vec![];
         }
+        // Refused here, before any queue takes the draft, so the
+        // text stays in the composer. A written command is not a
+        // message body and is not held by this.
+        if self.state.command_draft().is_none()
+            && self
+                .state
+                .drafts
+                .get(&id)
+                .is_some_and(|draft| self.secret_blocked(draft))
+        {
+            self.state.notice = Some(secret_notice());
+            return vec![];
+        }
         if self.slowmode_holds(&id) {
             // xpire's slowmode queue: the draft waits its turn instead
             // of staying in the composer.
@@ -561,9 +593,16 @@ impl Application {
             && self.state.command_draft().is_none()
             && self.state.xpire_undo.is_none()
         {
+            // Files first: a refused file leaves the draft where it is.
+            let files = match self.outgoing_files(&id) {
+                Ok(files) => files,
+                Err(notice) => {
+                    self.state.notice = Some(notice);
+                    return vec![];
+                }
+            };
             let draft = self.state.drafts.remove(&id).unwrap_or_default();
             let compose = self.state.compose.remove(&id);
-            let files = self.outgoing_files(&id);
             self.state.staged.remove(&id);
             if !draft.trim().is_empty() || !files.is_empty() {
                 let due = crate::clock::now_ms() + 5000;
@@ -594,25 +633,30 @@ impl Application {
     pub(super) fn send_composed_in(&mut self, id: String) -> Vec<Effect> {
         let draft = self.state.drafts.get(&id).cloned().unwrap_or_default();
         let compose = self.state.compose.get(&id).cloned();
-        let files = self.outgoing_files(&id);
+        let files = match self.outgoing_files(&id) {
+            Ok(files) => files,
+            Err(notice) => {
+                self.state.notice = Some(notice);
+                return vec![];
+            }
+        };
         self.send_composed(id, draft, compose, files)
     }
 
-    pub(super) fn outgoing_files(&self, id: &str) -> Vec<chat::OutgoingFile> {
-        self.state
-            .staged
-            .get(id)
-            .into_iter()
-            .flatten()
-            .map(|file| {
-                let mut out = chat::OutgoingFile::from(file);
-                if self.state.xpire2.anon_filenames {
-                    out.name = super::xpire2::anonymous_name(&out.name);
-                }
-                self.xpire3_transform_file(&mut out);
-                out
-            })
-            .collect()
+    /// The staged files as they go out. `Err` is the notice for a
+    /// file that must not go as it is, such as one whose metadata
+    /// could not be stripped while that switch is on.
+    pub(super) fn outgoing_files(&self, id: &str) -> Result<Vec<chat::OutgoingFile>, String> {
+        let mut files = Vec::new();
+        for file in self.state.staged.get(id).into_iter().flatten() {
+            let mut out = chat::OutgoingFile::from(file);
+            if self.state.xpire2.anon_filenames {
+                out.name = super::xpire2::anonymous_name(&out.name);
+            }
+            self.xpire3_transform_file(&mut out)?;
+            files.push(out);
+        }
+        Ok(files)
     }
 
     pub(super) fn send_composed(
@@ -641,6 +685,26 @@ impl Application {
             return vec![];
         }
         self.state.xpire_warned = None;
+        // The last gate, for sends queued before the switch or
+        // passphrase changed. The text goes back to the composer
+        // where it is empty, so it is not lost with the refusal.
+        if self.secret_blocked(text) {
+            if self
+                .state
+                .drafts
+                .get(&id)
+                .is_none_or(|held| held.trim().is_empty())
+            {
+                self.state.drafts.insert(id.clone(), draft.clone());
+                if let Some(compose) = &compose
+                    && !self.state.compose.contains_key(&id)
+                {
+                    self.state.compose.insert(id.clone(), compose.clone());
+                }
+            }
+            self.state.notice = Some(secret_notice());
+            return vec![];
+        }
         let body = self.outgoing_body(&id, text, Vec::new());
         if body.len() > chat::MAX_MESSAGE_BYTES {
             self.state.notice = Some("Keep messages under 16 KB.".into());
@@ -831,6 +895,11 @@ impl Application {
     }
 }
 
+/// Why a secret message with no passphrase was refused.
+pub(super) fn secret_notice() -> String {
+    "Secret messages are on but no passphrase is set, so nothing was sent. Set one in Settings, xpire, or turn secret messages off.".into()
+}
+
 /// Preview messages render as Markdown when they contain its punctuation.
 pub(super) fn has_markdown(body: &str) -> bool {
     body.contains(['*', '_', '`', '~', '['])
@@ -905,26 +974,48 @@ impl Application {
     /// Local file tools on an outgoing file, bounded: metadata strip,
     /// watermark, GIF re-encode, compression. The transformed copy
     /// lives in xpire's data folder; the original is untouched.
-    fn xpire3_transform_file(&self, out: &mut chat::OutgoingFile) {
+    /// With metadata stripping on, a file that cannot be stripped
+    /// is refused with the notice in `Err`: the original never goes
+    /// out in its place. The other tools keep their old fallback.
+    fn xpire3_transform_file(&self, out: &mut chat::OutgoingFile) -> Result<(), String> {
         let xp = &self.state.xpire2;
         if !xp.strip_exif && !xp.watermark_uploads && !xp.make_gif && !xp.compress_uploads {
-            return;
+            return Ok(());
         }
+        let refused = |why: &str| {
+            format!(
+                "Strip photo metadata is on and {} {why}, so nothing was sent. Convert it to JPEG or PNG, or turn the switch off.",
+                out.name
+            )
+        };
         let Some(root) = self.state.xpire_data_dir.clone() else {
-            return;
+            return if xp.strip_exif {
+                Err(refused("could not be stripped without a data folder"))
+            } else {
+                Ok(())
+            };
         };
         let Ok(bytes) = std::fs::read(&out.path) else {
-            return;
+            return if xp.strip_exif {
+                Err(refused("could not be read to strip it"))
+            } else {
+                Ok(())
+            };
         };
         if bytes.len() > 64_000_000 {
-            return;
+            return if xp.strip_exif {
+                Err(refused("is too large to strip here"))
+            } else {
+                Ok(())
+            };
         }
         let mut current = bytes;
         let mut name = out.name.clone();
-        if xp.strip_exif
-            && let Some(stripped) = super::xpire3::strip_metadata(&current)
-        {
-            current = stripped;
+        if xp.strip_exif {
+            match super::xpire3::strip_metadata(&current) {
+                Some(stripped) => current = stripped,
+                None => return Err(refused("is not a JPEG or PNG that can be stripped")),
+            }
         }
         if xp.watermark_uploads
             && let Some(marked) = super::xpire3::watermark_image(&current, &xp.watermark_text)
@@ -957,12 +1048,15 @@ impl Application {
             );
         }
         let dir = root.join("xpire-outgoing");
-        if std::fs::create_dir_all(&dir).is_ok() {
-            let path = dir.join(&name);
-            if std::fs::write(&path, &current).is_ok() {
-                out.path = path;
-                out.name = name;
-            }
+        let path = dir.join(&name);
+        if std::fs::create_dir_all(&dir).is_ok() && std::fs::write(&path, &current).is_ok() {
+            out.path = path;
+            out.name = name;
+            Ok(())
+        } else if xp.strip_exif {
+            Err(refused("could not be written out stripped"))
+        } else {
+            Ok(())
         }
     }
 }

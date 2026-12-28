@@ -405,13 +405,21 @@ impl Application {
             // message can be written while they think, and the send waits for
             // their answer.
             PreSend::Held { id } => {
+                // Files first: a refused file leaves the draft where it is.
+                let files = match self.outgoing_files(room) {
+                    Ok(files) => files,
+                    Err(notice) => {
+                        self.state.notice = Some(notice);
+                        return Some(vec![]);
+                    }
+                };
                 self.pending_send = Some(Box::new(PendingSend {
                     id,
                     room: room.to_owned(),
                     kind: PendingKind::Message {
                         original: self.state.drafts.remove(room).unwrap_or_default(),
                         compose: self.state.compose.get(room).cloned(),
-                        files: self.outgoing_files(room),
+                        files,
                     },
                 }));
                 self.state.sending = Some(room.to_owned());

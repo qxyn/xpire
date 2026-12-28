@@ -887,6 +887,9 @@ pub struct AppState {
     pub xpire_recording_since: Option<u64>,
     /// Bulk-delete queue: room, item, due ms. One at a time, slowly.
     pub xpire_bulk_queue: Vec<(String, String, u64)>,
+    /// An external fetch still out: its kind and when to give up on
+    /// it, in ms. The tick runs while one waits, so its answer shows.
+    pub xpire_external_pending: Option<(&'static str, u64)>,
     /// Send Discord drafts over the account's limit in separate messages.
     pub split_long_messages: bool,
     /// Nameplates aren't fetched or shown, in member lists or on the

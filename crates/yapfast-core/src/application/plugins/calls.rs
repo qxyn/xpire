@@ -78,6 +78,14 @@ impl Application {
                 message,
                 body,
             } => {
+                if self.secret_blocked(&body) {
+                    return (
+                        Vec::new(),
+                        HostReturn::Error {
+                            message: super::super::compose::secret_notice(),
+                        },
+                    );
+                }
                 // Wired as a send is: `@Name` and `:emoji:` become Discord's
                 // `<@id>` and `<:name:id>`, and raw tags go as they are.
                 let body = self.outgoing_body(&room, &body, Vec::new());

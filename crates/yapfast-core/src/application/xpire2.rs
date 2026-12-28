@@ -1085,6 +1085,15 @@ impl Application {
     pub(super) fn xpire2_settings(&mut self, settings: Xpire2) -> Vec<Effect> {
         let was = std::mem::replace(&mut self.state.xpire2, settings);
         let now = self.state.xpire2.clone();
+        // A fetch whose switch went off while it was out is dropped:
+        // its answer never shows.
+        if self
+            .state
+            .xpire_external_pending
+            .is_some_and(|(kind, _)| !self.xpire_external_on(kind))
+        {
+            self.state.xpire_external_pending = None;
+        }
         if now.drafts_persist && !was.drafts_persist {
             if let Some(root) = self.state.xpire_data_dir.clone() {
                 for (room, text) in read_drafts(&root.join("xpire-drafts.json")) {
@@ -1473,6 +1482,10 @@ impl Application {
             self.state.notice = Some("Write the message first, then schedule it.".into());
             return vec![];
         }
+        if self.secret_blocked(&text) {
+            self.state.notice = Some(super::compose::secret_notice());
+            return vec![];
+        }
         self.state.drafts.remove(&room);
         self.xpire2_persist_drafts();
         self.state.xpire_scheduled_next += 1;
@@ -1568,6 +1581,14 @@ impl Application {
             self.state.xpire_reminder = None;
             self.state.notice = Some("Reminder: the time you set has passed.".into());
         }
+        // The risk switches are rechecked every tick: turning either
+        // off stops the queue where it is.
+        if !self.state.xpire_bulk_queue.is_empty()
+            && (!self.state.xpire2.risk_master || !self.state.xpire2.risk_bulk_delete)
+        {
+            self.state.xpire_bulk_queue.clear();
+            self.state.notice = Some("Bulk delete stopped: its account-risk switch is off.".into());
+        }
         if let Some((room, item, due)) = self.state.xpire_bulk_queue.first().cloned()
             && now >= due
         {
@@ -1576,9 +1597,30 @@ impl Application {
         }
         if let Some(root) = self.state.xpire_data_dir.clone() {
             let path = root.join("xpire-external-result.txt");
-            if let Ok(text) = std::fs::read_to_string(&path) {
-                let _ = std::fs::remove_file(&path);
-                self.xpire3_external_result(&text);
+            match self.state.xpire_external_pending {
+                Some((_, due)) if now > due => {
+                    // The fetch outlived its bound. Drop it and any
+                    // late answer, so neither surfaces later.
+                    self.state.xpire_external_pending = None;
+                    let _ = std::fs::remove_file(&path);
+                    self.state.notice = Some("That service didn't answer in time.".into());
+                }
+                Some((kind, _)) => {
+                    if let Ok(text) = std::fs::read_to_string(&path) {
+                        let _ = std::fs::remove_file(&path);
+                        self.state.xpire_external_pending = None;
+                        // Only the answer that was asked for, and only
+                        // while its switch is still on.
+                        if text.split('\n').next() == Some(kind) && self.xpire_external_on(kind) {
+                            self.xpire3_external_result(&text);
+                        }
+                    }
+                }
+                // No fetch is out, so a result file is stale: clear it
+                // without showing it.
+                None => {
+                    let _ = std::fs::remove_file(&path);
+                }
             }
         }
         if let Some((room, since)) = self.state.xpire_voice_since.clone() {
@@ -1603,6 +1645,20 @@ impl Application {
             || self.state.xpire_voice_since.is_some()
             || !self.state.xpire_bulk_queue.is_empty()
             || self.state.xpire_recording_since.is_some()
+            || self.state.xpire_external_pending.is_some()
+    }
+
+    /// Whether an external fetch kind's own switch is on.
+    fn xpire_external_on(&self, kind: &str) -> bool {
+        let xp = &self.state.xpire2;
+        match kind {
+            "reviews" => xp.reviewdb,
+            "dearrow" => xp.dearrow,
+            "usrbg" => xp.usrbg,
+            "translate" => xp.translate_messages,
+            "ping" => xp.ping_forward,
+            _ => false,
+        }
     }
 }
 
@@ -1826,6 +1882,11 @@ impl Application {
         }
         match self.state.xpire_data_dir.clone() {
             Some(root) => {
+                // Clear any stale answer first, then mark the fetch
+                // pending so the tick runs until its answer lands.
+                // The fetch itself times out well inside this bound.
+                let _ = std::fs::remove_file(root.join("xpire-external-result.txt"));
+                self.state.xpire_external_pending = Some((kind, crate::clock::now_ms() + 30_000));
                 super::xpire3::fetch_external(root, kind.to_owned(), url, post);
                 self.state.notice = Some("Asking the service. The answer shows here.".into());
             }

@@ -603,7 +603,7 @@ catalog! {
         later("Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."),
         "decor decorations avatar";
     XpireUsrbg in XpireServerMedia: later("USRBG banners"),
-        later("Banners from USRBG on profiles without one."),
+        later("Banners from USRBG on profiles without one. Not wired yet: only the index count loads, no banners show."),
         later("Fetches the USRBG index from usrbg.is-hardly.online. It sees your address."),
         "usrbg banner background";
     XpireGifCollections in XpireServerMedia: later("GIF collections"),
@@ -717,19 +717,19 @@ catalog! {
         later("GIF searches go to Tenor. It sees your address and search words. Not wired yet"),
         "", "tenor gif search";
     XpirePingForward in XpireQol: later("Forward pings"),
-        later("Mentions post to your ntfy or webhook address below. It sees the ping text."),
+        later("Mentions post to your ntfy or webhook address below. It sees the ping text. Not wired yet: only the test button posts, mentions are not forwarded."),
         "", "ping forward ntfy webhook mention";
     XpireBigUpload in XpireComposer: later("Big-file upload host"),
         later("Files too large for Discord go to your upload address below instead. Not wired yet"),
         "", "big file upload host";
     XpireCallRecorder in XpireVoice: later("Call recorder"),
-        later("Record calls locally, indicator showing. Tell the call first."),
+        later("Record calls locally, indicator showing. Tell the call first. Not wired yet: indicator and log only, no audio is recorded."),
         "", "call recorder record voice";
     XpireHistoryExport in XpireLogs: later("Channel history export"),
         later("Export loaded and archived messages, capped, to a local file."),
         "", "history export download archive bulk";
     XpireSecretMessages in XpireGhost: later("Secret messages"),
-        later("Messages encrypt with your passphrase below. Weak passphrases can be guessed offline."),
+        later("Messages encrypt with your passphrase below. Weak passphrases can be guessed offline. The passphrase is stored on this device in plain text; anyone with the data folder can read it."),
         "", "secret encrypt passphrase private";
     XpireProxy in XpireQol: later("Proxy"),
         later("Route xpire traffic through your HTTP or SOCKS proxy below. Not wired yet"),

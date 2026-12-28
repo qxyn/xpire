@@ -129,8 +129,10 @@ pub fn is_secret(body: &str) -> bool {
 }
 
 /// Strip photo metadata: JPEG APP1 (EXIF/XMP) segments and PNG
-/// eXIf/tEXt/iTXt/zTXt chunks. Other formats pass through unchanged.
-/// Returns `None` when nothing was stripped.
+/// eXIf/tEXt/iTXt/zTXt chunks. `Some` is a JPEG or PNG read whole
+/// with those parts out, whether or not any were there. `None` is
+/// anything else, or one too malformed to read whole: the caller
+/// must not send the original in its place.
 pub fn strip_metadata(bytes: &[u8]) -> Option<Vec<u8>> {
     if bytes.starts_with(&[0xff, 0xd8]) {
         strip_jpeg(bytes)
@@ -144,7 +146,6 @@ pub fn strip_metadata(bytes: &[u8]) -> Option<Vec<u8>> {
 fn strip_jpeg(bytes: &[u8]) -> Option<Vec<u8>> {
     let mut out = vec![0xff, 0xd8];
     let mut at = 2;
-    let mut stripped = false;
     while at + 4 <= bytes.len() {
         if bytes[at] != 0xff {
             return None;
@@ -152,15 +153,13 @@ fn strip_jpeg(bytes: &[u8]) -> Option<Vec<u8>> {
         let marker = bytes[at + 1];
         if marker == 0xda {
             out.extend_from_slice(&bytes[at..]);
-            return stripped.then_some(out);
+            return Some(out);
         }
         let len = usize::from(u16::from_be_bytes([bytes[at + 2], bytes[at + 3]]));
         if len < 2 || at + 2 + len > bytes.len() {
             return None;
         }
-        if marker == 0xe1 {
-            stripped = true;
-        } else {
+        if marker != 0xe1 {
             out.extend_from_slice(&bytes[at..at + 2 + len]);
         }
         at += 2 + len;
@@ -171,7 +170,6 @@ fn strip_jpeg(bytes: &[u8]) -> Option<Vec<u8>> {
 fn strip_png(bytes: &[u8]) -> Option<Vec<u8>> {
     let mut out = bytes[..8].to_vec();
     let mut at = 8;
-    let mut stripped = false;
     while at + 12 <= bytes.len() {
         let len = u32::from_be_bytes(bytes[at..at + 4].try_into().ok()?) as usize;
         let kind = &bytes[at + 4..at + 8];
@@ -179,17 +177,15 @@ fn strip_png(bytes: &[u8]) -> Option<Vec<u8>> {
         if end > bytes.len() {
             return None;
         }
-        if matches!(kind, b"eXIf" | b"tEXt" | b"iTXt" | b"zTXt") {
-            stripped = true;
-        } else {
+        if !matches!(kind, b"eXIf" | b"tEXt" | b"iTXt" | b"zTXt") {
             out.extend_from_slice(&bytes[at..end]);
         }
         at = end;
         if kind == b"IEND" {
-            break;
+            return Some(out);
         }
     }
-    stripped.then_some(out)
+    None
 }
 
 /// What metadata a photo carries, in plain words: which containers
@@ -555,6 +551,11 @@ mod tests {
         assert_eq!(metadata_summary(&png), vec!["PNG text"]);
         assert!(metadata_summary(&strip_metadata(&png).unwrap()).is_empty());
         assert_eq!(strip_metadata(b"plain"), None);
+        // Already clean still reads whole, so it may go.
+        assert_eq!(strip_metadata(&stripped), Some(stripped.clone()));
+        // Truncated or unfinished files do not.
+        assert_eq!(strip_metadata(&jpeg[..6]), None);
+        assert_eq!(strip_metadata(&png[..png.len() - 12]), None);
     }
 
     #[test]

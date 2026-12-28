@@ -857,7 +857,7 @@ impl<'a> Page<'a> {
             card = card.push(
                 form::setting(tr("Secret passphrase"))
                     .hint(tr(
-                        "Used to encrypt and decrypt secret messages. Kept on this device.",
+                        "Used to encrypt and decrypt secret messages. Stored on this device in plain text; anyone with the data folder can read it.",
                     ))
                     .below(
                         form::field(
