@@ -341,6 +341,10 @@ msgstr "Назва користувача може містити до {} сим
 msgid "A gem by the name of each member boosting their Discord server, in the member list."
 msgstr "Рубін, який відповідає за кожного члена, що підтримує Discord-сервер, у списку членів."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "A LibreTranslate-compatible endpoint, https."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "A light line along the top and left, and a soft shadow inside the edges, as themes' glass has."
 msgstr "Лінія вгорі та зліва, та м'який тінь всередині меж, як у темах «стекло»."
@@ -448,6 +452,14 @@ msgstr "Доступність"
 #: crates/yapfast-iced/src/settings/mod.rs crates/yapfast-iced/src/settings/pages/account.rs crates/yapfast-iced/src/settings/pages/discord.rs
 msgid "Account"
 msgstr "Акаунт"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Account-risk features"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Account-risk warning"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Accounts linked to your Discord account, such as Steam, Spotify or GitHub."
@@ -1490,7 +1502,15 @@ msgid "Auto follows your system's time format."
 msgstr "Авто використовує системний формат часу."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto react"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Auto spoiler"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Auto-complete quests"
 msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/channel_settings.rs
@@ -1577,6 +1597,10 @@ msgstr "Банер"
 msgid "Banner color"
 msgstr "Колір банера"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Banners from USRBG on profiles without one."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/mod.rs
 msgid "Bans"
 msgstr "Блокування"
@@ -1628,6 +1652,10 @@ msgstr ""
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Before you can talk here..."
 msgstr "Перш ніж ви зможете спілкуватися..."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Big-file upload host"
+msgstr ""
 
 #: crates/yapfast-iced/src/profile/editor/card.rs
 msgid "Bio"
@@ -1729,6 +1757,10 @@ msgstr "Перегляньте теми, створені людьми, і вс�
 msgid "Bulk Delete Messages"
 msgstr "Групове видалення повідомлень"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Bulk delete own messages"
+msgstr ""
+
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "By making a category private, only select members and roles will be able to view this category. Linked channels in this category will automatically match to this setting."
 msgstr "Якщо ви зробите категорію приватною, тільки обрані учасники й ролі зможуть дивитися цю категорію. Підключені канали в цій категорії автоматично відповідатимуть цьому налаштуванню."
@@ -1748,6 +1780,10 @@ msgstr "Обхід повільного режиму"
 #: crates/yapfast-iced/src/call/dm.rs
 msgid "Call in progress."
 msgstr "Провід дзвінка."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Call recorder"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Call tones and sounds for messages, voice and streams play on the speakers chosen for calls."
@@ -1892,6 +1928,10 @@ msgstr "Канал"
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "channel"
 msgstr "канал"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Channel history export"
+msgstr ""
 
 #: crates/yapfast-iced/src/channel_settings.rs crates/yapfast-iced/src/server_dialogs.rs
 msgid "CHANNEL NAME"
@@ -2197,12 +2237,28 @@ msgstr "Компактність розміщує кожне повідомле�
 msgid "Complete"
 msgstr "Готово"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Complete badges"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Completes badge tasks automatically. Account risk. Not wired yet"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Completes quests automatically. Account risk. Not wired yet"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "Composer"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Composer tools"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Compress big images"
 msgstr ""
 
 #: crates/yapfast-iced/src/mfa.rs crates/yapfast-iced/src/person_menu.rs
@@ -2276,6 +2332,10 @@ msgstr "Тема скопійована в буфер обміну."
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/link_dialogs.rs crates/yapfast-iced/src/server_dialogs.rs crates/yapfast-iced/src/settings/appearance.rs crates/yapfast-iced/src/settings/pages/advanced.rs
 msgid "Copy"
 msgstr "Копіювати"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Copy another user's messages as your own. Account risk. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/details.rs
 msgid "Copy diagnostics"
@@ -2673,6 +2733,10 @@ msgstr "Звук вимкнено"
 msgid "Deafening"
 msgstr "Звуковий перекривання"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "DeArrow titles"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Deauthorize"
 msgstr "Видалити дозвіл"
@@ -2752,6 +2816,10 @@ msgstr "Видалити канал"
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Channel Permissions"
 msgstr "Видалити дозволи каналу"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Delete channels you manage with fewer prompts. Account risk. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Customization Question"
@@ -2840,6 +2908,10 @@ msgstr "Видалити статус голосового каналу"
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Delete Webhook"
 msgstr "Видалити вебхук"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Delete your loaded messages in a room, slowly, cancellable. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/server_dialogs.rs
 msgid "Delete {}"
@@ -3429,6 +3501,10 @@ msgstr "Ім'я виконуваного файлу або повний шлях
 msgid "Executable, full path or name shown after Playing"
 msgstr "Виконуване, повний шлях або ім'я (після Playing)"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "EXIF and text metadata come out of photos you send."
+msgstr ""
+
 #: crates/yapfast-iced/src/thread.rs
 msgid "Exit"
 msgstr "Вийти"
@@ -3491,6 +3567,10 @@ msgstr "Переглянути локальний попередній пере�
 msgid "Export"
 msgstr "Експортувати"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Export loaded and archived messages, capped, to a local file."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Export theme"
 msgstr "Експорт теми"
@@ -3527,6 +3607,10 @@ msgstr ""
 msgid "Fake suite"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Fast delete channels"
+msgstr ""
+
 #: crates/yapfast-iced/src/picker/emoji.rs crates/yapfast-iced/src/picker/gifs.rs crates/yapfast-iced/src/rail.rs crates/yapfast-iced/src/sidebar/rows.rs
 msgid "Favorites"
 msgstr "Обране"
@@ -3544,7 +3628,7 @@ msgid "Fetches from decor.fyi by user id. That service sees your address and who
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Fetches from the USRBG service by user id. It sees your address and whose profile you opened."
+msgid "Fetches the USRBG index from usrbg.is-hardly.online. It sees your address."
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/expressions.rs crates/yapfast-iced/src/server_settings/soundboard.rs
@@ -3554,6 +3638,10 @@ msgstr "Файл"
 #: crates/yapfast-iced/src/server_settings/expressions.rs
 msgid "File should be APNG, JPG, PNG or GIF (512 KB max)"
 msgstr "Файл має бути APNG, JPG, PNG або GIF (макс. 512 КБ)"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Files too large for Discord go to your upload address below instead. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Files you send are renamed to file plus extension."
@@ -3687,6 +3775,10 @@ msgstr "Слідкувати за постом"
 msgid "Follow the theme"
 msgstr "Відповідати темі"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Follow voice user"
+msgstr ""
+
 #: crates/yapfast-iced/src/forum.rs crates/yapfast-iced/src/uploads.rs
 msgid "Following"
 msgstr "Підписаний"
@@ -3762,6 +3854,10 @@ msgstr "Для {} хвилин"
 #: crates/yapfast-iced/src/menus.rs crates/yapfast-iced/src/message/hover_bar.rs crates/yapfast-iced/src/window_bar.rs
 msgid "Forward"
 msgstr "Переслати"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Forward pings"
+msgstr ""
 
 #: crates/yapfast-iced/src/forward.rs
 msgid "Forward To"
@@ -3899,8 +3995,16 @@ msgstr "Га"
 msgid "Ghost"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Ghost messages"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "GIF collections"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "GIF searches go to Tenor. It sees your address and search words. Not wired yet"
 msgstr ""
 
 #: crates/yapfast-iced/src/picker/kit.rs
@@ -4167,6 +4271,10 @@ msgstr "Скільки вашого десктопу відображаєтьс�
 msgid "How much xpire writes to its log."
 msgstr "Яку кількість даних записує xpire у лог"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "http:// or socks5:// address of your proxy."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/ownership.rs
 msgid "I acknowledge that by transferring ownership of this server to {}, it officially belongs to them."
 msgstr "Я підтверджую, що передаю власність цього сервера {}, він офіційно належить їм."
@@ -4211,6 +4319,10 @@ msgstr "Якщо ви маєте доступ до одного із інших 
 msgid "Ignore"
 msgstr "Ігнорувати"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Ignore push-to-talk requirements. Account risk. Not wired yet"
+msgstr ""
+
 #: crates/yapfast-iced/src/timeline/view.rs
 msgid "Ignore Request"
 msgstr "Ігнорувати запит"
@@ -4234,6 +4346,10 @@ msgstr "Зображення"
 #: crates/yapfast-iced/src/settings/desktop_icons.rs
 msgid "Images"
 msgstr "Зображення"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Images over the size cap shrink before upload. On this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/appearance.rs
 msgid "Import"
@@ -4963,6 +5079,10 @@ msgstr "Довший режим зниження швидкості"
 msgid "Look and feel"
 msgstr "Вигляд"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Look at servers without joining, where the protocol allows. Account risk. Not wired yet"
+msgstr ""
+
 #: crates/yapfast-iced/src/friends/mod.rs
 msgid "Looking for accounts you've blocked or ignored?"
 msgstr "Шукаєте облікові записи, які ви заблокували або ігноруєте?"
@@ -5002,6 +5122,10 @@ msgstr "Створити свій тему"
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Make a theme of your own from a colour or a picture."
 msgstr "Створити власну тему з кольору або зображення"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Make GIFs from images"
+msgstr ""
 
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Make Group Owner"
@@ -5118,6 +5242,10 @@ msgstr "Визначити {} як скритий вміст"
 #: crates/yapfast-iced/src/settings/theme_page.rs
 msgid "Marketplace"
 msgstr "Ринок"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Master switch below. These can get the account flagged or banned."
+msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "Match All"
@@ -5256,6 +5384,10 @@ msgid "Mentions"
 msgstr "Згадування"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Mentions post to your ntfy or webhook address below. It sees the ping text."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Menus"
 msgstr "Меню"
 
@@ -5279,6 +5411,10 @@ msgstr "Надіслати повідомлення @{}"
 msgid "Message requests"
 msgstr "Запити спілкування"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Message text goes to your translation service below. It sees the text and your address."
+msgstr ""
+
 #: crates/yapfast-iced/src/composer.rs crates/yapfast-iced/src/thread.rs
 msgid "Message {}"
 msgstr "Написати у {}"
@@ -5291,9 +5427,17 @@ msgstr "Повідомлення"
 msgid "Messages containing your words below are hidden."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Messages encrypt with your passphrase below. Weak passphrases can be guessed offline."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages from server members without a role will be filtered for sensitive image-based media."
 msgstr "Повідомлення від учасників сервера без ролі будуть фільтруватися на наявність небажаних зображень."
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Messages that delete themselves after sending. Account risk. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages will not be filtered for sensitive image-based media."
@@ -5326,6 +5470,10 @@ msgstr "Підвищення мікрофону"
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/voice.rs
 msgid "Microphone volume"
 msgstr "Гучність мікрофона"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Mimic"
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs
 msgid "MODERATION"
@@ -5406,6 +5554,10 @@ msgstr "Перемістити до"
 #: crates/yapfast-iced/src/server_settings/roles/list.rs crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
 msgid "Move Up"
 msgstr "Перемістити вгору"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Move with a user between voice channels. Account risk. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Moving pictures"
@@ -5799,6 +5951,10 @@ msgstr "Не знайдено жодних дозволів"
 msgid "No posts match the selected tags."
 msgstr "Повідомлень, що відповідають вибраним тегам, не знайдено."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "No push-to-talk override"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "No reason provided"
 msgstr "Причина не вказана"
@@ -5928,7 +6084,7 @@ msgid "Not a colour"
 msgstr "Не колір"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Not active yet. The switch only records intent."
+msgid "Not active yet. The switch only records intent. Not wired yet"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/roles/members.rs
@@ -6506,6 +6662,10 @@ msgstr "Закріплення повідомлень"
 msgid "Ping and loss live in the call details, as upstream."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Ping forward address"
+msgstr ""
+
 #: crates/yapfast-iced/src/sidebar/channels.rs
 msgid "PINNED CHANNELS"
 msgstr "Закріплені канали"
@@ -6525,6 +6685,10 @@ msgstr "Закріплені повідомлення"
 #: crates/yapfast-iced/src/place_menus.rs
 msgid "Pins"
 msgstr "Закріплене"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Platform spoof"
+msgstr ""
 
 #: crates/yapfast-iced/src/playback.rs crates/yapfast-iced/src/settings/pages/sounds.rs
 msgid "Play"
@@ -6658,6 +6822,10 @@ msgstr "Попередній перегляд"
 msgid "Preview formatting"
 msgstr "Форматування попереднього перегляду"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Preview servers"
+msgstr ""
+
 #: crates/yapfast-iced/src/message/attachments.rs
 msgid "Preview unavailable"
 msgstr "Перегляд недоступний"
@@ -6665,6 +6833,10 @@ msgstr "Перегляд недоступний"
 #: crates/yapfast-iced/src/call/dock.rs
 msgid "Preview voice"
 msgstr "Відтворити голос"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Preview zip files"
+msgstr ""
 
 #: crates/yapfast-iced/src/call/popups/soundboard.rs
 msgid "Preview {}"
@@ -6750,6 +6922,10 @@ msgstr "Ефект профілю та рамка"
 msgid "Profile history"
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Profile ids go to manti.vendicated.dev. It sees your address and whose reviews you read."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/editor/page.rs
 msgid "Profile theme"
 msgstr "Тема профілю"
@@ -6781,6 +6957,10 @@ msgstr "Підказка "
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Proxy"
 msgstr "Проксі"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Proxy address"
+msgstr ""
 
 #: crates/yapfast-core/src/application/server_settings/audit_log.rs
 msgid "Prune Members"
@@ -6834,6 +7014,10 @@ msgstr "Запитання"
 msgid "Question {0} of {1}"
 msgstr "Питання {0} з {1}"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Queue tuning"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/plugins/hook_order.rs
 msgid "Quick switcher results"
 msgstr ""
@@ -6853,6 +7037,10 @@ msgstr "Піднімає тихий мікрофон перед тим, як і�
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Raw microphone"
 msgstr "Найпростіший мікрофон"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "React to new messages automatically. Account risk. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-iced/src/forum.rs
 msgid "React to post"
@@ -6930,6 +7118,10 @@ msgstr "Повторне підключення до голосового зв'�
 msgid "Record"
 msgstr "Запис"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Record calls locally, indicator showing. Tell the call first."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/keybinds.rs
 msgid "Record keybind"
 msgstr "Призначити гарячу клавішу"
@@ -6937,6 +7129,10 @@ msgstr "Призначити гарячу клавішу"
 #: crates/yapfast-iced/src/composer.rs
 msgid "Record voice message"
 msgstr "Записати голосове повідомлення"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Recording now"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Records both channels of your microphone or audio interface and sends them apart."
@@ -7214,6 +7410,10 @@ msgstr ""
 msgid "Revert"
 msgstr "Відмінити"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "ReviewDB reviews"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Revoke Ban"
 msgstr "Зняти блокування"
@@ -7273,6 +7473,10 @@ msgstr "Ролі – {}"
 #: crates/yapfast-iced/src/channel_settings.rs
 msgid "ROLES/MEMBERS"
 msgstr "РОЛИ/УЧАСНИКИ"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Route xpire traffic through your HTTP or SOCKS proxy below. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/mod.rs
 msgid "RPC"
@@ -7461,6 +7665,14 @@ msgstr "Пошук..."
 #: crates/yapfast-iced/src/search.rs
 msgid "Searching…"
 msgstr "Пошук…"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Secret messages"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Secret passphrase"
+msgstr ""
 
 #: crates/yapfast-core/src/session/store.rs
 msgid "Secret Service is unavailable. Credentials are in a private file readable by your Linux user."
@@ -7814,6 +8026,10 @@ msgstr "Показати"
 msgid "Show a custom rich presence on your profile."
 msgstr ""
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show a different platform than this client. Account risk. Not wired yet"
+msgstr ""
+
 #: crates/yapfast-iced/src/members.rs
 msgid "Show Activity Cards"
 msgstr "Показати картки діяльності"
@@ -7965,6 +8181,10 @@ msgstr "Показати стилі"
 #: crates/yapfast-iced/src/signin.rs
 msgid "Show the code"
 msgstr "Показати код"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Show typing when you are not. Account risk. Not wired yet"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Show user avatars"
@@ -8266,6 +8486,14 @@ msgstr "Стабільна"
 msgid "Stage Channel Permissions"
 msgstr "Дозволи каналу трибуни"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Staged images are re-encoded as GIFs before upload."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Stamped on pictures you send when watermarking is on."
+msgstr ""
+
 #: crates/yapfast-iced/src/onboarding.rs
 msgid "Start"
 msgstr "Почати"
@@ -8434,6 +8662,10 @@ msgstr "Потік до {0} · {1} дивиться"
 msgid "Streaming to {}"
 msgstr "Трансляція на {}"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Strip photo metadata"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "Student Hub"
 msgstr "Студентський хаб"
@@ -8586,6 +8818,10 @@ msgstr "Тимчасово забороняє учасникам вашого с
 msgid "Temporarily stop new members from joining this server via invite or vanity links."
 msgstr "Тимчасово забороняє новим учасникам приєднуватися до цього серверу за запрошеннями або посиланнями."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Tenor GIFs"
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "Terms of Service"
 msgstr "Умови надання послуг"
@@ -8661,6 +8897,10 @@ msgstr "Швидкість передачі відповідає тим, що Di
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The box over the DM list opens the quick switcher instead of filtering the list."
 msgstr "Вікно над списком приватних повідомлень відкриває швидкий переключувач, а не фільтрує список."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "The call recorder is on. Stop it above."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "The call stays connected while you browse other conversations."
@@ -8841,6 +9081,10 @@ msgstr "Поруч з каналами сервера – прогрес під�
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The soft edge a theme puts round text."
 msgstr "М'який край, який додає тема до тексту."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "The switches below automate account actions. Discord can flag or ban the account for them. Every one is off, and the master switch must be on too."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "The tag and its badge beside people's names."
@@ -9159,6 +9403,10 @@ msgid "Threads"
 msgstr "Гілки"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Tighter send queue timing, still inside rate limits. Account risk. Not wired yet"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Time format"
 msgstr "Формат часу"
 
@@ -9255,6 +9503,14 @@ msgid "Transitions between channels"
 msgstr "Перехід між каналами"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Translate messages"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Translation service address"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Transparency"
 msgstr "Прозорість"
 
@@ -9349,6 +9605,10 @@ msgstr "Введіть ім'я друга"
 #: crates/yapfast-iced/src/switcher.rs
 msgid "Type your answer"
 msgstr "Уведіть свою відповідь"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Typing spoofer"
+msgstr ""
 
 #: crates/yapfast-iced/src/search_filters.rs
 msgid "Unable to add filter"
@@ -9626,6 +9886,10 @@ msgstr "Завантажити файл на сервер"
 msgid "Upload a Sound"
 msgstr "Завантажити звук"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Upload address"
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/roles/editor.rs
 msgid "Upload an image under 256 KB or use an emoji. We recommend at least 64x64 pixels. Members will see the icon for their highest role if they have multiple roles."
 msgstr "Завантажте зображення, об'єм якого не перевищує 256 Кб або використовуйте емодзі. Рекомендується мінімум 64x64 пікселів. Учасники побачать іконку найвищої ролі, якщо вони мають кілька ролей."
@@ -9793,6 +10057,10 @@ msgstr "Використати пароль"
 #: crates/yapfast-iced/src/message/mod.rs
 msgid "used"
 msgstr "використаний"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Used to encrypt and decrypt secret messages. Kept on this device."
+msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "User can't talk in server until they change their member name"
@@ -10077,6 +10345,14 @@ msgstr "Дивиться"
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Watching: {}"
 msgstr "Переглядається: {}"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Watermark sent pictures"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Watermark text"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "WAV, Ogg, Opus and MP3 files can be up to 1 MiB, with a 4-second limit for events and a 6-second limit for call tones."
@@ -10553,6 +10829,10 @@ msgstr "Тебе запросили приєднатися до сервера"
 msgid "YOU'VE BEEN INVITED, BUT"
 msgstr "Вас запросили, але"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Your big-file upload endpoint, https."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your custom rich presence is not sent."
 msgstr ""
@@ -10588,6 +10868,10 @@ msgstr ""
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your microphone's volume still applies after. A boost goes past what the microphone can reach, so loud sounds clip."
 msgstr "Гучність мікрофону залишається в дії. Підвищення вище межі мікрофону, тому гучні звуки відсікаються."
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Your ntfy topic or webhook address, https."
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Your own font"
@@ -10641,6 +10925,10 @@ msgstr "Ваша тема розміщує повідомлення у своє�
 msgid "YOUR THEMES"
 msgstr "ВАШІ ТЕМИ"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Your watermark text is stamped on images you send. On this device."
+msgstr ""
+
 #: crates/yapfast-iced/src/profile/full.rs
 msgid "Your Widgets"
 msgstr "Ваші віджети"
@@ -10654,7 +10942,15 @@ msgid "YouTube (Integration)"
 msgstr "YouTube (інтеграція)"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "YouTube video ids go to sponsor.ajay.app for calmer titles. It sees your address and the video id."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Zero-width and direction-control characters come out of sent messages."
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Zip attachments list their contents without unpacking."
 msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs

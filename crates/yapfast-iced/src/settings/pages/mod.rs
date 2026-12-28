@@ -516,6 +516,12 @@ impl Settings {
             Pref::XpireText(which, text) => {
                 match which {
                     "hide_words" => prefs.xpire2.hide_words = text,
+                    "secret_passphrase" => prefs.xpire2.secret_passphrase = text,
+                    "watermark_text" => prefs.xpire2.watermark_text = text,
+                    "ping_url" => prefs.xpire2.ping_url = text,
+                    "upload_url" => prefs.xpire2.upload_url = text,
+                    "translate_url" => prefs.xpire2.translate_url = text,
+                    "proxy_url" => prefs.xpire2.proxy_url = text,
                     _ => prefs.xpire2.server_notes = text,
                 }
                 let kept = prefs.xpire2.clone();

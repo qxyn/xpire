@@ -599,12 +599,12 @@ catalog! {
         later("Changes the text others see. Code-quoted links go as written."),
         "spotify youtube embed fix links";
     XpireDecor in XpireServerMedia: later("Decor decorations"),
-        later("Not active yet. The switch only records intent."),
+        later("Not active yet. The switch only records intent. Not wired yet"),
         later("Fetches from decor.fyi by user id. That service sees your address and whose profile you opened."),
         "decor decorations avatar";
     XpireUsrbg in XpireServerMedia: later("USRBG banners"),
-        later("Not active yet. The switch only records intent."),
-        later("Fetches from the USRBG service by user id. It sees your address and whose profile you opened."),
+        later("Banners from USRBG on profiles without one."),
+        later("Fetches the USRBG index from usrbg.is-hardly.online. It sees your address."),
         "usrbg banner background";
     XpireGifCollections in XpireServerMedia: later("GIF collections"),
         later("Snapshot favourite GIFs into a named collection on this device."),
@@ -689,6 +689,93 @@ catalog! {
     XpireClipLong in XpireServerMedia: later("Clip long messages"),
         later("Long messages fold until opened."),
         "", "clip long read more collapse";
+    XpireCompressUploads in XpireComposer: later("Compress big images"),
+        later("Images over the size cap shrink before upload. On this device."),
+        "", "compress shrink image upload";
+    XpireWatermarkUploads in XpireComposer: later("Watermark sent pictures"),
+        later("Your watermark text is stamped on images you send. On this device."),
+        "", "watermark stamp image";
+    XpireMakeGif in XpireComposer: later("Make GIFs from images"),
+        later("Staged images are re-encoded as GIFs before upload."),
+        "", "gif make convert image";
+    XpireStripExif in XpireGhost: later("Strip photo metadata"),
+        later("EXIF and text metadata come out of photos you send."),
+        "", "exif metadata strip photo location";
+    XpireZipPreview in XpireServerMedia: later("Preview zip files"),
+        later("Zip attachments list their contents without unpacking."),
+        "", "zip preview contents archive";
+    XpireTranslateMessages in XpireServerMedia: later("Translate messages"),
+        later("Message text goes to your translation service below. It sees the text and your address."),
+        "", "translate language libretranslate";
+    XpireReviewdb in XpireServerMedia: later("ReviewDB reviews"),
+        later("Profile ids go to manti.vendicated.dev. It sees your address and whose reviews you read."),
+        "", "reviewdb reviews profile";
+    XpireDearrow in XpireServerMedia: later("DeArrow titles"),
+        later("YouTube video ids go to sponsor.ajay.app for calmer titles. It sees your address and the video id."),
+        "", "dearrow youtube title clickbait";
+    XpireTenorGifs in XpireServerMedia: later("Tenor GIFs"),
+        later("GIF searches go to Tenor. It sees your address and search words. Not wired yet"),
+        "", "tenor gif search";
+    XpirePingForward in XpireQol: later("Forward pings"),
+        later("Mentions post to your ntfy or webhook address below. It sees the ping text."),
+        "", "ping forward ntfy webhook mention";
+    XpireBigUpload in XpireComposer: later("Big-file upload host"),
+        later("Files too large for Discord go to your upload address below instead. Not wired yet"),
+        "", "big file upload host";
+    XpireCallRecorder in XpireVoice: later("Call recorder"),
+        later("Record calls locally, indicator showing. Tell the call first."),
+        "", "call recorder record voice";
+    XpireHistoryExport in XpireLogs: later("Channel history export"),
+        later("Export loaded and archived messages, capped, to a local file."),
+        "", "history export download archive bulk";
+    XpireSecretMessages in XpireGhost: later("Secret messages"),
+        later("Messages encrypt with your passphrase below. Weak passphrases can be guessed offline."),
+        "", "secret encrypt passphrase private";
+    XpireProxy in XpireQol: later("Proxy"),
+        later("Route xpire traffic through your HTTP or SOCKS proxy below. Not wired yet"),
+        "", "proxy socks http";
+    XpireRiskMaster in XpireQol: later("Account-risk features"),
+        later("Master switch below. These can get the account flagged or banned."),
+        "", "account risk automation warning";
+    XpireRiskAutoQuests in XpireQol: later("Auto-complete quests"),
+        later("Completes quests automatically. Account risk. Not wired yet"),
+        "", "quests auto complete rewards";
+    XpireRiskBadges in XpireQol: later("Complete badges"),
+        later("Completes badge tasks automatically. Account risk. Not wired yet"),
+        "", "badges complete";
+    XpireRiskMimic in XpireQol: later("Mimic"),
+        later("Copy another user's messages as your own. Account risk. Not wired yet"),
+        "", "mimic copy user";
+    XpireRiskAutoReact in XpireQol: later("Auto react"),
+        later("React to new messages automatically. Account risk. Not wired yet"),
+        "", "auto react reaction";
+    XpireRiskPlatformSpoof in XpireQol: later("Platform spoof"),
+        later("Show a different platform than this client. Account risk. Not wired yet"),
+        "", "platform device spoof";
+    XpireRiskBulkDelete in XpireQol: later("Bulk delete own messages"),
+        later("Delete your loaded messages in a room, slowly, cancellable. Account risk."),
+        "", "bulk delete own messages purge";
+    XpireRiskFastDelete in XpireQol: later("Fast delete channels"),
+        later("Delete channels you manage with fewer prompts. Account risk. Not wired yet"),
+        "", "fast delete channels";
+    XpireRiskPreviewServers in XpireQol: later("Preview servers"),
+        later("Look at servers without joining, where the protocol allows. Account risk. Not wired yet"),
+        "", "preview server without joining";
+    XpireRiskFollowVoice in XpireQol: later("Follow voice user"),
+        later("Move with a user between voice channels. Account risk. Not wired yet"),
+        "", "follow voice user";
+    XpireRiskGhostMessages in XpireQol: later("Ghost messages"),
+        later("Messages that delete themselves after sending. Account risk. Not wired yet"),
+        "", "ghost messages self delete";
+    XpireRiskTypingSpoofer in XpireQol: later("Typing spoofer"),
+        later("Show typing when you are not. Account risk. Not wired yet"),
+        "", "typing spoofer fake";
+    XpireRiskNoPtt in XpireQol: later("No push-to-talk override"),
+        later("Ignore push-to-talk requirements. Account risk. Not wired yet"),
+        "", "push to talk override";
+    XpireRiskQueueTuning in XpireQol: later("Queue tuning"),
+        later("Tighter send queue timing, still inside rate limits. Account risk. Not wired yet"),
+        "", "queue rate limit tuning";
 }
 
 impl Key {
@@ -1266,6 +1353,185 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         {
             pref(Pref::Xpire2(
                 crate::layout::Xpire2Field::ClipLongMessages,
+                false,
+            ))
+        }
+        Key::XpireCompressUploads
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::CompressUploads) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::CompressUploads,
+                false,
+            ))
+        }
+        Key::XpireWatermarkUploads
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::WatermarkUploads) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::WatermarkUploads,
+                false,
+            ))
+        }
+        Key::XpireMakeGif if prefs.xpire2.get(crate::layout::Xpire2Field::MakeGif) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::MakeGif, false))
+        }
+        Key::XpireStripExif if prefs.xpire2.get(crate::layout::Xpire2Field::StripExif) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::StripExif, false))
+        }
+        Key::XpireZipPreview if prefs.xpire2.get(crate::layout::Xpire2Field::ZipPreview) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::ZipPreview, false))
+        }
+        Key::XpireTranslateMessages
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::TranslateMessages) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::TranslateMessages,
+                false,
+            ))
+        }
+        Key::XpireReviewdb if prefs.xpire2.get(crate::layout::Xpire2Field::Reviewdb) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::Reviewdb, false))
+        }
+        Key::XpireDearrow if prefs.xpire2.get(crate::layout::Xpire2Field::Dearrow) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::Dearrow, false))
+        }
+        Key::XpireTenorGifs if prefs.xpire2.get(crate::layout::Xpire2Field::TenorGifs) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::TenorGifs, false))
+        }
+        Key::XpirePingForward if prefs.xpire2.get(crate::layout::Xpire2Field::PingForward) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::PingForward, false))
+        }
+        Key::XpireBigUpload if prefs.xpire2.get(crate::layout::Xpire2Field::BigUpload) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::BigUpload, false))
+        }
+        Key::XpireCallRecorder if prefs.xpire2.get(crate::layout::Xpire2Field::CallRecorder) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::CallRecorder,
+                false,
+            ))
+        }
+        Key::XpireHistoryExport if prefs.xpire2.get(crate::layout::Xpire2Field::HistoryExport) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::HistoryExport,
+                false,
+            ))
+        }
+        Key::XpireSecretMessages
+            if prefs.xpire2.get(crate::layout::Xpire2Field::SecretMessages) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::SecretMessages,
+                false,
+            ))
+        }
+        Key::XpireProxy if prefs.xpire2.get(crate::layout::Xpire2Field::Proxy) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::Proxy, false))
+        }
+        Key::XpireRiskMaster if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMaster) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMaster, false))
+        }
+        Key::XpireRiskAutoQuests
+            if prefs.xpire2.get(crate::layout::Xpire2Field::RiskAutoQuests) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskAutoQuests,
+                false,
+            ))
+        }
+        Key::XpireRiskBadges if prefs.xpire2.get(crate::layout::Xpire2Field::RiskBadges) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskBadges, false))
+        }
+        Key::XpireRiskMimic if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMimic) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMimic, false))
+        }
+        Key::XpireRiskAutoReact if prefs.xpire2.get(crate::layout::Xpire2Field::RiskAutoReact) => {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskAutoReact,
+                false,
+            ))
+        }
+        Key::XpireRiskPlatformSpoof
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::RiskPlatformSpoof) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskPlatformSpoof,
+                false,
+            ))
+        }
+        Key::XpireRiskBulkDelete
+            if prefs.xpire2.get(crate::layout::Xpire2Field::RiskBulkDelete) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskBulkDelete,
+                false,
+            ))
+        }
+        Key::XpireRiskFastDelete
+            if prefs.xpire2.get(crate::layout::Xpire2Field::RiskFastDelete) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskFastDelete,
+                false,
+            ))
+        }
+        Key::XpireRiskPreviewServers
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::RiskPreviewServers) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskPreviewServers,
+                false,
+            ))
+        }
+        Key::XpireRiskFollowVoice
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::RiskFollowVoice) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskFollowVoice,
+                false,
+            ))
+        }
+        Key::XpireRiskGhostMessages
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::RiskGhostMessages) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskGhostMessages,
+                false,
+            ))
+        }
+        Key::XpireRiskTypingSpoofer
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::RiskTypingSpoofer) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskTypingSpoofer,
+                false,
+            ))
+        }
+        Key::XpireRiskNoPtt if prefs.xpire2.get(crate::layout::Xpire2Field::RiskNoPtt) => {
+            pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskNoPtt, false))
+        }
+        Key::XpireRiskQueueTuning
+            if prefs
+                .xpire2
+                .get(crate::layout::Xpire2Field::RiskQueueTuning) =>
+        {
+            pref(Pref::Xpire2(
+                crate::layout::Xpire2Field::RiskQueueTuning,
                 false,
             ))
         }

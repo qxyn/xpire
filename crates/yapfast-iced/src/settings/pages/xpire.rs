@@ -727,6 +727,313 @@ impl<'a> Page<'a> {
                 card = card.push(row);
             }
         }
+        if section == Section::XpireComposer {
+            card = card.push(flip2!(
+                Key::XpireCompressUploads,
+                Xpire2Field::CompressUploads
+            ));
+        }
+        if section == Section::XpireComposer {
+            card = card.push(flip2!(
+                Key::XpireWatermarkUploads,
+                Xpire2Field::WatermarkUploads
+            ));
+        }
+        if section == Section::XpireComposer {
+            card = card.push(flip2!(Key::XpireMakeGif, Xpire2Field::MakeGif));
+        }
+        if section == Section::XpireGhost {
+            card = card.push(flip2!(Key::XpireStripExif, Xpire2Field::StripExif));
+        }
+        if section == Section::XpireServerMedia {
+            card = card.push(flip2!(Key::XpireZipPreview, Xpire2Field::ZipPreview));
+        }
+        if section == Section::XpireServerMedia {
+            card = card.push(flip2!(
+                Key::XpireTranslateMessages,
+                Xpire2Field::TranslateMessages
+            ));
+        }
+        if section == Section::XpireServerMedia {
+            card = card.push(flip2!(Key::XpireReviewdb, Xpire2Field::Reviewdb));
+        }
+        if section == Section::XpireServerMedia {
+            card = card.push(flip2!(Key::XpireDearrow, Xpire2Field::Dearrow));
+        }
+        if section == Section::XpireServerMedia {
+            card = card.push(flip2!(Key::XpireTenorGifs, Xpire2Field::TenorGifs));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpirePingForward, Xpire2Field::PingForward));
+        }
+        if section == Section::XpireComposer {
+            card = card.push(flip2!(Key::XpireBigUpload, Xpire2Field::BigUpload));
+        }
+        if section == Section::XpireVoice {
+            card = card.push(flip2!(Key::XpireCallRecorder, Xpire2Field::CallRecorder));
+        }
+        if section == Section::XpireLogs {
+            card = card.push(flip2!(Key::XpireHistoryExport, Xpire2Field::HistoryExport));
+        }
+        if section == Section::XpireGhost {
+            card = card.push(flip2!(
+                Key::XpireSecretMessages,
+                Xpire2Field::SecretMessages
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpireProxy, Xpire2Field::Proxy));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpireRiskMaster, Xpire2Field::RiskMaster));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskAutoQuests,
+                Xpire2Field::RiskAutoQuests
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpireRiskBadges, Xpire2Field::RiskBadges));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpireRiskMimic, Xpire2Field::RiskMimic));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpireRiskAutoReact, Xpire2Field::RiskAutoReact));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskPlatformSpoof,
+                Xpire2Field::RiskPlatformSpoof
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskBulkDelete,
+                Xpire2Field::RiskBulkDelete
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskFastDelete,
+                Xpire2Field::RiskFastDelete
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskPreviewServers,
+                Xpire2Field::RiskPreviewServers
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskFollowVoice,
+                Xpire2Field::RiskFollowVoice
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskGhostMessages,
+                Xpire2Field::RiskGhostMessages
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskTypingSpoofer,
+                Xpire2Field::RiskTypingSpoofer
+            ));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(Key::XpireRiskNoPtt, Xpire2Field::RiskNoPtt));
+        }
+        if section == Section::XpireQol {
+            card = card.push(flip2!(
+                Key::XpireRiskQueueTuning,
+                Xpire2Field::RiskQueueTuning
+            ));
+        }
+        if section == Section::XpireGhost {
+            card = card.push(
+                form::setting(tr("Secret passphrase"))
+                    .hint(tr(
+                        "Used to encrypt and decrypt secret messages. Kept on this device.",
+                    ))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-secret-passphrase",
+                            tr("Secret passphrase"),
+                            &prefs.xpire2.secret_passphrase,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("secret_passphrase", text))),
+                    )
+                    .view(look),
+            );
+        }
+        if section == Section::XpireComposer {
+            card = card.push(
+                form::setting(tr("Watermark text"))
+                    .hint(tr("Stamped on pictures you send when watermarking is on."))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-watermark-text",
+                            tr("Watermark text"),
+                            &prefs.xpire2.watermark_text,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("watermark_text", text))),
+                    )
+                    .view(look),
+            );
+        }
+        if section == Section::XpireQol {
+            card = card.push(
+                form::setting(tr("Ping forward address"))
+                    .hint(tr("Your ntfy topic or webhook address, https."))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-ping-url",
+                            tr("Ping forward address"),
+                            &prefs.xpire2.ping_url,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("ping_url", text))),
+                    )
+                    .view(look),
+            );
+        }
+        if section == Section::XpireComposer {
+            card = card.push(
+                form::setting(tr("Upload address"))
+                    .hint(tr("Your big-file upload endpoint, https."))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-upload-url",
+                            tr("Upload address"),
+                            &prefs.xpire2.upload_url,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("upload_url", text))),
+                    )
+                    .view(look),
+            );
+        }
+        if section == Section::XpireServerMedia {
+            card = card.push(
+                form::setting(tr("Translation service address"))
+                    .hint(tr("A LibreTranslate-compatible endpoint, https."))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-translate-url",
+                            tr("Translation service address"),
+                            &prefs.xpire2.translate_url,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("translate_url", text))),
+                    )
+                    .view(look),
+            );
+        }
+        if section == Section::XpireQol {
+            card = card.push(
+                form::setting(tr("Proxy address"))
+                    .hint(tr("http:// or socks5:// address of your proxy."))
+                    .below(
+                        form::field(
+                            theme,
+                            "settings-xpire-proxy-url",
+                            tr("Proxy address"),
+                            &prefs.xpire2.proxy_url,
+                        )
+                        .on_input(|text| pref(Pref::XpireText("proxy_url", text))),
+                    )
+                    .view(look),
+            );
+        }
+        if section == Section::XpireQol {
+            card = card.push(
+                form::setting(tr("Account-risk warning"))
+                    .hint(tr("The switches below automate account actions. Discord can flag or ban the account for them. Every one is off, and the master switch must be on too."))
+                    .view(look),
+            );
+        }
+
+        if section == Section::XpireLogs {
+            card = card.push(act_button(
+                "Export channel history",
+                "Loaded plus archived messages, capped, to a local file.",
+                Xpire2Act::ExportHistory,
+                prefs.xpire2.history_export,
+            ));
+        }
+        if section == Section::XpireVoice {
+            card = card.push(act_button(
+                "Start or stop recording",
+                "Recording shows in xpire the whole time. Tell the call first.",
+                Xpire2Act::ToggleRecording,
+                prefs.xpire2.call_recorder,
+            ));
+            if state.xpire_recording_since.is_some() {
+                card = card.push(
+                    form::setting(tr("Recording now"))
+                        .hint(tr("The call recorder is on. Stop it above."))
+                        .view(look),
+                );
+            }
+        }
+        if section == Section::XpireQol {
+            card = card.push(act_button(
+                "Bulk delete my loaded messages",
+                "Slow, one at a time, cancellable below. Account risk.",
+                Xpire2Act::BulkDeleteOwn,
+                prefs.xpire2.risk_master && prefs.xpire2.risk_bulk_delete,
+            ));
+            card = card.push(act_button(
+                "Cancel bulk delete",
+                "Stops the queue where it is.",
+                Xpire2Act::CancelBulkDelete,
+                true,
+            ));
+            card = card.push(act_button(
+                "Test ping forwarding",
+                "Posts a test ping to your address.",
+                Xpire2Act::External("ping"),
+                prefs.xpire2.ping_forward,
+            ));
+        }
+        if section == Section::XpireServerMedia {
+            card = card.push(act_button(
+                "Read reviews for last sender",
+                "ReviewDB reviews for whoever sent the newest loaded message.",
+                Xpire2Act::External("reviews"),
+                prefs.xpire2.reviewdb,
+            ));
+            card = card.push(act_button(
+                "DeArrow title for draft link",
+                "Put a YouTube link in the draft, then ask.",
+                Xpire2Act::External("dearrow"),
+                prefs.xpire2.dearrow,
+            ));
+            card = card.push(act_button(
+                "Load USRBG index",
+                "Fetches the banner index from usrbg.is-hardly.online.",
+                Xpire2Act::External("usrbg"),
+                prefs.xpire2.usrbg,
+            ));
+            card = card.push(act_button(
+                "Translate draft",
+                "Sends the draft to your translation service.",
+                Xpire2Act::External("translate"),
+                prefs.xpire2.translate_messages,
+            ));
+            card = card.push(act_button(
+                "Preview staged zip",
+                "Lists a staged zip file's contents without unpacking.",
+                Xpire2Act::ZipPreview,
+                prefs.xpire2.zip_preview,
+            ));
+        }
         form::sections(card.view(look))
     }
 }
