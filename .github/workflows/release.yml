@@ -1,0 +1,218 @@
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "version, e.g. 0.6.0"
+        required: true
+        type: string
+      prerelease:
+        description: "mark as prerelease"
+        required: false
+        type: boolean
+        default: false
+      create_release:
+        description: "create the GitHub release (off = build test only)"
+        required: false
+        type: boolean
+        default: true
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: 0
+  CARGO_BUILD_JOBS: 3
+  VERSION: ${{ inputs.version || github.ref_name }}
+
+jobs:
+  linux:
+    name: linux x86_64
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: install native build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            nasm clang libclang-dev protobuf-compiler \
+            libasound2-dev libpulse-dev libfontconfig1-dev libfreetype6-dev \
+            libglib2.0-dev libxkbcommon-dev libxkbcommon-x11-dev libssl-dev \
+            libwayland-dev libgl1-mesa-dev libx11-dev libxcursor-dev \
+            libxi-dev libxrandr-dev libxcb1-dev libpipewire-0.3-dev \
+            libdrm-dev libgbm-dev libxfixes-dev libxdamage-dev \
+            libxcomposite-dev libxext-dev
+      - name: install pinned rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: xpire-release-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: xpire-release-${{ runner.os }}-
+      - name: stamp version
+        run: scripts/set-version "${VERSION#v}"
+      - name: build
+        run: cargo build --locked --profile fast -p xpire -p yapfast-plugin-host
+      - name: package tarball
+        run: |
+          mkdir -p dist/xpire
+          cp target/fast/xpire target/fast/xpire-plugins dist/xpire/
+          strip dist/xpire/xpire dist/xpire/xpire-plugins
+          cp LICENSE README.md dist/xpire/
+          cp packaging/linux/io.github.qxyn.xpire.desktop \
+             packaging/linux/io.github.qxyn.xpire.svg dist/xpire/
+          dist/xpire/xpire --version
+          tar -czf "dist/xpire-${VERSION#v}-linux-x86_64.tar.gz" -C dist xpire
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-linux
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  windows:
+    name: windows x86_64
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: install build tools
+        run: choco install nasm llvm protoc -y --no-progress
+      - name: install pinned rust toolchain
+        shell: bash
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: xpire-release-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: xpire-release-${{ runner.os }}-
+      - name: stamp version
+        shell: bash
+        run: scripts/set-version "${VERSION#v}"
+      - name: build
+        shell: bash
+        env:
+          LIBCLANG_PATH: C:\Program Files\LLVM\bin
+        run: cargo build --locked --profile fast -p xpire -p yapfast-plugin-host
+      - name: package zip
+        shell: bash
+        run: |
+          mkdir -p dist/xpire
+          cp target/fast/xpire.exe target/fast/xpire-plugins.exe dist/xpire/
+          cp LICENSE README.md assets/icons/app/xpire.ico dist/xpire/
+          cd dist && 7z a "xpire-${VERSION#v}-windows-x86_64.zip" xpire
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-windows
+          path: dist/*.zip
+          if-no-files-found: error
+
+  macos:
+    name: macos universal
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: install build tools
+        run: brew install nasm protobuf
+      - name: install pinned rust toolchain
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          rustup target add x86_64-apple-darwin aarch64-apple-darwin
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: xpire-release-${{ runner.os }}-${{ hashFiles('Cargo.lock') }}
+          restore-keys: xpire-release-${{ runner.os }}-
+      - name: stamp version
+        run: scripts/set-version "${VERSION#v}"
+      - name: build both architectures
+        run: |
+          cargo build --locked --profile fast -p xpire -p yapfast-plugin-host --target x86_64-apple-darwin
+          cargo build --locked --profile fast -p xpire -p yapfast-plugin-host --target aarch64-apple-darwin
+      - name: package app bundle
+        run: |
+          app="dist/xpire.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          lipo -create target/x86_64-apple-darwin/fast/xpire \
+            target/aarch64-apple-darwin/fast/xpire -output "$app/Contents/MacOS/xpire"
+          lipo -create target/x86_64-apple-darwin/fast/xpire-plugins \
+            target/aarch64-apple-darwin/fast/xpire-plugins -output "$app/Contents/MacOS/xpire-plugins"
+          cp assets/icons/app/icon.svg "$app/Contents/Resources/xpire.svg"
+          cat > "$app/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>CFBundleName</key><string>xpire</string>
+            <key>CFBundleDisplayName</key><string>xpire</string>
+            <key>CFBundleIdentifier</key><string>io.github.qxyn.xpire</string>
+            <key>CFBundleVersion</key><string>${VERSION#v}</string>
+            <key>CFBundleShortVersionString</key><string>${VERSION#v}</string>
+            <key>CFBundleExecutable</key><string>xpire</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+          </dict></plist>
+          PLIST
+          cp LICENSE README.md dist/
+          cd dist && zip -r "xpire-${VERSION#v}-macos-universal.zip" xpire.app LICENSE README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-macos
+          path: dist/*.zip
+          if-no-files-found: error
+
+  release:
+    name: publish release
+    needs: [linux, windows, macos]
+    if: ${{ github.event_name == 'push' || inputs.create_release }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: checksums
+        run: cd dist && sha256sum * > sha256sums.txt && cat sha256sums.txt
+      - name: create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${VERSION#v}"
+          args=()
+          if [ "${{ inputs.prerelease }}" = "true" ]; then args+=(--prerelease); fi
+          notes=$(printf 'Unsigned builds: Windows SmartScreen and macOS Gatekeeper will warn on first run.\n\nVerify downloads against sha256sums.txt.')
+          gh release create "v$version" dist/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "xpire $version" \
+            --notes "$notes" \
+            --generate-notes \
+            "${args[@]}"
