@@ -731,7 +731,13 @@ impl Sink {
             self.preview_scaler = Scaler::default();
             return false;
         }
-        if self.enhanced_preview || self.fps <= 30 {
+        if self.fps <= 30 {
+            return true;
+        }
+        // A visible enhanced preview follows the stream while the window
+        // keeps up. Refresh an outstanding frame at most every 33 ms.
+        if self.enhanced_preview && self.writer.taken() {
+            self.next_local_preview = Some(now + Duration::from_secs(1) / 30);
             return true;
         }
         if self.next_local_preview.is_some_and(|next| now < next) {
@@ -1546,20 +1552,21 @@ impl Capture {
             };
             (Some(found), title)
         };
+        let mut buffer = None;
         capturer.start_capture(source, move |result| {
             let mut seen = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
             match result {
                 Ok(frame) => {
-                    let mut picture = picture_of(&frame);
+                    let picture = desktop_picture(&frame, &mut buffer);
                     let (width, height) = (picture.width(), picture.height());
                     let (size, taken) = {
                         let mut sink = into.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
                         let size = fit(width, height, sink.bounds);
-                        if size != (width, height) {
-                            picture = picture.scale(size.0 as i32, size.1 as i32);
-                        }
+                        let scaled = (size != (width, height))
+                            .then(|| picture.scale(size.0 as i32, size.1 as i32));
+                        let picture = scaled.as_ref().unwrap_or(picture);
                         sink.captured = Some((what, width, height));
-                        (size, sink.frame(&picture, Some(&frame)))
+                        (size, sink.frame(picture, Some(&frame)))
                     };
                     match taken {
                         Ok(()) => {
@@ -1683,9 +1690,28 @@ fn copy_planes(frame: &crate::picture::I420<'_>, picture: &mut I420Buffer) {
 }
 
 /// A captured frame as an I420 picture of its size.
-fn picture_of(frame: &livekit::webrtc::desktop_capturer::DesktopFrame) -> I420Buffer {
+fn picture_of(frame: &DesktopFrame) -> I420Buffer {
+    let mut buffer = None;
+    desktop_picture(frame, &mut buffer);
+    buffer.expect("filled desktop picture")
+}
+
+fn desktop_buffer(buffer: &mut Option<I420Buffer>, width: u32, height: u32) -> &mut I420Buffer {
+    if buffer
+        .as_ref()
+        .is_some_and(|p| (p.width(), p.height()) != (width, height))
+    {
+        *buffer = None;
+    }
+    buffer.get_or_insert_with(|| I420Buffer::new(width, height))
+}
+
+fn desktop_picture<'a>(
+    frame: &DesktopFrame,
+    buffer: &'a mut Option<I420Buffer>,
+) -> &'a mut I420Buffer {
     let (width, height) = (frame.width().max(1) as u32, frame.height().max(1) as u32);
-    let mut picture = I420Buffer::new(width, height);
+    let picture = desktop_buffer(buffer, width, height);
     let (y_stride, u_stride, v_stride) = picture.strides();
     let (y, u, v) = picture.data_mut();
     // libyuv's ARGB is B, G, R, A in memory, as the capturer's frames are.
@@ -2235,6 +2261,15 @@ mod tests {
     use crate::voice::Resolution;
 
     #[test]
+    fn desktop_storage_tracks_source_size() {
+        let mut buffer = None;
+        let y = desktop_buffer(&mut buffer, 321, 181).data().0.as_ptr();
+        assert_eq!(desktop_buffer(&mut buffer, 321, 181).data().0.as_ptr(), y);
+        let resized = desktop_buffer(&mut buffer, 1280, 720);
+        assert_eq!((resized.width(), resized.height()), (1280, 720));
+    }
+
+    #[test]
     fn stream_start_retries_until_the_decoder_outputs_a_picture() {
         let start = Instant::now();
         let mut waiting = Some(start);
@@ -2512,6 +2547,11 @@ mod tests {
 
         sink.enhanced_preview = true;
         assert!(sink.local_preview_due(now + Duration::from_millis(51)));
+        sink.writer.write(2, 2, |pixels| pixels.fill(0));
+        assert!(!sink.local_preview_due(now + Duration::from_millis(68)));
+        assert!(sink.local_preview_due(now + Duration::from_millis(85)));
+        assert_eq!(frames.take(|w, h, _| (w, h)), Some((2, 2)));
+        assert!(sink.local_preview_due(now + Duration::from_millis(86)));
         sink.frame(&picture, None).unwrap();
         assert_eq!(
             frames.take(|w, h, _| (w, h)),
