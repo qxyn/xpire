@@ -305,6 +305,8 @@ impl Application {
 
     /// The thread beside shows its newest messages, and reads them.
     pub(super) fn aside_timeline(&mut self, mut messages: Vec<Arc<ChatMessage>>) -> Vec<Effect> {
+        // Secret rows decrypt here too, not only in the open room.
+        messages = self.xpire3_decrypt(messages);
         if self.state.hide_blocked {
             messages.retain(|message| !message.blocked);
         }

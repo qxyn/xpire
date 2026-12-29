@@ -102,7 +102,7 @@ pub async fn link(mut step: impl FnMut(Step)) -> Result<String> {
     let headers = request.headers_mut();
     headers.insert(
         header::USER_AGENT,
-        HeaderValue::from_static(client::user_agent()),
+        HeaderValue::from_static(client::discord_user_agent()),
     );
     headers.insert(
         header::ORIGIN,

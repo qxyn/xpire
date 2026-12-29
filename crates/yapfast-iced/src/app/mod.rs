@@ -775,6 +775,7 @@ impl App {
             Message::Control(command) => crate::control_file::control(self, &command),
             Message::Timeline(event) => crate::timeline::update(self, event),
             Message::DismissNotice => crate::banners::dismiss_notice(self),
+            Message::StopRecording => crate::banners::stop_recording(self),
             #[cfg(feature = "plugins")]
             Message::Plugin(input) => {
                 self.client

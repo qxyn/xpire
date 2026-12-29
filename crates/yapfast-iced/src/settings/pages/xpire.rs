@@ -984,7 +984,7 @@ impl<'a> Page<'a> {
         if section == Section::XpireVoice {
             card = card.push(act_button(
                 "Start or stop recording",
-                "Records what you hear, not your microphone. Recording shows in xpire the whole time. Tell the call first.",
+                "Records what you hear in a Discord call, not your microphone. A bar at the top of the window shows the whole time and stops it; leaving the call stops it too. Tell the call first.",
                 Xpire2Act::ToggleRecording,
                 prefs.xpire2.call_recorder,
             ));

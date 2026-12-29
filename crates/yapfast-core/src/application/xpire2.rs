@@ -553,6 +553,97 @@ pub fn fix_embed_links(body: &str) -> String {
     out
 }
 
+/// Whether a timeline row was sent moments ago, so auto react and
+/// mimic treat it as an arrival rather than loaded history.
+/// `timestamp` is seconds since the epoch, zero when unknown;
+/// `now_ms` is milliseconds. A small future skew is allowed.
+pub fn arrival_is_recent(timestamp: u64, now_ms: u64) -> bool {
+    if timestamp == 0 {
+        return false;
+    }
+    let now = now_ms / 1_000;
+    timestamp <= now + 60 && now <= timestamp + 120
+}
+
+/// Whether mimic's target names this sender: a raw user id, the
+/// `discord:<id>` sender form, or the exact author name.
+pub fn mimic_matches(who: &str, sender: &str, author: &str) -> bool {
+    if who == author || who == sender {
+        return true;
+    }
+    fn bare<'a>(value: &'a str) -> &'a str {
+        value.strip_prefix("discord:").unwrap_or(value)
+    }
+    !bare(who).is_empty() && bare(who) == bare(sender)
+}
+
+/// A copied body with its pings defused: `@everyone`, `@here` and
+/// user/role mention syntax come out as plain text, so mimic never
+/// re-pings a room. Visible edits only; a zero-width joiner would
+/// be stripped again by the hidden-character transform.
+pub fn neutralize_mentions(body: &str) -> String {
+    let mut out = String::with_capacity(body.len());
+    let mut rest = body;
+    while !rest.is_empty() {
+        let boundary = |tail: &str| {
+            tail.chars()
+                .next()
+                .is_none_or(|c| !c.is_alphanumeric() && c != '_')
+        };
+        if let Some(tail) = rest.strip_prefix("@everyone").filter(|tail| boundary(tail)) {
+            out.push_str("@ everyone");
+            rest = tail;
+        } else if let Some(tail) = rest.strip_prefix("@here").filter(|tail| boundary(tail)) {
+            out.push_str("@ here");
+            rest = tail;
+        } else if rest.starts_with("<@")
+            && let Some(end) = rest.find('>')
+            && end <= 24
+            && rest[2..end]
+                .trim_start_matches(['!', '&'])
+                .bytes()
+                .all(|byte| byte.is_ascii_digit())
+            && rest[2..end].bytes().any(|byte| byte.is_ascii_digit())
+        {
+            out.push('@');
+            out.push_str(rest[2..end].trim_start_matches(['!', '&']));
+            rest = &rest[end + 1..];
+        } else {
+            let ch = rest.chars().next().unwrap();
+            out.push(ch);
+            rest = &rest[ch.len_utf8()..];
+        }
+    }
+    out
+}
+
+/// A ghost pending key for an attachment-only send, which no real
+/// message body can start with.
+const GHOST_FILE_PREFIX: &str = "\u{1}file\u{1}";
+
+fn ghost_file_key(name: &str, size: u64) -> String {
+    format!("{GHOST_FILE_PREFIX}{name}\u{1}{size}")
+}
+
+/// Whether a ghost pending key names this own row: the wire body,
+/// the link a GIF row leaves out of its body, or an attachment's
+/// name and size for an attachment-only send.
+fn ghost_key_matches(key: &str, message: &crate::chat::ChatMessage) -> bool {
+    if let Some(rest) = key.strip_prefix(GHOST_FILE_PREFIX) {
+        let Some((name, size)) = rest.rsplit_once('\u{1}') else {
+            return false;
+        };
+        let size: u64 = size.parse().unwrap_or(0);
+        return message.body.trim().is_empty()
+            && message.attachments.iter().any(|attachment| {
+                !attachment.from_embed
+                    && attachment.name == name
+                    && (size == 0 || attachment.size == Some(size))
+            });
+    }
+    message.body == key || message.left_out == key
+}
+
 /// Wrap a whole message as a spoiler, unless it already is one.
 pub fn auto_spoiler(body: &str) -> String {
     let trimmed = body.trim();
@@ -1031,15 +1122,17 @@ mod tests {
         app.state.xpire2.risk_auto_react = true;
         app.state.xpire2.risk_mimic = true;
         app.state.xpire2.risk_ghost_messages = true;
-        app.state.xpire2.mimic_user = "sam-id".into();
+        app.state.xpire2.mimic_user = "12345".into();
         app.state.selected = Some("room".into());
         // As turning the switches on seeds it.
         app.state.xpire_seen_room = Some("room".into());
         let theirs = Arc::new(crate::chat::ChatMessage {
             item: "d:1".into(),
             author: "sam".into(),
-            sender: "sam-id".into(),
+            sender: "discord:12345".into(),
             body: "hello there".into(),
+            timestamp: crate::clock::now_ms() / 1_000,
+            can_react: true,
             ..Default::default()
         });
         app.xpire_risk_timeline("room", std::slice::from_ref(&theirs));
@@ -1055,6 +1148,7 @@ mod tests {
             item: "d:2".into(),
             own: true,
             body: "boo".into(),
+            timestamp: crate::clock::now_ms() / 1_000,
             ..Default::default()
         });
         app.xpire_risk_timeline("room", &[mine]);
@@ -1090,6 +1184,169 @@ mod tests {
     }
 
     #[test]
+    fn xpire_history_is_not_an_arrival() {
+        use std::sync::Arc;
+        let mut app = super::super::Application::default();
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_auto_react = true;
+        app.state.xpire2.risk_mimic = true;
+        app.state.xpire2.risk_ghost_messages = true;
+        app.state.xpire2.mimic_user = "12345".into();
+        app.state.selected = Some("room".into());
+        app.state.xpire_seen_room = Some("room".into());
+        let now = crate::clock::now_ms() / 1_000;
+        let row = |item: &str, timestamp: u64| {
+            Arc::new(crate::chat::ChatMessage {
+                item: item.into(),
+                author: "sam".into(),
+                sender: "discord:12345".into(),
+                body: "old news".into(),
+                timestamp,
+                can_react: true,
+                ..Default::default()
+            })
+        };
+        // Pagination and jump load unseen ids that are not new, and
+        // an unknown timestamp proves nothing either.
+        app.xpire_risk_timeline("room", &[row("d:old", now - 3_600), row("d:unknown", 0)]);
+        assert!(app.state.xpire_react_queue.is_empty());
+        assert!(app.state.xpire_mimic_queue.is_empty());
+        // A genuinely new row still queues both.
+        app.xpire_risk_timeline("room", &[row("d:new", now)]);
+        assert_eq!(app.state.xpire_react_queue.len(), 1);
+        assert_eq!(app.state.xpire_mimic_queue.len(), 1);
+        // Ghost never takes an older identical own message, even in
+        // a room that was not selected when the send went out.
+        app.xpire_ghost_sent("elsewhere", "boo");
+        let older = Arc::new(crate::chat::ChatMessage {
+            item: "d:older".into(),
+            own: true,
+            body: "boo".into(),
+            timestamp: now - 3_600,
+            ..Default::default()
+        });
+        app.xpire_risk_timeline("elsewhere", &[older]);
+        assert!(app.state.xpire_ghost_queue.is_empty());
+        assert_eq!(app.state.xpire_ghost_pending.len(), 1);
+        let mine = Arc::new(crate::chat::ChatMessage {
+            item: "d:mine".into(),
+            own: true,
+            body: "boo".into(),
+            timestamp: now,
+            ..Default::default()
+        });
+        app.xpire_risk_timeline("elsewhere", &[mine]);
+        assert_eq!(app.state.xpire_ghost_queue.len(), 1);
+        // Back in the open room, as opening it seeds it.
+        app.state.xpire_seen_room = Some("room".into());
+        // Blocked, ignored, notice and unreactable rows are skipped.
+        let mut blocked = (*row("d:blocked", now)).clone();
+        blocked.blocked = true;
+        let mut ignored = (*row("d:ignored", now)).clone();
+        ignored.ignored = true;
+        let mut notice = (*row("d:notice", now)).clone();
+        notice.notice = Some(crate::chat::Notice {
+            kind: crate::chat::NoticeKind::Joined,
+            text: "joined".into(),
+        });
+        let mut plain = (*row("d:plain", now)).clone();
+        plain.can_react = false;
+        app.xpire_risk_timeline(
+            "room",
+            &[
+                Arc::new(blocked),
+                Arc::new(ignored),
+                Arc::new(notice),
+                Arc::new(plain),
+            ],
+        );
+        assert_eq!(app.state.xpire_react_queue.len(), 1);
+        // Only the unreactable row is mimicked; the rest are not.
+        assert_eq!(app.state.xpire_mimic_queue.len(), 2);
+    }
+
+    #[test]
+    fn xpire_mimic_matching_and_mention_neutralizing() {
+        assert!(mimic_matches("12345", "discord:12345", "sam"));
+        assert!(mimic_matches("discord:12345", "discord:12345", "sam"));
+        assert!(mimic_matches("sam", "discord:12345", "sam"));
+        assert!(!mimic_matches("1234", "discord:12345", "sam"));
+        assert!(!mimic_matches("sam2", "discord:12345", "sam"));
+        assert_eq!(
+            neutralize_mentions("@everyone hi @here <@&999> <@!111> <@222>"),
+            "@ everyone hi @ here @999 @111 @222"
+        );
+        assert_eq!(
+            neutralize_mentions("@hereford @everyone2"),
+            "@hereford @everyone2"
+        );
+        assert!(arrival_is_recent(1_000, 1_060_000));
+        assert!(!arrival_is_recent(1_000, 1_121_000));
+        assert!(!arrival_is_recent(0, 1_000_000));
+    }
+
+    #[test]
+    fn xpire_ghost_covers_files_gifs_and_failed_sends() {
+        use std::sync::Arc;
+        let mut app = super::super::Application::default();
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_ghost_messages = true;
+        app.state.selected = Some("room".into());
+        let now = crate::clock::now_ms() / 1_000;
+        // Attachment-only: matched by wire name and size.
+        app.xpire_ghost_sent_file("room", "file.png", 123);
+        let mut with_file = crate::chat::ChatMessage {
+            item: "d:file".into(),
+            own: true,
+            timestamp: now,
+            ..Default::default()
+        };
+        with_file.attachments.push(crate::chat::Attachment {
+            name: "file.png".into(),
+            description: None,
+            size: Some(123),
+            image: true,
+            dimensions: None,
+            preview: None,
+            preview_failed: false,
+            placement: crate::chat::Placement::Message,
+            from_embed: false,
+            gif: None,
+            spoiler: false,
+            video: false,
+            audio: false,
+            url: None,
+        });
+        app.xpire_risk_timeline("room", &[Arc::new(with_file)]);
+        assert_eq!(app.state.xpire_ghost_queue.len(), 1);
+        // GIF picker: the row leaves the link out of its body.
+        app.xpire_ghost_sent("room", "https://example.com/cat.gif");
+        let gif = Arc::new(crate::chat::ChatMessage {
+            item: "d:gif".into(),
+            own: true,
+            left_out: "https://example.com/cat.gif".into(),
+            timestamp: now,
+            ..Default::default()
+        });
+        app.xpire_risk_timeline("room", &[gif]);
+        assert_eq!(app.state.xpire_ghost_queue.len(), 2);
+        // A failed send's entry goes, so a later identical manual
+        // send is not deleted in its place.
+        app.xpire_ghost_sent("room", "boo");
+        app.xpire_ghost_send_failed("room", "boo");
+        assert!(app.state.xpire_ghost_pending.is_empty());
+        let manual = Arc::new(crate::chat::ChatMessage {
+            item: "d:manual".into(),
+            own: true,
+            body: "boo".into(),
+            timestamp: now,
+            ..Default::default()
+        });
+        app.xpire_risk_timeline("room", &[manual]);
+        assert_eq!(app.state.xpire_ghost_queue.len(), 2);
+    }
+
+    #[test]
     fn xpire_typing_spoofer_ticks_in_the_open_room() {
         let mut app = super::super::Application::default();
         app.state.xpire2.risk_master = true;
@@ -1099,9 +1356,11 @@ mod tests {
         let now = crate::clock::now_ms();
         let effects = app.xpire2_tick(now);
         assert_eq!(effects.len(), 1);
-        // Not again inside eight seconds.
+        // Not again inside the backend's eight-second throttle;
+        // again at eight and a half, before the indicator lapses.
         assert!(app.xpire2_tick(now + 1_000).is_empty());
-        assert_eq!(app.xpire2_tick(now + 8_000).len(), 1);
+        assert!(app.xpire2_tick(now + 8_000).is_empty());
+        assert_eq!(app.xpire2_tick(now + 8_500).len(), 1);
     }
 
     #[test]
@@ -1186,9 +1445,10 @@ impl Application {
         if self
             .state
             .xpire_external_pending
-            .is_some_and(|(kind, _)| !self.xpire_external_on(kind))
+            .is_some_and(|(kind, _, _)| !self.xpire_external_on(kind))
         {
             self.state.xpire_external_pending = None;
+            self.state.xpire_upload_pending = None;
         }
         if now.drafts_persist && !was.drafts_persist {
             if let Some(root) = self.state.xpire_data_dir.clone() {
@@ -1242,6 +1502,11 @@ impl Application {
             }
         }
         // Sticky voice and voice stats only record while on.
+        // Turning sticky on while already in voice remembers that
+        // room at once, not only the next join.
+        if now.sticky_voice && !was.sticky_voice {
+            self.state.xpire_last_voice = self.state.voice.room.clone();
+        }
         if !now.sticky_voice {
             self.state.xpire_last_voice = None;
         }
@@ -1255,9 +1520,7 @@ impl Application {
         }
         // Turning the recorder off stops a recording where it is.
         if !now.call_recorder && self.state.xpire_recording_since.is_some() {
-            crate::recorder::stop();
-            self.state.xpire_recording_since = None;
-            self.state.xpire_recording_path = None;
+            self.xpire_stop_recording("Recording stopped.");
         }
         if !now.big_upload {
             self.state.xpire_upload_pending = None;
@@ -1312,29 +1575,80 @@ impl Application {
     /// queued for deletion. Own messages already loaded with the
     /// same body are excluded, so an older twin is never taken.
     pub(super) fn xpire_ghost_sent(&mut self, room: &str, body: &str) {
-        let xp = &self.state.xpire2;
-        if !xp.risk_master || !xp.risk_ghost_messages || body.trim().is_empty() {
-            return;
-        }
-        if self.state.xpire_ghost_pending.len() >= 20 {
+        if body.trim().is_empty() {
             return;
         }
         let exclude: Vec<String> = if self.state.selected.as_deref() == Some(room) {
             self.state
                 .messages
                 .iter()
-                .filter(|message| message.own && !message.local && message.body == body)
+                .filter(|message| {
+                    message.own
+                        && !message.local
+                        && (message.body == body || message.left_out == body)
+                })
                 .map(|message| message.item.clone())
                 .collect()
         } else {
             Vec::new()
         };
+        self.xpire_ghost_register(room, body.to_owned(), exclude);
+    }
+
+    /// An attachment-only send, remembered by the file's wire name
+    /// and size: its row has no body to match on.
+    pub(super) fn xpire_ghost_sent_file(&mut self, room: &str, name: &str, size: u64) {
+        let key = ghost_file_key(name, size);
+        let exclude: Vec<String> = if self.state.selected.as_deref() == Some(room) {
+            self.state
+                .messages
+                .iter()
+                .filter(|message| message.own && !message.local && ghost_key_matches(&key, message))
+                .map(|message| message.item.clone())
+                .collect()
+        } else {
+            Vec::new()
+        };
+        self.xpire_ghost_register(room, key, exclude);
+    }
+
+    fn xpire_ghost_register(&mut self, room: &str, key: String, exclude: Vec<String>) {
+        let xp = &self.state.xpire2;
+        if !xp.risk_master || !xp.risk_ghost_messages {
+            return;
+        }
+        if self.state.xpire_ghost_pending.len() >= 20 {
+            return;
+        }
+        let sent_at = crate::clock::now_ms();
         self.state.xpire_ghost_pending.push((
             room.to_owned(),
-            body.to_owned(),
+            key,
             exclude,
-            crate::clock::now_ms() + 300_000,
+            sent_at,
+            sent_at + 300_000,
         ));
+    }
+
+    /// A send failed: its ghost entry goes, so a later identical
+    /// manual send is never deleted in its place. An empty body
+    /// was an attachment-only send, whose file entries go.
+    pub(super) fn xpire_ghost_send_failed(&mut self, room: &str, body: &str) {
+        if let Some(at) =
+            self.state
+                .xpire_ghost_pending
+                .iter()
+                .position(|(pending_room, key, _, _, _)| {
+                    pending_room == room
+                        && if body.trim().is_empty() {
+                            key.starts_with(GHOST_FILE_PREFIX)
+                        } else {
+                            key == body
+                        }
+                })
+        {
+            self.state.xpire_ghost_pending.remove(at);
+        }
     }
 
     /// New rows in the open room, for the account-risk switches
@@ -1357,10 +1671,16 @@ impl Application {
                 .filter(|message| message.own && !message.local && !message.deleted)
             {
                 if let Some(at) = self.state.xpire_ghost_pending.iter().position(
-                    |(pending_room, body, exclude, _)| {
+                    |(pending_room, body, exclude, sent_at, _)| {
                         pending_room == room
-                            && body == &message.body
+                            && ghost_key_matches(body, message)
                             && !exclude.contains(&message.item)
+                            // Only the send itself, never an older twin
+                            // history loaded later: its timestamp is at
+                            // or after the send, to the second. An
+                            // unknown timestamp cannot prove that.
+                            && message.timestamp != 0
+                            && message.timestamp >= sent_at / 1_000
                     },
                 ) {
                     self.state.xpire_ghost_pending.remove(at);
@@ -1400,7 +1720,23 @@ impl Application {
             if message.own || message.local || message.deleted {
                 continue;
             }
-            if react_on && self.state.xpire_react_queue.len() < 20 {
+            // History loaded by pagination or a jump is not an
+            // arrival: only messages sent moments ago count. An
+            // unknown timestamp cannot prove it is new.
+            if !arrival_is_recent(message.timestamp, now) {
+                continue;
+            }
+            if message.blocked || message.ignored || message.notice.is_some() {
+                continue;
+            }
+            if react_on
+                && message.can_react
+                && !message
+                    .reactions
+                    .iter()
+                    .any(|reaction| reaction.mine && reaction.key == "👍")
+                && self.state.xpire_react_queue.len() < 20
+            {
                 let due = self
                     .state
                     .xpire_react_queue
@@ -1413,7 +1749,7 @@ impl Application {
             let who = xp.mimic_user.trim();
             if mimic_on
                 && !who.is_empty()
-                && (message.sender == who || message.author == who)
+                && mimic_matches(who, &message.sender, &message.author)
                 && !message.body.trim().is_empty()
                 && message.body.len() <= 2_000
                 && !super::xpire3::is_secret(&message.body)
@@ -1424,9 +1760,11 @@ impl Application {
                     .xpire_mimic_queue
                     .last()
                     .map_or(now, |(_, _, due)| (due + 5_000).max(now));
-                self.state
-                    .xpire_mimic_queue
-                    .push((room.to_owned(), message.body.clone(), due));
+                self.state.xpire_mimic_queue.push((
+                    room.to_owned(),
+                    neutralize_mentions(&message.body),
+                    due,
+                ));
             }
         }
         if self.state.xpire_seen_items.len() > 5_000 {
@@ -1490,6 +1828,40 @@ impl Application {
                 );
             }
         }
+    }
+
+    /// Whether this account is deafened, by itself or by the
+    /// server: either way it is not hearing the call.
+    fn xpire_deafened(&self) -> bool {
+        self.state.voice.deafened
+            || self
+                .state
+                .voice
+                .participants
+                .iter()
+                .any(|person| person.local && person.server_deafened)
+    }
+
+    /// Stop the call recording, waiting for its file to finalize,
+    /// and say honestly how it ended: saved, or the writer's
+    /// failure with whatever part was written.
+    pub(super) fn xpire_stop_recording(&mut self, done: &str) {
+        let path = self.state.xpire_recording_path.take();
+        self.state.xpire_recording_since = None;
+        self.state.xpire_recording_room = None;
+        self.state.notice = Some(match crate::recorder::stop() {
+            Ok(_) => match path {
+                Some(path) => format!("{done} Saved to {}.", path.display()),
+                None => done.to_owned(),
+            },
+            Err(error) => match path {
+                Some(path) => format!(
+                    "Recording failed: {error}. What was written is in {}.",
+                    path.display()
+                ),
+                None => format!("Recording failed: {error}."),
+            },
+        });
     }
 
     pub(super) fn xpire2_act(&mut self, act: Act) -> Vec<Effect> {
@@ -1579,17 +1951,37 @@ impl Application {
             }
             Act::ToggleRecording => {
                 if self.state.xpire_recording_since.is_some() {
-                    crate::recorder::stop();
-                    self.state.xpire_recording_since = None;
-                    let path = self.state.xpire_recording_path.take();
-                    self.state.notice = Some(match path {
-                        Some(path) => format!("Recording stopped. Saved to {}.", path.display()),
-                        None => "Recording stopped.".into(),
-                    });
+                    self.xpire_stop_recording("Recording stopped.");
                     return vec![];
                 }
                 if !self.state.xpire2.call_recorder {
                     self.state.notice = Some("Turn on the call recorder first.".into());
+                    return vec![];
+                }
+                // Only a Discord call this account is in, hearing:
+                // deafened or elsewhere, nothing would be recorded
+                // and the indicator would be a false claim.
+                let Some(room) = self.state.voice.room.clone() else {
+                    self.state.notice =
+                        Some("Join a call first. The recorder records a call you are in.".into());
+                    return vec![];
+                };
+                if crate::network::Network::of(&room) != crate::network::Network::Discord {
+                    self.state.notice = Some(
+                        "The call recorder only records Discord calls, so nothing started.".into(),
+                    );
+                    return vec![];
+                }
+                if self.state.voice.phase != crate::voice::Phase::Connected {
+                    self.state.notice = Some(
+                        "The call is not connected yet. Start recording once you are in it.".into(),
+                    );
+                    return vec![];
+                }
+                if self.xpire_deafened() {
+                    self.state.notice = Some(
+                        "You are deafened, so there is nothing to record. Undeafen first.".into(),
+                    );
                     return vec![];
                 }
                 let Some(root) = self.state.xpire_data_dir.clone() else {
@@ -1599,8 +1991,9 @@ impl Application {
                 match crate::recorder::start(&root, crate::clock::now_ms()) {
                     Ok(path) => {
                         self.state.xpire_recording_since = Some(crate::clock::now_ms());
+                        self.state.xpire_recording_room = Some(room);
                         self.state.notice = Some(format!(
-                            "Recording what you hear to {}. Tell the call. Stop it on the Voice page.",
+                            "Recording what you hear to {}. Tell the call. It stops when you leave, and the bar at the top of the window stops it too.",
                             path.display()
                         ));
                         self.state.xpire_recording_path = Some(path);
@@ -1608,6 +2001,7 @@ impl Application {
                     Err(error) => {
                         self.state.xpire_recording_since = None;
                         self.state.xpire_recording_path = None;
+                        self.state.xpire_recording_room = None;
                         self.state.notice = Some(format!("Recording could not start: {error}"));
                     }
                 }
@@ -1861,6 +2255,30 @@ impl Application {
     /// counts up. Nothing here runs unless something waits.
     pub(super) fn xpire2_tick(&mut self, now: u64) -> Vec<Effect> {
         let mut effects = Vec::new();
+        // The recorder's writer can die between presses: surface
+        // it and clear the indicator instead of claiming a
+        // recording that already ended. And a recording no call
+        // audio reaches (no output device) stops saying so.
+        if let Some(since) = self.state.xpire_recording_since {
+            if !crate::recorder::active() {
+                let path = self.state.xpire_recording_path.take();
+                self.state.xpire_recording_since = None;
+                self.state.xpire_recording_room = None;
+                let error = crate::recorder::take_failure()
+                    .unwrap_or_else(|| "the recording writer stopped".into());
+                self.state.notice = Some(match path {
+                    Some(path) => format!(
+                        "Recording failed: {error}. What was written is in {}.",
+                        path.display()
+                    ),
+                    None => format!("Recording failed: {error}."),
+                });
+            } else if now >= since + 5_000 && crate::recorder::frames() == 0 {
+                self.xpire_stop_recording(
+                    "Recording stopped: no call audio reached the recorder. Check your output device and deafen state.",
+                );
+            }
+        }
         if let Some((room, draft, compose, files, due)) = self.state.xpire_undo.take() {
             if now >= due {
                 effects.extend(self.send_composed(room, draft, compose, files));
@@ -1922,7 +2340,7 @@ impl Application {
         }
         self.state
             .xpire_ghost_pending
-            .retain(|(_, _, _, give_up)| now < *give_up);
+            .retain(|(_, _, _, _, give_up)| now < *give_up);
         if let Some((room, item, due)) = self.state.xpire_ghost_queue.first().cloned()
             && now >= due
         {
@@ -1953,7 +2371,10 @@ impl Application {
         }
         if xp.risk_master
             && xp.risk_typing_spoofer
-            && now >= self.state.xpire_typing_last + 8_000
+            // Past the backend's eight-second typing throttle, so
+            // no send is dropped by it, and inside Discord's
+            // ten-second typing indicator, so it never lapses.
+            && now >= self.state.xpire_typing_last + 8_500
             && let Some(room) = self.state.selected.clone()
         {
             self.state.xpire_typing_last = now;
@@ -1963,34 +2384,59 @@ impl Application {
                 force: true,
             }));
         }
+        if !xp.risk_master || !xp.risk_follow_voice {
+            self.state.xpire_follow_room = None;
+        }
         if xp.risk_master
             && xp.risk_follow_voice
             && !xp.follow_user.trim().is_empty()
             && now >= self.state.xpire_follow_last + 10_000
         {
+            let who = xp.follow_user.trim();
             let target = self
                 .state
                 .rooms
                 .iter()
                 .find(|room| {
-                    room.people
-                        .iter()
-                        .any(|person| person.id == xp.follow_user.trim())
+                    room.voice
+                        && !room.join_locked
+                        && room
+                            .voice_limit
+                            .is_none_or(|limit| room.people.len() < usize::from(limit.get()))
+                        && room
+                            .people
+                            .iter()
+                            .any(|person| mimic_matches(who, &person.id, &person.name))
                 })
                 .map(|room| room.id.clone());
-            if let Some(room) = target
-                && self.state.voice.room.as_deref() != Some(room.as_str())
-            {
-                self.state.xpire_follow_last = now;
-                effects.push(Effect::Backend(Command::Voice(
-                    crate::voice::Command::Join(room),
-                )));
+            match target {
+                // The target went somewhere new: move with them.
+                // The room follow last moved to is not a move, so
+                // leaving it by hand is never dragged back.
+                Some(room) if self.state.xpire_follow_room.as_deref() != Some(room.as_str()) => {
+                    // Only a room this account may join, and a move
+                    // leaves the current call first: a bare join
+                    // from inside another channel is refused.
+                    if self.state.can_join_voice(&room) {
+                        self.state.xpire_follow_room = Some(room.clone());
+                        if self.state.voice.room.as_deref() != Some(room.as_str()) {
+                            self.state.xpire_follow_last = now;
+                            if self.state.voice.active() {
+                                effects.extend(self.voice_command(crate::voice::Command::Leave));
+                            }
+                            effects.extend(self.voice_command(crate::voice::Command::Join(room)));
+                        }
+                    }
+                }
+                // Nowhere joinable: the next appearance is a move.
+                None => self.state.xpire_follow_room = None,
+                _ => {}
             }
         }
         if let Some(root) = self.state.xpire_data_dir.clone() {
             let path = root.join("xpire-external-result.txt");
             match self.state.xpire_external_pending {
-                Some((_, due)) if now > due => {
+                Some((_, due, _)) if now > due => {
                     // The fetch outlived its bound. Drop it and any
                     // late answer, so neither surfaces later.
                     self.state.xpire_external_pending = None;
@@ -1998,14 +2444,21 @@ impl Application {
                     let _ = std::fs::remove_file(&path);
                     self.state.notice = Some("That service didn't answer in time.".into());
                 }
-                Some((kind, _)) => {
+                Some((kind, _, token)) => {
                     if let Ok(text) = std::fs::read_to_string(&path) {
                         let _ = std::fs::remove_file(&path);
                         self.state.xpire_external_pending = None;
-                        // Only the answer that was asked for, and only
-                        // while its switch is still on.
-                        if text.split('\n').next() == Some(kind) && self.xpire_external_on(kind) {
+                        // Only the answer that was asked for, token
+                        // and all, and only while its switch is on.
+                        // A late answer to an earlier request is
+                        // dropped here, and an upload slot it leaves
+                        // behind goes with it.
+                        if text.split('\n').next() == Some(&format!("{kind} {token}"))
+                            && self.xpire_external_on(kind)
+                        {
                             self.xpire3_external_result(&text);
+                        } else if kind == "upload" {
+                            self.state.xpire_upload_pending = None;
                         }
                     }
                 }
@@ -2143,6 +2596,22 @@ impl Application {
 
     /// Voice room and participant changes, sticky voice, stats.
     pub(super) fn xpire2_observe_voice(&mut self, old_room: Option<&str>, new_room: Option<&str>) {
+        // A recording belongs to the call it started in: leaving,
+        // moving, or deafening stops it where it is, so a second
+        // call is never appended under the first call's consent
+        // and a deafened stretch is never claimed as recorded.
+        if self.state.xpire_recording_since.is_some()
+            && (self.state.xpire_recording_room.as_deref() != new_room || self.xpire_deafened())
+        {
+            let done = if self.xpire_deafened()
+                && self.state.xpire_recording_room.as_deref() == new_room
+            {
+                "Recording stopped: you deafened."
+            } else {
+                "Recording stopped: you left the call."
+            };
+            self.xpire_stop_recording(done);
+        }
         if old_room != new_room {
             match new_room {
                 Some(room) => {
@@ -2222,9 +2691,31 @@ impl Application {
 }
 
 impl Application {
+    /// One external action at a time: they share one answer slot,
+    /// so a second start would lose the first one's result. True
+    /// when one is already out, with the notice saying so.
+    fn xpire_external_busy(&mut self) -> bool {
+        if self.state.xpire_external_pending.is_some() {
+            self.state.notice =
+                Some("Another service request is still out. Wait for its answer first.".into());
+            true
+        } else {
+            false
+        }
+    }
+
+    /// A fresh token for one external request's answer.
+    fn xpire_external_token() -> u64 {
+        static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1);
+        NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed) ^ crate::clock::now_ms()
+    }
+
     /// Upload the open room's first staged file to the user's
     /// upload host; its answer comes back through the tick.
     fn xpire_upload_staged(&mut self) -> Vec<Effect> {
+        if self.xpire_external_busy() {
+            return vec![];
+        }
         if !self.state.xpire2.big_upload {
             self.state.notice = Some("Turn on the big-file upload host first.".into());
             return vec![];
@@ -2254,10 +2745,36 @@ impl Application {
             self.state.notice = Some("xpire doesn't know its data folder yet.".into());
             return vec![];
         };
+        // The same outgoing transforms a Discord send gets:
+        // anonymous name, metadata strip, watermark. A refusal
+        // there refuses the upload too; the raw staged file never
+        // goes out in their place.
+        let mut out = crate::chat::OutgoingFile {
+            path: file.0.clone(),
+            name: file.1.clone(),
+            spoiler: false,
+        };
+        if self.state.xpire2.anon_filenames {
+            out.name = anonymous_name(&out.name);
+        }
+        if let Err(notice) = self.xpire3_transform_file(&mut out) {
+            self.state.notice = Some(notice);
+            return vec![];
+        }
         let _ = std::fs::remove_file(root.join("xpire-external-result.txt"));
-        self.state.xpire_external_pending = Some(("upload", crate::clock::now_ms() + 150_000));
-        self.state.xpire_upload_pending = Some((room, file.0.clone()));
-        super::xpire3::upload_external(root, self.state.xpire2.upload_url.clone(), file.0, file.1);
+        let token = Self::xpire_external_token();
+        self.state.xpire_external_pending =
+            Some(("upload", crate::clock::now_ms() + 150_000, token));
+        // The staged path, not the transformed copy's, so the
+        // answer unstages the file that was staged.
+        self.state.xpire_upload_pending = Some((room, file.0));
+        super::xpire3::upload_external(
+            root,
+            self.state.xpire2.upload_url.clone(),
+            out.path,
+            out.name,
+            token,
+        );
         self.state.notice = Some("Uploading the staged file to your host.".into());
         vec![]
     }
@@ -2290,6 +2807,9 @@ impl Application {
     /// One opt-in external fetch, on a thread; the answer lands in a
     /// notice through the tick. Each kind checks its own switch.
     fn xpire3_external(&mut self, kind: &'static str) -> Vec<Effect> {
+        if self.xpire_external_busy() {
+            return vec![];
+        }
         let xp = self.state.xpire2.clone();
         let (on, url, post) = match kind {
             "reviews" => {
@@ -2363,8 +2883,10 @@ impl Application {
                 // pending so the tick runs until its answer lands.
                 // The fetch itself times out well inside this bound.
                 let _ = std::fs::remove_file(root.join("xpire-external-result.txt"));
-                self.state.xpire_external_pending = Some((kind, crate::clock::now_ms() + 30_000));
-                super::xpire3::fetch_external(root, kind.to_owned(), url, post);
+                let token = Self::xpire_external_token();
+                self.state.xpire_external_pending =
+                    Some((kind, crate::clock::now_ms() + 30_000, token));
+                super::xpire3::fetch_external(root, format!("{kind} {token}"), url, post);
                 self.state.notice = Some("Asking the service. The answer shows here.".into());
             }
             None => {
@@ -2375,7 +2897,8 @@ impl Application {
     }
 
     fn xpire3_external_result(&mut self, text: &str) {
-        let (kind, body) = text.split_once('\n').unwrap_or((text, ""));
+        let (head, body) = text.split_once('\n').unwrap_or((text, ""));
+        let kind = head.split(' ').next().unwrap_or_default();
         if let Some(error) = body.strip_prefix("error: ") {
             if kind == "upload" {
                 self.state.xpire_upload_pending = None;

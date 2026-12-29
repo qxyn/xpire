@@ -11,7 +11,7 @@ use yapfast_core::application::Action;
 use crate::{
     app::{App, Message},
     controls::{Kind, action},
-    fonts::MEDIUM,
+    fonts::{BOLD, MEDIUM},
     pictures::Icon,
 };
 use yapfast_core::i18n::tr;
@@ -19,6 +19,71 @@ use yapfast_core::i18n::tr;
 pub fn dismiss_notice(app: &mut App) -> iced::Task<Message> {
     app.client.dispatch(Action::DismissNotice);
     app.sync()
+}
+
+/// The call recorder's Stop, on its bar.
+pub fn stop_recording(app: &mut App) -> iced::Task<Message> {
+    app.client.dispatch(Action::Xpire2Act(
+        yapfast_core::application::Xpire2Act::ToggleRecording,
+    ));
+    app.sync()
+}
+
+/// That the call recorder is recording, for as long as it is: a
+/// bar at the top of the window, over settings and friends too,
+/// with its Stop, so the indicator is never only on a settings
+/// page. Drawn as the plugin recording bar is.
+pub fn recording_bar<'a>(ctx: crate::ctx::Ctx<'a>) -> Option<Element<'a, Message>> {
+    let since = ctx.state.xpire_recording_since?;
+    let theme = ctx.look.theme;
+    let danger = theme.danger;
+    let seconds = yapfast_core::clock::now_ms().saturating_sub(since) / 1000;
+    let on = iced::Color::WHITE;
+    let bar = container(
+        row![
+            text("●").size(13).color(on),
+            text(tr("Recording this call. Your microphone is not recorded."))
+                .size(13)
+                .font(BOLD)
+                .color(on),
+            text(format!("{}:{:02}", seconds / 60, seconds % 60))
+                .size(13)
+                .font(MEDIUM)
+                .color(on),
+            iced::widget::button(text(tr("Stop recording")).size(12).font(BOLD).color(danger))
+                .on_press(Message::StopRecording)
+                .padding([3, 10])
+                .style(move |_, _| iced::widget::button::Style {
+                    background: Some(on.into()),
+                    border: iced::Border {
+                        radius: 10.0.into(),
+                        ..iced::Border::default()
+                    },
+                    ..iced::widget::button::Style::default()
+                }),
+        ]
+        .spacing(8)
+        .align_y(Alignment::Center),
+    )
+    .padding([5, 8])
+    .style(move |_| {
+        iced::widget::container::Style::default()
+            .background(danger)
+            .border(iced::Border {
+                radius: 16.0.into(),
+                ..iced::Border::default()
+            })
+    });
+    Some(
+        container(bar)
+            .width(Length::Fill)
+            .align_x(Alignment::Center)
+            .padding(iced::Padding {
+                top: 10.0,
+                ..iced::Padding::ZERO
+            })
+            .into(),
+    )
 }
 
 /// The preview's note, that the GPU failed to start, Matrix's verification

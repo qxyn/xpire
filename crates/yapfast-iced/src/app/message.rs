@@ -49,6 +49,8 @@ pub enum Message {
     /// The timeline: its scrolling, its rows and what's done on them
     /// (`timeline/`).
     Timeline(crate::timeline::Event),
+    /// The call recorder bar's Stop.
+    StopRecording,
     /// The core's notice over the conversation, dismissed.
     DismissNotice,
     /// What a person did with something a plugin drew: a slot's cell, a

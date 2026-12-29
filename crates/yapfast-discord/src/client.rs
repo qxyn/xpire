@@ -195,6 +195,18 @@ pub fn set_platform_spoof(on: bool) {
     PLATFORM_SPOOF.store(on, Ordering::Relaxed);
 }
 
+/// The `User-Agent` Discord sees: the Android app's while the
+/// platform spoof is on, so the header agrees with the Android
+/// properties instead of naming Firefox on Linux; the usual
+/// Firefox one while it is off.
+pub fn discord_user_agent() -> &'static str {
+    if PLATFORM_SPOOF.load(Ordering::Relaxed) {
+        "Discord-Android"
+    } else {
+        user_agent()
+    }
+}
+
 /// The `properties` object sent when identifying on the gateway.
 pub fn properties() -> Value {
     if PLATFORM_SPOOF.load(Ordering::Relaxed) {
@@ -204,7 +216,7 @@ pub fn properties() -> Value {
             "device": "",
             "system_locale": "en-US",
             "has_client_mods": false,
-            "browser_user_agent": "",
+            "browser_user_agent": discord_user_agent(),
             "browser_version": "",
             "os_version": "",
             "referrer": "",
@@ -313,8 +325,11 @@ mod tests {
         assert_eq!(spoofed["os"], "Android");
         assert_eq!(spoofed["browser"], "Discord Android");
         assert_eq!(spoofed["device"], "");
+        assert_eq!(discord_user_agent(), "Discord-Android");
+        assert_eq!(spoofed["browser_user_agent"], "Discord-Android");
         set_platform_spoof(false);
         assert_eq!(properties()["os"], "Linux");
+        assert!(discord_user_agent().contains("Firefox/"));
     }
 
     #[test]

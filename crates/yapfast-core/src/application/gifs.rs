@@ -404,6 +404,7 @@ impl Application {
             ..Default::default()
         };
         effects.extend(self.jump_to_present());
+        self.xpire_ghost_sent(&room, &url);
         effects.push(Effect::Backend(Command::Send {
             room,
             body: url,

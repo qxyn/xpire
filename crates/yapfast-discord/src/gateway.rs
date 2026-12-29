@@ -268,7 +268,7 @@ async fn open(url: &str) -> Result<Socket> {
     let headers = request.headers_mut();
     headers.insert(
         header::USER_AGENT,
-        HeaderValue::from_static(client::user_agent()),
+        HeaderValue::from_static(client::discord_user_agent()),
     );
     headers.insert(
         header::ORIGIN,
