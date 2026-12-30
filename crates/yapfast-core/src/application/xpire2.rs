@@ -201,12 +201,25 @@ impl Default for Xpire2 {
 /// `completions` counts completions in the six-hour window that
 /// started at `window_start_ms`. Toggling the switch resets none
 /// of it; the cap rest ending or the window passing does.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct QuestRestState {
     pub rest_until_ms: u64,
     pub capped: bool,
     pub completions: usize,
     pub window_start_ms: u64,
+    /// Per-quest skips: quest id to the wall-clock time it may be
+    /// tried again. Kept so a restart cannot retry a refused or
+    /// failed quest as soon as the global rest ends.
+    pub skip_until: Vec<(String, u64)>,
+    /// Enrollment is blocked until this wall-clock time, where
+    /// Discord said so.
+    pub blocked_until_ms: u64,
+    /// When discovery last fetched, so its pacing floor also
+    /// holds across a restart.
+    pub last_fetch_ms: u64,
+    /// No badge game starts before this wall-clock time, so the
+    /// rest between games holds across a restart too.
+    pub badge_rest_until_ms: u64,
 }
 
 /// xpire settings as a command left them, for the window to write
@@ -626,10 +639,13 @@ pub fn parse_mimic_users(text: &str) -> Vec<String> {
     out
 }
 
-/// A copied body with its pings defused: `@everyone`, `@here` and
-/// user/role mention syntax come out as plain text, so mimic never
-/// re-pings a room. Visible edits only; a zero-width joiner would
-/// be stripped again by the hidden-character transform.
+/// A copied body with its pings defused: `@everyone`, `@here`,
+/// Matrix's `@room`, user/role mention syntax and Matrix mention
+/// links come out as plain text, so mimic never re-pings a room.
+/// Display mentions (`@Bob`, `#general`) need no edit here: the
+/// mimic send doesn't wire them, and plain text pings nobody.
+/// Visible edits only; a zero-width joiner would be stripped
+/// again by the hidden-character transform.
 pub fn neutralize_mentions(body: &str) -> String {
     let mut out = String::with_capacity(body.len());
     let mut rest = body;
@@ -645,6 +661,18 @@ pub fn neutralize_mentions(body: &str) -> String {
         } else if let Some(tail) = rest.strip_prefix("@here").filter(|tail| boundary(tail)) {
             out.push_str("@ here");
             rest = tail;
+        } else if let Some(tail) = rest.strip_prefix("@room").filter(|tail| boundary(tail)) {
+            out.push_str("@ room");
+            rest = tail;
+        } else if let Some(link) = ["](https://matrix.to/#/@", "](http://matrix.to/#/@"]
+            .iter()
+            .find(|link| rest.starts_with(**link))
+        {
+            // A Matrix mention link, broken so the send path no
+            // longer counts the person it names as mentioned.
+            out.push_str("] (");
+            out.push_str(&link[2..]);
+            rest = &rest[link.len()..];
         } else if rest.starts_with("<@")
             && let Some(end) = rest.find('>')
             && end <= 24
@@ -1335,6 +1363,8 @@ mod tests {
         app.xpire_risk_timeline("room", &[mine]);
         assert_eq!(app.state.xpire_ghost_queue.len(), 1);
         assert!(app.state.xpire_ghost_pending.is_empty());
+        // The original still stands in the loaded timeline.
+        app.state.messages = Arc::new(vec![theirs]);
         // The tick sends all three, once their waits pass.
         let effects = app.xpire2_tick(crate::clock::now_ms() + 20_000);
         use super::super::Effect;
@@ -1464,6 +1494,152 @@ mod tests {
         assert!(arrival_is_recent(1_000, 1_060_000));
         assert!(!arrival_is_recent(1_000, 1_121_000));
         assert!(!arrival_is_recent(0, 1_000_000));
+    }
+
+    #[test]
+    fn xpire_mimic_copy_never_re_pings() {
+        use std::sync::Arc;
+        // Raw ping syntax is defused in the copied body itself.
+        assert_eq!(
+            neutralize_mentions("@room [@Bob](https://matrix.to/#/@bob:example)"),
+            "@ room [@Bob] (https://matrix.to/#/@bob:example)"
+        );
+        // Display mentions stay display text: the mimic send
+        // doesn't wire them, so @Bob, @Role, #general and a plain
+        // @sam all leave as plain text that pings nobody, while
+        // @everyone and raw syntax are defused.
+        let mut app = super::super::Application::default();
+        app.state.selected = Some("discord:10:21".into());
+        let body = app.outgoing_body_wiring(
+            "discord:10:21",
+            "@Bob @Role #general @sam @everyone @here <@111> <@&222>",
+            Vec::new(),
+            false,
+        );
+        assert_eq!(body, "@Bob @Role #general @sam @ everyone @ here @111 @222");
+        // And through the queue: a target's message mentioning
+        // people is copied with no ping syntax in the send.
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_mimic = true;
+        app.state.xpire2.mimic_users = vec!["12345".into()];
+        app.state.selected = Some("room".into());
+        app.state.xpire_seen_room = Some("room".into());
+        let theirs = Arc::new(crate::chat::ChatMessage {
+            item: "d:1".into(),
+            author: "sam".into(),
+            sender: "discord:12345".into(),
+            body: "hey @Bob and @everyone in #general".into(),
+            timestamp: crate::clock::now_ms() / 1_000,
+            ..Default::default()
+        });
+        app.xpire_risk_timeline("room", std::slice::from_ref(&theirs));
+        assert_eq!(app.state.xpire_mimic_queue.len(), 1);
+        app.state.messages = Arc::new(vec![theirs]);
+        let effects = app.xpire2_tick(crate::clock::now_ms() + 1_000);
+        let sent: Vec<&str> = effects
+            .iter()
+            .filter_map(|effect| match effect {
+                super::super::Effect::Backend(crate::chat::Command::Send { body, .. }) => {
+                    Some(body.as_str())
+                }
+                _ => None,
+            })
+            .collect();
+        assert_eq!(sent, ["hey @Bob and @ everyone in #general"]);
+    }
+
+    #[test]
+    fn xpire_mimic_queue_rechecks_target_block_and_original() {
+        use std::sync::Arc;
+        let mut app = super::super::Application::default();
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_mimic = true;
+        app.state.xpire2.mimic_users = vec!["12345".into()];
+        app.state.selected = Some("room".into());
+        app.state.xpire_seen_room = Some("room".into());
+        let now = crate::clock::now_ms();
+        let row = |item: &str| {
+            Arc::new(crate::chat::ChatMessage {
+                item: item.into(),
+                author: "sam".into(),
+                sender: "discord:12345".into(),
+                body: "copy me".into(),
+                timestamp: now / 1_000,
+                ..Default::default()
+            })
+        };
+        let sends = |effects: &[super::super::Effect]| {
+            effects
+                .iter()
+                .filter(|effect| {
+                    matches!(
+                        effect,
+                        super::super::Effect::Backend(crate::chat::Command::Send { .. })
+                    )
+                })
+                .count()
+        };
+        // Removed from the targets while queued: the copy goes
+        // with the target, through the settings path commands use.
+        app.xpire_risk_timeline("room", &[row("d:1")]);
+        assert_eq!(app.state.xpire_mimic_queue.len(), 1);
+        let mut settings = app.state.xpire2.clone();
+        settings.mimic_users.clear();
+        app.xpire2_settings(settings);
+        assert!(app.state.xpire_mimic_queue.is_empty());
+        // Blocked while queued: dropped at the tick.
+        app.state.xpire2.mimic_users = vec!["12345".into()];
+        app.xpire_risk_timeline("room", &[row("d:2")]);
+        let mut blocked = (*row("d:2")).clone();
+        blocked.blocked = true;
+        app.state.messages = Arc::new(vec![Arc::new(blocked)]);
+        assert_eq!(sends(&app.xpire2_tick(now + 60_000)), 0);
+        assert!(app.state.xpire_mimic_queue.is_empty());
+        // Original deleted while queued: absent from the loaded
+        // timeline, so dropped at the tick.
+        app.xpire_risk_timeline("room", &[row("d:3")]);
+        app.state.messages = Arc::new(vec![]);
+        assert_eq!(sends(&app.xpire2_tick(now + 60_000)), 0);
+        // Still copied and still standing: sent.
+        app.xpire_risk_timeline("room", &[row("d:4")]);
+        app.state.messages = Arc::new(vec![row("d:4")]);
+        assert_eq!(sends(&app.xpire2_tick(now + 60_000)), 1);
+    }
+
+    #[test]
+    fn xpire_recent_history_older_than_the_timeline_is_not_an_arrival() {
+        use std::sync::Arc;
+        let mut app = super::super::Application::default();
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_auto_react = true;
+        app.state.xpire2.risk_mimic = true;
+        app.state.xpire2.mimic_users = vec!["12345".into()];
+        app.state.selected = Some("room".into());
+        app.state.xpire_seen_room = Some("room".into());
+        let now = crate::clock::now_ms() / 1_000;
+        let row = |item: &str, timestamp: u64| {
+            Arc::new(crate::chat::ChatMessage {
+                item: item.into(),
+                author: "sam".into(),
+                sender: "discord:12345".into(),
+                body: "news".into(),
+                timestamp,
+                can_react: true,
+                ..Default::default()
+            })
+        };
+        // The timeline already holds a row from now; a page of
+        // history loaded behind it, half a minute old and unseen,
+        // is recent but not an arrival.
+        app.state.messages = Arc::new(vec![row("d:seen", now)]);
+        app.state.xpire_seen_items.insert("d:seen".into());
+        app.xpire_risk_timeline("room", &[row("d:history", now - 30)]);
+        assert!(app.state.xpire_react_queue.is_empty());
+        assert!(app.state.xpire_mimic_queue.is_empty());
+        // A row no older than the timeline queues as before.
+        app.xpire_risk_timeline("room", &[row("d:new", now)]);
+        assert_eq!(app.state.xpire_react_queue.len(), 1);
+        assert_eq!(app.state.xpire_mimic_queue.len(), 1);
     }
 
     #[test]
@@ -1731,6 +1907,28 @@ impl Application {
         if !now.risk_master || !now.risk_mimic {
             self.state.xpire_mimic_queue.clear();
         }
+        // A target removed or cleared, by command or in Settings,
+        // takes its queued copies with it: they were copied under
+        // a target list that no longer names their sender.
+        if now.mimic_users != was.mimic_users {
+            self.state
+                .xpire_mimic_queue
+                .retain(|(_, _, _, sender, author, _)| {
+                    now.mimic_users
+                        .iter()
+                        .any(|who| mimic_matches(who.trim(), sender, author))
+                });
+        }
+        // Toggling either bulk-delete switch, or either being
+        // off, cancels an arm: a confirm after a toggle must not
+        // run an arm made under the old switch state.
+        if now.risk_master != was.risk_master
+            || now.risk_bulk_delete != was.risk_bulk_delete
+            || !now.risk_master
+            || !now.risk_bulk_delete
+        {
+            self.state.xpire_bulk_armed = None;
+        }
         // Auto react and mimic only act on messages arriving after
         // they are turned on: seed what is already loaded.
         let react_on = now.risk_master && now.risk_auto_react;
@@ -1897,6 +2095,21 @@ impl Application {
             self.state.xpire_seen_room = Some(room.to_owned());
             return;
         }
+        // The newest row the timeline held before this arrival.
+        // An unseen row older than it came from history — a page
+        // loaded by scrolling or a jump — however recent it is;
+        // a live arrival is never older than what already showed.
+        let previous_newest = if self.state.selected.as_deref() == Some(room) {
+            self.state
+                .messages
+                .iter()
+                .filter(|message| !message.local)
+                .map(|message| message.timestamp)
+                .max()
+                .unwrap_or(0)
+        } else {
+            0
+        };
         for message in messages {
             if !self.state.xpire_seen_items.insert(message.item.clone()) {
                 continue;
@@ -1905,9 +2118,10 @@ impl Application {
                 continue;
             }
             // History loaded by pagination or a jump is not an
-            // arrival: only messages sent moments ago count. An
+            // arrival: only messages sent moments ago, and no
+            // older than the timeline already held, count. An
             // unknown timestamp cannot prove it is new.
-            if !arrival_is_recent(message.timestamp, now) {
+            if !arrival_is_recent(message.timestamp, now) || message.timestamp < previous_newest {
                 continue;
             }
             if message.blocked || message.ignored || message.notice.is_some() {
@@ -1944,11 +2158,14 @@ impl Application {
                     .state
                     .xpire_mimic_queue
                     .last()
-                    .map_or(now, |(_, _, due)| (due + 5_000).max(now));
+                    .map_or(now, |(_, _, due, ..)| (due + 5_000).max(now));
                 self.state.xpire_mimic_queue.push((
                     room.to_owned(),
                     neutralize_mentions(&message.body),
                     due,
+                    message.sender.clone(),
+                    message.author.clone(),
+                    message.item.clone(),
                 ));
             }
         }
@@ -2131,6 +2348,7 @@ impl Application {
             }
             Act::CancelBulkDelete => {
                 self.state.xpire_bulk_queue.clear();
+                self.state.xpire_bulk_armed = None;
                 self.state.notice = Some("Bulk delete stopped.".into());
                 vec![]
             }
@@ -2583,11 +2801,42 @@ impl Application {
         if !xp.risk_master || !xp.risk_mimic {
             self.state.xpire_mimic_queue.clear();
         }
-        if let Some((room, body, due)) = self.state.xpire_mimic_queue.first().cloned()
+        if let Some((room, body, due, sender, author, item)) =
+            self.state.xpire_mimic_queue.first().cloned()
             && now >= due
         {
             self.state.xpire_mimic_queue.remove(0);
-            effects.extend(self.send_composed(room, body, None, Vec::new()));
+            // Rechecked at the send, not just when queued: the
+            // target may have been removed, the sender blocked,
+            // or the original deleted while the copy waited. The
+            // original is checked where its room's timeline is
+            // loaded — absent there, it was deleted; a room no
+            // longer loaded can't say, and the target recheck
+            // still applies.
+            let still_copied = xp
+                .mimic_users
+                .iter()
+                .any(|who| mimic_matches(who.trim(), &sender, &author));
+            let loaded: Option<&[std::sync::Arc<crate::chat::ChatMessage>]> =
+                if self.state.selected.as_deref() == Some(room.as_str()) {
+                    Some(&self.state.messages)
+                } else if let Some(aside) =
+                    self.state.aside.as_ref().filter(|aside| aside.room == room)
+                {
+                    Some(&aside.messages)
+                } else {
+                    None
+                };
+            let original_stands = loaded.is_none_or(|messages| {
+                messages.iter().any(|message| {
+                    message.item == item && !message.deleted && !message.blocked && !message.ignored
+                })
+            });
+            if still_copied && original_stands {
+                // No mention wiring: the copy's `@Bob` stays plain
+                // text and pings nobody.
+                effects.extend(self.send_composed_wiring(room, body, None, Vec::new(), false));
+            }
         }
         if xp.risk_master
             && xp.risk_typing_spoofer

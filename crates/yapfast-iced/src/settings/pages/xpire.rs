@@ -5,7 +5,8 @@
 //! Each feature is one row on its page: its name, what it does, its switch
 //! where it has one, and a gear where it has more to set. The gear (or the
 //! row) opens its dialog, where its choices, text fields, buttons and
-//! status lines live. A feature that is only a switch has no gear.
+//! status lines live. A feature that is only a switch has no gear, and a
+//! press anywhere on its row flips it.
 
 use iced::widget::{column, container, row, text};
 use iced::{Alignment, Element, Length};
@@ -182,8 +183,12 @@ impl<'a> Page<'a> {
     }
 
     /// One feature's row: its catalog name and line, its gear where it has
-    /// a dialog, and its switch where it has one. The row itself opens the
-    /// dialog; the switch and the info button keep their own clicks.
+    /// a dialog, and its switch where it has one. With a dialog the row
+    /// itself opens it; without one a press anywhere on the row flips
+    /// the switch, as a plain switch row does. Either way the switch,
+    /// the gear and the info button keep their own clicks: a nested
+    /// button takes the press, so the row's own never fires with it and
+    /// a switch never flips twice.
     fn feature(
         self,
         key: Key,
@@ -195,13 +200,14 @@ impl<'a> Page<'a> {
         if let Some(modal) = modal {
             end = end.push(self.gear(modal));
         }
-        if let Some((on, message)) = toggle {
-            end = end.push(form::toggle(theme, on, Some(message)));
+        if let Some((on, message)) = &toggle {
+            end = end.push(form::toggle(theme, *on, Some(message.clone())));
         }
         let row = self.row(key).end(end);
-        let row = match modal {
-            Some(modal) => row.press(open(modal)),
-            None => row,
+        let row = match (modal, toggle) {
+            (Some(modal), _) => row.press(open(modal)),
+            (None, Some((_, message))) => row.press(message),
+            (None, None) => row,
         };
         row.view(self.cx.look)
     }
@@ -779,6 +785,14 @@ impl<'a> Page<'a> {
         };
         match modal {
             Modal::FakeSuite => vec![
+                self.feature(
+                    Key::XpireFakeSuite,
+                    None,
+                    Some((
+                        prefs.xpire_fake_suite,
+                        pref(Pref::XpireFakeSuite(!prefs.xpire_fake_suite)),
+                    )),
+                ),
                 self.fake_row(
                     later("Fake typing here"),
                     later("Others see you typing, even with silent typing on."),
@@ -1034,6 +1048,7 @@ impl<'a> Page<'a> {
             ],
             Modal::Scheduled => {
                 let mut rows = vec![
+                    self.flip2(Key::XpireScheduled, Xpire2Field::Scheduled, None),
                     self.act_row(
                         later("Schedule draft in 5 minutes"),
                         later("The open room's draft, sent then if xpire is running."),
@@ -1096,6 +1111,7 @@ impl<'a> Page<'a> {
                 "watermark_text",
             )],
             Modal::BigUpload => vec![
+                self.flip2(Key::XpireBigUpload, Xpire2Field::BigUpload, None),
                 self.text_row(
                     later("Upload address"),
                     later("Your big-file upload endpoint, https."),
@@ -1111,20 +1127,32 @@ impl<'a> Page<'a> {
                     xp.big_upload && !xp.upload_url.trim().is_empty(),
                 ),
             ],
-            Modal::HiddenThings => vec![self.status_row(
-                later("Your permissions here"),
-                if xp.show_hidden_things {
-                    let names = self.cx.app.xpire2_permissions();
-                    if names.is_empty() {
-                        tr("Open a server channel to see them.").to_owned()
+            Modal::HiddenThings => vec![
+                self.flip2(
+                    Key::XpireHiddenThings,
+                    Xpire2Field::ShowHiddenThings,
+                    None,
+                ),
+                self.status_row(
+                    later("Your permissions here"),
+                    if xp.show_hidden_things {
+                        let names = self.cx.app.xpire2_permissions();
+                        if names.is_empty() {
+                            tr("Open a server channel to see them.").to_owned()
+                        } else {
+                            names.join(", ")
+                        }
                     } else {
-                        names.join(", ")
-                    }
-                } else {
-                    tr("Turn on show hidden things to see them.").to_owned()
-                },
-            )],
+                        tr("Turn on show hidden things to see them.").to_owned()
+                    },
+                ),
+            ],
             Modal::GifCollections => vec![
+                self.flip2(
+                    Key::XpireGifCollections,
+                    Xpire2Field::GifCollections,
+                    None,
+                ),
                 form::setting(tr("Favourite GIFs snapshot"))
                     .hint(if xp.gif_collections_map.is_empty() {
                         tr("None yet. Snapshot your favourites here.").to_owned()
@@ -1190,13 +1218,21 @@ impl<'a> Page<'a> {
                 &xp.hide_words,
                 "hide_words",
             )],
-            Modal::ZipPreview => vec![self.act_row(
-                later("Preview staged zip"),
-                later("Lists a staged zip file's contents without unpacking."),
-                Xpire2Act::ZipPreview,
-                xp.zip_preview,
-            )],
+            Modal::ZipPreview => vec![
+                self.flip2(Key::XpireZipPreview, Xpire2Field::ZipPreview, None),
+                self.act_row(
+                    later("Preview staged zip"),
+                    later("Lists a staged zip file's contents without unpacking."),
+                    Xpire2Act::ZipPreview,
+                    xp.zip_preview,
+                ),
+            ],
             Modal::Translate => vec![
+                self.flip2(
+                    Key::XpireTranslateMessages,
+                    Xpire2Field::TranslateMessages,
+                    None,
+                ),
                 self.text_row(
                     later("Translation service address"),
                     later("A LibreTranslate-compatible endpoint, https."),
@@ -1212,24 +1248,33 @@ impl<'a> Page<'a> {
                     xp.translate_messages,
                 ),
             ],
-            Modal::Reviewdb => vec![self.act_row(
-                later("Read reviews for last sender"),
-                later("ReviewDB reviews for whoever sent the newest loaded message."),
-                Xpire2Act::External("reviews"),
-                xp.reviewdb,
-            )],
-            Modal::Dearrow => vec![self.act_row(
-                later("DeArrow title for draft link"),
-                later("Put a YouTube link in the draft, then ask."),
-                Xpire2Act::External("dearrow"),
-                xp.dearrow,
-            )],
-            Modal::StickyVoice => vec![self.act_row(
-                later("Rejoin last voice channel"),
-                later("The last voice room joined this session."),
-                Xpire2Act::RejoinVoice,
-                xp.sticky_voice && state.xpire_last_voice.is_some(),
-            )],
+            Modal::Reviewdb => vec![
+                self.flip2(Key::XpireReviewdb, Xpire2Field::Reviewdb, None),
+                self.act_row(
+                    later("Read reviews for last sender"),
+                    later("ReviewDB reviews for whoever sent the newest loaded message."),
+                    Xpire2Act::External("reviews"),
+                    xp.reviewdb,
+                ),
+            ],
+            Modal::Dearrow => vec![
+                self.flip2(Key::XpireDearrow, Xpire2Field::Dearrow, None),
+                self.act_row(
+                    later("DeArrow title for draft link"),
+                    later("Put a YouTube link in the draft, then ask."),
+                    Xpire2Act::External("dearrow"),
+                    xp.dearrow,
+                ),
+            ],
+            Modal::StickyVoice => vec![
+                self.flip2(Key::XpireStickyVoice, Xpire2Field::StickyVoice, None),
+                self.act_row(
+                    later("Rejoin last voice channel"),
+                    later("The last voice room joined this session."),
+                    Xpire2Act::RejoinVoice,
+                    xp.sticky_voice && state.xpire_last_voice.is_some(),
+                ),
+            ],
             Modal::VoiceStats => vec![self.status_row(
                 later("Voice time"),
                 format!(
@@ -1239,12 +1284,19 @@ impl<'a> Page<'a> {
                 ),
             )],
             Modal::CallRecorder => {
-                let mut rows = vec![self.act_row(
-                    later("Start or stop recording"),
-                    later("Records what you hear in a Discord call, not your microphone. A bar at the top of the window shows the whole time and stops it; leaving the call stops it too. Tell the call first."),
-                    Xpire2Act::ToggleRecording,
-                    xp.call_recorder,
-                )];
+                let mut rows = vec![
+                    self.flip2(
+                        Key::XpireCallRecorder,
+                        Xpire2Field::CallRecorder,
+                        None,
+                    ),
+                    self.act_row(
+                        later("Start or stop recording"),
+                        later("Records what you hear in a Discord call, not your microphone. A bar at the top of the window shows the whole time and stops it; leaving the call stops it too. Tell the call first."),
+                        Xpire2Act::ToggleRecording,
+                        xp.call_recorder,
+                    ),
+                ];
                 if state.xpire_recording_since.is_some() {
                     rows.push(self.status_row(
                         later("Recording now"),
@@ -1342,12 +1394,19 @@ impl<'a> Page<'a> {
                     ),
                 ]
             }
-            Modal::HistoryExport => vec![self.act_row(
-                later("Export channel history"),
-                later("Loaded plus archived messages, capped, to a local file."),
-                Xpire2Act::ExportHistory,
-                xp.history_export,
-            )],
+            Modal::HistoryExport => vec![
+                self.flip2(
+                    Key::XpireHistoryExport,
+                    Xpire2Field::HistoryExport,
+                    None,
+                ),
+                self.act_row(
+                    later("Export channel history"),
+                    later("Loaded plus archived messages, capped, to a local file."),
+                    Xpire2Act::ExportHistory,
+                    xp.history_export,
+                ),
+            ],
             Modal::Notes => vec![self.text_row(
                 later("Notes"),
                 later("One global note, kept on this device."),
@@ -1371,6 +1430,7 @@ impl<'a> Page<'a> {
                 ),
             ],
             Modal::ForwardPings => vec![
+                self.flip2(Key::XpirePingForward, Xpire2Field::PingForward, None),
                 self.text_row(
                     later("Ping forward address"),
                     later("Your ntfy topic or webhook address, https."),
@@ -1394,20 +1454,33 @@ impl<'a> Page<'a> {
                 &xp.mimic_user,
                 "mimic_user",
             )],
-            Modal::BulkDelete => vec![
-                self.act_row(
+            Modal::BulkDelete => {
+                let mut rows = vec![self.flip2(
+                    Key::XpireRiskBulkDelete,
+                    Xpire2Field::RiskBulkDelete,
+                    None,
+                )];
+                if !xp.risk_master {
+                    rows.push(self.status_row(
+                        later("Account-risk features"),
+                        tr("The master switch on the QoL page is off, so this stays greyed.")
+                            .to_owned(),
+                    ));
+                }
+                rows.push(self.act_row(
                     later("Bulk delete my loaded messages"),
                     later("Slow, one at a time, cancellable below. Account risk."),
                     Xpire2Act::BulkDeleteOwn,
                     xp.risk_master && xp.risk_bulk_delete,
-                ),
-                self.act_row(
+                ));
+                rows.push(self.act_row(
                     later("Cancel bulk delete"),
                     later("Stops the queue where it is."),
                     Xpire2Act::CancelBulkDelete,
                     true,
-                ),
-            ],
+                ));
+                rows
+            }
             Modal::FollowVoice => vec![self.text_row(
                 later("Follow voice user id"),
                 later("xpire joins the voice channel this user is in. Account risk."),

@@ -1315,3 +1315,75 @@ fn a_sticker_star_is_the_discord_accounts_and_stops_at_its_limit() {
     assert!(app.state.notice.is_some());
     assert!(!app.state.stickers.is_favorite_sticker("7"));
 }
+
+#[cfg(feature = "discord")]
+#[test]
+fn secret_without_passphrase_refuses_gif_and_sticker() {
+    use std::sync::Arc;
+    use yapfast_discord::ready::{Channel, Server};
+    let mut app = connected();
+    app.apply(discord_event(yapfast_discord::service::Snapshot {
+        status: yapfast_discord::service::Status::Online,
+        servers: vec![MarkedServer::from(Server {
+            id: "10".into(),
+            name: "Test".into(),
+            text_channels: vec![Channel {
+                id: "21".into(),
+                name: "general".into(),
+                ..Default::default()
+            }],
+            stickers: Arc::new(vec![yapfast_discord::stickers::Sticker {
+                id: "5".into(),
+                name: "Wave".into(),
+                format: 1,
+                unavailable: false,
+                ..Default::default()
+            }]),
+            ..Default::default()
+        })],
+        ..Default::default()
+    }));
+    app.dispatch(Action::Navigate(Navigation::Server("discord:10".into())));
+    app.dispatch(Action::SelectRoom("discord:10:21".into()));
+    app.apply(Event::Timeline {
+        room: "discord:10:21".into(),
+        messages: timeline(vec![]),
+        deleted: Vec::new(),
+    });
+    assert!(app.state.can_pick_gifs() && app.state.can_pick_stickers());
+    app.state.xpire2.secret_messages = true;
+    let sends = |effects: Vec<Effect>| {
+        effects
+            .iter()
+            .filter(|effect| {
+                matches!(
+                    effect,
+                    Effect::Backend(
+                        Command::Send { .. } | Command::Discord(DiscordCommand::SendSticker { .. })
+                    )
+                )
+            })
+            .count()
+    };
+    let effects = app.dispatch(Action::PickGif {
+        url: "https://klipy.com/gifs/cat".into(),
+        insert: false,
+    });
+    assert_eq!(sends(effects), 0, "the GIF did not go out plain");
+    assert!(
+        app.state
+            .notice
+            .as_deref()
+            .unwrap()
+            .contains("no passphrase")
+    );
+    let effects = app.dispatch(Action::PickSticker("5".into()));
+    assert_eq!(sends(effects), 0, "the sticker did not go out plain");
+    assert!(
+        app.state
+            .notice
+            .as_deref()
+            .unwrap()
+            .contains("no passphrase")
+    );
+}

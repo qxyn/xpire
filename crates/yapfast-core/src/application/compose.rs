@@ -39,6 +39,13 @@ impl Application {
 
     /// Starts recording a Discord voice message in the open room.
     pub(super) fn start_voice_recording(&mut self) -> Vec<Effect> {
+        // A voice message can't be encrypted, and with secret
+        // messages on and no passphrase nothing goes out plain:
+        // refuse before recording, not after.
+        if self.secret_unset() {
+            self.state.notice = Some(secret_notice());
+            return vec![];
+        }
         if self.state.voice_recording.is_some() || !self.can_record_voice_messages() {
             return vec![];
         }
@@ -83,6 +90,13 @@ impl Application {
 
     /// Stops recording and uploads/sends the recorded voice message.
     pub(super) fn send_voice_recording(&mut self) -> Vec<Effect> {
+        // Secret messages may have gone on while recording: the
+        // recording stays, unsent, until it is cancelled or the
+        // passphrase is set.
+        if self.secret_unset() {
+            self.state.notice = Some(secret_notice());
+            return vec![];
+        }
         let Some(recording) = self
             .state
             .voice_recording
@@ -319,6 +333,19 @@ impl Application {
         if self.state.sending.is_some() {
             return vec![];
         }
+        // An edit to a command, or a near miss of one, is refused
+        // before anything sees it: commands run from the composer
+        // only, and their text is never posted, passphrase and all.
+        if self.state.edit.as_ref().is_some_and(|edit| {
+            edit.text.trim() != edit.original.trim()
+                && super::xpire_commands::is_command_draft(&edit.text)
+        }) {
+            self.state.notice = Some(
+                "That looks like an xpire command, so the edit was not saved. Commands run from the composer, never from an edit."
+                    .into(),
+            );
+            return vec![];
+        }
         // A chain that holds the edit answers later; a chain that changes the
         // text has already put its answer in the edit's field.
         #[cfg(feature = "plugins")]
@@ -339,6 +366,15 @@ impl Application {
         }
         if edit.text.trim() == edit.original.trim() {
             self.state.edit = None;
+            return vec![];
+        }
+        // The same refusal as `save_edit`, for a held chain that
+        // answered with command text.
+        if super::xpire_commands::is_command_draft(&edit.text) {
+            self.state.notice = Some(
+                "That looks like an xpire command, so the edit was not saved. Commands run from the composer, never from an edit."
+                    .into(),
+            );
             return vec![];
         }
         if edit.text.trim().is_empty()
@@ -386,13 +422,18 @@ impl Application {
         })]
     }
 
+    /// Secret messages are on but no passphrase is set: nothing
+    /// may go out, since it would go plain. Every send path —
+    /// text, files, GIF, poll, sticker, voice — refuses on this.
+    pub(super) fn secret_unset(&self) -> bool {
+        self.state.xpire2.secret_messages && self.state.xpire2.secret_passphrase.is_empty()
+    }
+
     /// Whether sending `text` would go out plain while secret
-    /// messages are on: the switch is on but no passphrase is set.
-    /// Such a send is refused, never sent unencrypted.
+    /// messages are on. Such a send is refused, never sent
+    /// unencrypted.
     pub(super) fn secret_blocked(&self, text: &str) -> bool {
-        self.state.xpire2.secret_messages
-            && self.state.xpire2.secret_passphrase.is_empty()
-            && !text.trim().is_empty()
+        self.secret_unset() && !text.trim().is_empty()
     }
 
     /// What a message carries on the wire for text as typed in a room: links
@@ -400,6 +441,22 @@ impl Application {
     /// `kept` are mentioned too, after the room's own candidates, so a name
     /// both know goes to the room's.
     pub(super) fn outgoing_body(&self, room: &str, text: &str, kept: Vec<Candidate>) -> String {
+        self.outgoing_body_wiring(room, text, kept, true)
+    }
+
+    /// `outgoing_body`, with mention wiring switchable. Without
+    /// it, `@Bob`, `@Role` and `#general` stay the display text
+    /// they are — plain text pings nobody on Discord or Matrix —
+    /// and raw ping syntax is defused after every transform, so
+    /// a composer tool's answer can't reintroduce one either.
+    /// Mimic sends this way: a copy must never re-ping the room.
+    pub(super) fn outgoing_body_wiring(
+        &self,
+        room: &str,
+        text: &str,
+        kept: Vec<Candidate>,
+        wire_mentions: bool,
+    ) -> String {
         let text = if self.state.strip_tracking {
             crate::links::without_tracking(text)
         } else {
@@ -446,6 +503,16 @@ impl Application {
                 owned.map(|body| super::xpire3::secret_encrypt(&body, &xp.secret_passphrase, seed));
         }
         let text: std::borrow::Cow<'_, str> = std::borrow::Cow::Owned(owned.unwrap_or_default());
+        if !wire_mentions {
+            // Defused last, after the transforms above: what
+            // leaves here carries no ping syntax at all. An
+            // encrypted body has none to defuse and is untouched.
+            let body = super::xpire2::neutralize_mentions(&text);
+            if self.state.preview || Network::of(room) != Network::Discord || !body.contains(':') {
+                return body;
+            }
+            return self.wire_emoji_in(room, &body);
+        }
         if self.state.preview {
             return text.into_owned();
         }
@@ -457,21 +524,26 @@ impl Application {
         candidates.extend(kept);
         let wired = mention::wire(&text, &candidates);
         if Network::of(room) == Network::Discord && wired.contains(':') {
-            let unlock = self.unlocks_emoji();
-            let mut usable: Vec<chat::CustomEmoji> = self
-                .emoji_sets_as(Some(room), unlock)
-                .into_iter()
-                .flat_map(|set| set.emoji)
-                .filter(|emoji| unlock || emoji.usable)
-                .collect();
-            // The first match wins. Keep the picker's order within each group.
-            if unlock {
-                usable.sort_by_key(|emoji| !emoji.usable);
-            }
-            chat::wire_emoji(&wired, &usable)
+            self.wire_emoji_in(room, &wired)
         } else {
             wired
         }
+    }
+
+    /// Custom emoji in `text` written as Discord has them.
+    fn wire_emoji_in(&self, room: &str, text: &str) -> String {
+        let unlock = self.unlocks_emoji();
+        let mut usable: Vec<chat::CustomEmoji> = self
+            .emoji_sets_as(Some(room), unlock)
+            .into_iter()
+            .flat_map(|set| set.emoji)
+            .filter(|emoji| unlock || emoji.usable)
+            .collect();
+        // The first match wins. Keep the picker's order within each group.
+        if unlock {
+            usable.sort_by_key(|emoji| !emoji.usable);
+        }
+        chat::wire_emoji(text, &usable)
     }
 
     pub(super) fn unstage(&mut self, index: usize) -> Vec<Effect> {
@@ -614,13 +686,21 @@ impl Application {
         }
         // Refused here, before any queue takes the draft, so the
         // text stays in the composer. A written command is not a
-        // message body and is not held by this.
+        // message body and is not held by this. Files alone are
+        // held too: an attachment-only send has no text to
+        // encrypt and would go out plain.
         if self.state.command_draft().is_none()
-            && self
+            && self.secret_unset()
+            && (self
                 .state
                 .drafts
                 .get(&id)
-                .is_some_and(|draft| self.secret_blocked(draft))
+                .is_some_and(|draft| !draft.trim().is_empty())
+                || self
+                    .state
+                    .staged
+                    .get(&id)
+                    .is_some_and(|files| !files.is_empty()))
         {
             self.state.notice = Some(secret_notice());
             return vec![];
@@ -722,6 +802,21 @@ impl Application {
         compose: Option<Compose>,
         files: Vec<chat::OutgoingFile>,
     ) -> Vec<Effect> {
+        self.send_composed_wiring(id, draft, compose, files, true)
+    }
+
+    /// `send_composed` with mention wiring switchable, for mimic:
+    /// a copied body keeps its `@Bob` as plain text and pings
+    /// nobody. Everything else — secret messages, ghost, the
+    /// personal-info guard — behaves as an ordinary send.
+    pub(super) fn send_composed_wiring(
+        &mut self,
+        id: String,
+        draft: String,
+        compose: Option<Compose>,
+        files: Vec<chat::OutgoingFile>,
+        wire_mentions: bool,
+    ) -> Vec<Effect> {
         // Discord's `@silent` at the start sends a message that notifies
         // nobody; Matrix has no such thing. An edit can't change it.
         let silent_text = draft
@@ -742,9 +837,10 @@ impl Application {
         }
         self.state.xpire_warned = None;
         // The last gate, for sends queued before the switch or
-        // passphrase changed. The text goes back to the composer
-        // where it is empty, so it is not lost with the refusal.
-        if self.secret_blocked(text) {
+        // passphrase changed; files alone are held too. The text
+        // goes back to the composer where it is empty, so it is
+        // not lost with the refusal.
+        if self.secret_unset() && (!text.trim().is_empty() || !files.is_empty()) {
             if self
                 .state
                 .drafts
@@ -761,7 +857,7 @@ impl Application {
             self.state.notice = Some(secret_notice());
             return vec![];
         }
-        let body = self.outgoing_body(&id, text, Vec::new());
+        let body = self.outgoing_body_wiring(&id, text, Vec::new(), wire_mentions);
         if body.len() > chat::MAX_MESSAGE_BYTES {
             self.state.notice = Some("Keep messages under 16 KB.".into());
             return vec![];
@@ -1277,5 +1373,85 @@ mod watermark_tests {
         let (_, mut heic) = staged("photo.heic", b"not an image the marker reads");
         assert!(app.xpire3_transform_file(&mut heic).is_err());
         let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
+#[cfg(test)]
+mod command_and_secret_tests {
+    use super::super::{Application, Editing};
+    use crate::application::Effect;
+    use crate::chat::OutgoingFile;
+
+    fn backend(effects: &[Effect]) -> usize {
+        effects
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Backend(_)))
+            .count()
+    }
+
+    #[test]
+    fn editing_to_a_command_is_refused_locally() {
+        let mut app = Application::default();
+        app.state.selected = Some("room".into());
+        for text in ["/secret pass:hunter2", "/secert pass:hunter2", " /mimic on"] {
+            app.state.edit = Some(Editing {
+                room: "room".into(),
+                item: "d:1".into(),
+                text: text.into(),
+                original: "hello".into(),
+            });
+            let effects = app.save_edit();
+            assert_eq!(backend(&effects), 0, "{text:?} reached the backend");
+            assert!(app.state.edit.is_some(), "the edit stays open to fix");
+            assert!(
+                app.state.notice.as_deref().unwrap().contains("not saved"),
+                "{text:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn secret_without_passphrase_refuses_files_and_voice() {
+        let mut app = Application::default();
+        app.state.selected = Some("room".into());
+        app.state.xpire2.secret_messages = true;
+        // Attachment-only: no text, one file, refused at the
+        // last gate and the file does not go out.
+        let file = OutgoingFile {
+            path: "file.png".into(),
+            name: "file.png".into(),
+            spoiler: false,
+        };
+        let effects = app.send_composed("room".into(), String::new(), None, vec![file]);
+        assert_eq!(backend(&effects), 0);
+        assert!(
+            app.state
+                .notice
+                .as_deref()
+                .unwrap()
+                .contains("no passphrase")
+        );
+        // Voice recording refuses to start, and a recording made
+        // before the switch went on refuses to send.
+        let effects = app.start_voice_recording();
+        assert_eq!(backend(&effects), 0);
+        assert!(app.state.voice_recording.is_none());
+        app.state.voice_recording = Some(super::super::VoiceRecording {
+            room: "room".into(),
+            ..Default::default()
+        });
+        let effects = app.send_voice_recording();
+        assert_eq!(backend(&effects), 0);
+        assert!(
+            app.state
+                .voice_recording
+                .as_ref()
+                .is_some_and(|recording| !recording.sending),
+            "the recording stays, unsent"
+        );
+        // With a passphrase set the gate lifts for the file send
+        // path's secret check (the send itself needs a room).
+        app.state.xpire2.secret_passphrase = "hunter2".into();
+        assert!(!app.secret_unset());
     }
 }

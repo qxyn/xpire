@@ -119,9 +119,15 @@ never shows typing and is never kept as a draft; the notice strip
 answers. A name still being typed (`/secre` on its way to
 `/secret`) is kept local the same way, and becoming a command
 clears whatever typing and saved draft the text before it left
-behind, as running one does. An unknown bare `/foo` is left to
-apps' and plugins' commands, and an unknown `/x foo` is an error
-notice, never posted.
+behind, as running one does. A near miss of a defined name — a
+close typo, punctuation after it, a leading space, `//name`,
+`/ name`, `@silent /name` — is kept local the same way and
+answers with an error notice: only the exact form runs, and a
+typo'd `/secret pass:…` is never posted. An unknown bare `/foo`
+is left to apps' and plugins' commands, and an unknown `/x foo`
+is an error notice, never posted. Running a command also clears
+the room's staged reply and files, so neither attaches to the
+next message.
 A bare command only reports; switches take an explicit value
 (`/mimic toggle:on`), and only `/risk on|off` touches the
 account-risk master. What a command changes in the core comes back

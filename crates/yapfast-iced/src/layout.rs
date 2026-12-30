@@ -448,6 +448,14 @@ pub struct Xpire2Prefs {
     pub quest_completions: usize,
     #[serde(default)]
     pub quest_window_start_ms: u64,
+    #[serde(default)]
+    pub quest_skip_until: Vec<(String, u64)>,
+    #[serde(default)]
+    pub quest_blocked_until_ms: u64,
+    #[serde(default)]
+    pub quest_last_fetch_ms: u64,
+    #[serde(default)]
+    pub badge_rest_until_ms: u64,
     pub follow_user: String,
     pub watermark_text: String,
     pub ping_url: String,
@@ -551,6 +559,10 @@ impl Xpire2Prefs {
             quest_capped: false,
             quest_completions: 0,
             quest_window_start_ms: 0,
+            quest_skip_until: Vec::new(),
+            quest_blocked_until_ms: 0,
+            quest_last_fetch_ms: 0,
+            badge_rest_until_ms: 0,
             follow_user: core.follow_user.clone(),
             watermark_text: core.watermark_text.clone(),
             ping_url: core.ping_url.clone(),
@@ -573,6 +585,10 @@ impl Xpire2Prefs {
             self.quest_capped,
             self.quest_completions,
             self.quest_window_start_ms,
+            std::mem::take(&mut self.quest_skip_until),
+            self.quest_blocked_until_ms,
+            self.quest_last_fetch_ms,
+            self.badge_rest_until_ms,
         );
         *self = Self::from_core(core);
         self.custom_activity_text = text;
@@ -582,6 +598,10 @@ impl Xpire2Prefs {
             self.quest_capped,
             self.quest_completions,
             self.quest_window_start_ms,
+            self.quest_skip_until,
+            self.quest_blocked_until_ms,
+            self.quest_last_fetch_ms,
+            self.badge_rest_until_ms,
         ) = quest_rest;
     }
 
@@ -593,6 +613,10 @@ impl Xpire2Prefs {
             capped: self.quest_capped,
             completions: self.quest_completions,
             window_start_ms: self.quest_window_start_ms,
+            skip_until: self.quest_skip_until.clone(),
+            blocked_until_ms: self.quest_blocked_until_ms,
+            last_fetch_ms: self.quest_last_fetch_ms,
+            badge_rest_until_ms: self.badge_rest_until_ms,
         }
     }
 
@@ -602,6 +626,10 @@ impl Xpire2Prefs {
         self.quest_capped = rest.capped;
         self.quest_completions = rest.completions;
         self.quest_window_start_ms = rest.window_start_ms;
+        self.quest_skip_until = rest.skip_until;
+        self.quest_blocked_until_ms = rest.blocked_until_ms;
+        self.quest_last_fetch_ms = rest.last_fetch_ms;
+        self.badge_rest_until_ms = rest.badge_rest_until_ms;
     }
 }
 

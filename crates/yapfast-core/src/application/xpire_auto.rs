@@ -14,17 +14,24 @@
 //! follows every quest that ends, however it ends, before the next
 //! one may start; turning the switch off and on clears neither the
 //! rest nor the completion count, and both are kept across a
-//! restart. Three completions in six hours rest for six hours.
-//! Achievement quests are dropped at discovery and never
-//! queued: their in-activity reporting is not verified well enough to
-//! automate. Rewards are never claimed here; the status line says to
-//! claim in Discord.
+//! restart. Switching off mid-quest ends it with a failure-length
+//! rest and a per-quest skip, and a quest that is running keeps a
+//! provisional rest written back as it goes, so a restart mid-quest
+//! rests instead of restarting with no gap. Discovery fetches are
+//! paced however often the switch is flipped. Three completions in
+//! six hours rest for six hours. Achievement quests are dropped at
+//! discovery and never queued: their in-activity reporting is not
+//! verified well enough to automate. Rewards are never claimed
+//! here; the status line says to claim in Discord.
 //!
 //! Badges rotate one detectable game at a time, reporting it the way
 //! the desktop client reports a running game, then rest between games.
-//! Only live rotation: no backdated play time is ever reported. The
-//! games list itself is downloaded without the account token; see the
-//! Discord side.
+//! The rest between games survives the switch being flipped, and the
+//! first game after the window opens waits one out too, since a game
+//! left showing by a previous run is not kept anywhere. Only live
+//! rotation: no backdated play time is ever reported. The games list
+//! itself is downloaded without the account token; see the Discord
+//! side.
 
 use std::collections::{HashMap, HashSet};
 
@@ -38,6 +45,9 @@ const SECOND: u64 = 1_000;
 const MINUTE: u64 = 60 * SECOND;
 /// How often the quest list is asked for again.
 const REFETCH: u64 = 30 * MINUTE;
+/// The least time between two discovery fetches, however the switch
+/// is flipped: turning quests off and on must not spam discovery.
+const FETCH_MIN_INTERVAL: u64 = 5 * MINUTE;
 /// A quest that just completed, or failed to run, rests this long
 /// before it itself could be picked again.
 const DONE_REST: u64 = 10 * MINUTE;
@@ -200,6 +210,9 @@ pub struct Auto {
     queue: Vec<Quest>,
     current: Option<Quest>,
     next_fetch_ms: u64,
+    /// When the last discovery fetch went out, for the pacing floor
+    /// between fetches. Not kept across a restart; the rest is.
+    last_fetch_ms: u64,
     /// The global rest: no quest starts before this, however the last
     /// one ended. Toggling the switch does not clear it.
     quest_rest_until_ms: u64,
@@ -230,7 +243,13 @@ pub struct Auto {
     badge_list_note: String,
     played: HashSet<String>,
     badge: Option<BadgeRun>,
+    /// No game opens before this: the rest after a close, kept
+    /// through the switch being flipped off and on.
     badge_next_ms: u64,
+    /// The games list is not asked for again before this, after a
+    /// failed fetch. Separate from the rest between games, so the
+    /// list can load while that rest runs.
+    badge_games_next_ms: u64,
     badge_was_on: bool,
 }
 
@@ -245,6 +264,7 @@ impl Default for Auto {
             queue: Vec::new(),
             current: None,
             next_fetch_ms: 0,
+            last_fetch_ms: 0,
             quest_rest_until_ms: 0,
             quest_capped: false,
             quest_completions: 0,
@@ -263,6 +283,7 @@ impl Default for Auto {
             played: HashSet::new(),
             badge: None,
             badge_next_ms: 0,
+            badge_games_next_ms: 0,
             badge_was_on: false,
         }
     }
@@ -343,6 +364,28 @@ impl Auto {
         }
     }
 
+    /// Keeps a provisional global rest written back while a quest
+    /// runs, refreshed as progress lands, so a restart mid-quest
+    /// rests for most of a failure-length rest instead of starting
+    /// again with no gap. The rest a quest ends with is at least as
+    /// long, so this never shortens anything; it is refreshed at
+    /// most about once a minute to bound the write-backs.
+    fn quest_running_rest(&mut self, now: u64) {
+        if !self.quest_capped && self.quest_rest_until_ms < now + FAIL_REST.0 - MINUTE {
+            self.quest_rest_until_ms = now + FAIL_REST.0;
+            self.quest_rest_dirty = true;
+        }
+    }
+
+    /// Records a per-quest skip, never shortening one already set.
+    fn quest_skip(&mut self, id: &str, until_ms: u64) {
+        let skip = self.skip_until.entry(id.to_owned()).or_insert(0);
+        if until_ms > *skip {
+            *skip = until_ms;
+            self.quest_rest_dirty = true;
+        }
+    }
+
     /// Whether `quest` may start now, apart from the global rest.
     fn ready(&self, quest: &Quest, now: u64) -> bool {
         quest.expires_ms > now + MINUTE
@@ -396,20 +439,44 @@ impl Application {
     /// The rest as it stands, for the window to keep.
     fn quest_rest(&self) -> QuestRestState {
         let auto = &self.state.xpire_auto;
+        let now = crate::clock::now_ms();
         QuestRestState {
             rest_until_ms: auto.quest_rest_until_ms,
             capped: auto.quest_capped,
             completions: auto.quest_completions,
             window_start_ms: auto.quest_window_start_ms,
+            skip_until: auto
+                .skip_until
+                .iter()
+                .filter(|(_, until)| **until > now)
+                .map(|(id, until)| (id.clone(), *until))
+                .collect(),
+            blocked_until_ms: auto.blocked_until_ms,
+            last_fetch_ms: auto.last_fetch_ms,
+            badge_rest_until_ms: auto.badge_next_ms,
         }
     }
 
     /// The rest a previous run kept, taken in as the window opens:
     /// clamped to something sane, and already-expired cap rests
-    /// and windows reset the count they were holding.
+    /// and windows reset the count they were holding. Whether a
+    /// badge game was left showing is not kept, so the first game
+    /// waits out one rest between games from the window opening.
     pub(super) fn xpire_quest_rest(&mut self, kept: QuestRestState) {
         let now = crate::clock::now_ms();
         let auto = &mut self.state.xpire_auto;
+        auto.badge_next_ms = auto
+            .badge_next_ms
+            .max(now + BADGE_GAP)
+            .max(kept.badge_rest_until_ms.min(now + 24 * 60 * MINUTE));
+        auto.skip_until = kept
+            .skip_until
+            .into_iter()
+            .filter(|(id, until)| !id.is_empty() && *until > now)
+            .map(|(id, until)| (id, until.min(now + 7 * 24 * 60 * MINUTE)))
+            .collect();
+        auto.blocked_until_ms = kept.blocked_until_ms.min(now + 7 * 24 * 60 * MINUTE);
+        auto.last_fetch_ms = kept.last_fetch_ms.min(now);
         auto.quest_rest_until_ms = kept.rest_until_ms.min(now + 24 * 60 * MINUTE);
         auto.quest_capped = kept.capped;
         auto.quest_completions = kept.completions.min(QUEST_CAP);
@@ -454,15 +521,25 @@ impl Application {
         }
         let auto = &mut self.state.xpire_auto;
         if quest_on && !auto.quest_was_on {
-            auto.next_fetch_ms = 0;
+            // Discovery may run again once the pacing floor since
+            // the last fetch has passed, and no sooner however
+            // often the switch is flipped. Neither the global rest
+            // nor the completion count is cleared: toggling the
+            // switch must not chain straight into the next quest
+            // or dodge the cap.
+            auto.next_fetch_ms = auto.last_fetch_ms + FETCH_MIN_INTERVAL;
             auto.quest_notice.clear();
-            // Neither the global rest nor the completion count is
-            // cleared: toggling the switch must not chain straight
-            // into the next quest or dodge the cap.
         }
         if badge_on && !auto.badge_was_on {
-            auto.badge_next_ms = 0;
-            auto.badge_status = "Looking for games.".into();
+            // The rest between games is not cleared either: a game
+            // that just closed keeps its gap through the flip.
+            auto.badge_status = if !auto.games_ready && auto.badge_games_next_ms > now {
+                "Trying the games list again later.".into()
+            } else if auto.games_ready && auto.badge_next_ms > now {
+                format!("Resting between games.{}", auto.badge_note())
+            } else {
+                "Looking for games.".into()
+            };
         }
         if !quest_on && auto.quest_was_on {
             auto.quest_fetching = false;
@@ -507,6 +584,7 @@ impl Application {
             {
                 auto.badge = None;
                 auto.badge_next_ms = now + BADGE_GAP;
+                auto.quest_rest_dirty = true;
             }
             if auto.current.is_none() && quest_on {
                 auto.next_fetch_ms = now + OFFLINE_REST;
@@ -516,7 +594,7 @@ impl Application {
                 badge.next_activity_ms = badge.next_activity_ms.max(now + MINUTE);
             }
             if auto.badge.is_none() && badge_on && !auto.games_ready {
-                auto.badge_next_ms = now + OFFLINE_REST;
+                auto.badge_games_next_ms = now + OFFLINE_REST;
             }
         }
         if !quest_on && let Some(effect) = self.quest_stop(now) {
@@ -603,12 +681,20 @@ impl Application {
         };
     }
 
-    /// Stops quest work because its switch went off. A play or
-    /// activity quest that has heartbeated owes a terminal heartbeat.
+    /// Stops quest work because its switch went off. A quest cut
+    /// off mid-run ends like a failure: a failure-length global
+    /// rest and a per-quest skip, both kept through the switch
+    /// being flipped back on, and the rest written back so a
+    /// restart keeps it too. A play or activity quest that has
+    /// heartbeated owes a terminal heartbeat.
     fn quest_stop(&mut self, now: u64) -> Option<Effect> {
         let auto = &mut self.state.xpire_auto;
         auto.queue.clear();
         let quest = auto.current.take()?;
+        auto.quest_skip(&quest.id, now + RUN_FAIL_REST);
+        let rest = auto.jitter(now, FAIL_REST.0, FAIL_REST.1);
+        auto.quest_rest_until_ms = auto.quest_rest_until_ms.max(now + rest);
+        auto.quest_rest_dirty = true;
         auto.quest_status = "Off.".into();
         if quest.kind.terminal() && quest.beats > 0 {
             let path = format!("/quests/{}/heartbeat", quest.id);
@@ -624,24 +710,33 @@ impl Application {
         None
     }
 
+    /// A discovery fetch, when one is due and the pacing floor
+    /// since the last fetch has passed.
+    fn quest_fetch(&mut self, now: u64) -> Option<Effect> {
+        let auto = &mut self.state.xpire_auto;
+        if now < auto.next_fetch_ms || now < auto.last_fetch_ms + FETCH_MIN_INTERVAL {
+            return None;
+        }
+        auto.quest_fetching = true;
+        auto.last_fetch_ms = now;
+        auto.quest_rest_dirty = true;
+        Some(auto.request(
+            now,
+            Pending::Fetch,
+            "GET",
+            "/quests/@me".into(),
+            None,
+            false,
+        ))
+    }
+
     fn quest_step(&mut self, now: u64) -> Option<Effect> {
         let auto = &mut self.state.xpire_auto;
         if auto.current.is_none() {
             if auto.quest_rest_until_ms > now {
                 // Resting between quests: no quest starts, but a
                 // discovery fetch may still update the queue.
-                if now >= auto.next_fetch_ms {
-                    auto.quest_fetching = true;
-                    return Some(auto.request(
-                        now,
-                        Pending::Fetch,
-                        "GET",
-                        "/quests/@me".into(),
-                        None,
-                        false,
-                    ));
-                }
-                return None;
+                return self.quest_fetch(now);
             }
             // Enrolled quests ready to run go before unenrolled
             // ones, soonest to expire first within each group, so
@@ -675,21 +770,9 @@ impl Application {
                     };
                     auto.quest_notice.clear();
                     auto.current = Some(quest);
+                    auto.quest_running_rest(now);
                 }
-                None => {
-                    if now >= auto.next_fetch_ms {
-                        auto.quest_fetching = true;
-                        return Some(auto.request(
-                            now,
-                            Pending::Fetch,
-                            "GET",
-                            "/quests/@me".into(),
-                            None,
-                            false,
-                        ));
-                    }
-                    return None;
-                }
+                None => return self.quest_fetch(now),
             }
         }
         let quest = auto.current.as_mut()?;
@@ -767,7 +850,7 @@ impl Application {
     fn quest_done(&mut self, now: u64, skip_rest: u64, rest: QuestRest, status: String) {
         let auto = &mut self.state.xpire_auto;
         if let Some(quest) = auto.current.take() {
-            auto.skip_until.insert(quest.id, now + skip_rest);
+            auto.quest_skip(&quest.id, now + skip_rest);
         }
         let (global, capped) = match rest {
             // The count stands through the cap rest; its ending
@@ -853,12 +936,22 @@ impl Application {
     fn badge_step(&mut self, now: u64) -> Option<Effect> {
         let auto = &mut self.state.xpire_auto;
         if auto.badge.is_none() {
-            if now < auto.badge_next_ms {
-                return None;
-            }
             if !auto.games_ready {
+                if now < auto.badge_games_next_ms {
+                    return None;
+                }
                 auto.badge_status = "Looking for games.".into();
                 return Some(auto.send(now, Pending::Games, XpireAutoStep::Games));
+            }
+            if now < auto.badge_next_ms {
+                // A failure status stands through the gap; only a
+                // looking or resting line becomes the rest line.
+                if auto.badge_status.starts_with("Looking")
+                    || auto.badge_status.starts_with("Resting")
+                {
+                    auto.badge_status = format!("Resting between games.{}", auto.badge_note());
+                }
+                return None;
             }
             let fresh: Vec<usize> = auto
                 .games
@@ -939,12 +1032,16 @@ impl Application {
     ) -> Vec<Effect> {
         let now = crate::clock::now_ms();
         let auto = &mut self.state.xpire_auto;
-        let Some((expected, pending, _)) = auto.in_flight.take() else {
+        // The seq is checked before the in-flight slot is taken:
+        // a late or duplicate answer must not consume a newer
+        // step that is still out.
+        let Some((expected, pending, _)) = auto.in_flight else {
             return Vec::new();
         };
         if expected != seq {
             return Vec::new();
         }
+        auto.in_flight = None;
         let answer = result.ok();
         let body: Value = answer
             .as_ref()
@@ -963,6 +1060,7 @@ impl Application {
                     (true, Some(found)) => {
                         let auto = &mut self.state.xpire_auto;
                         auto.blocked_until_ms = found.blocked_until_ms;
+                        auto.quest_rest_dirty = true;
                         auto.claimable = found.claimable;
                         auto.queue = found.quests;
                         auto.next_fetch_ms = now + REFETCH + auto.jitter(now, 0, 5 * MINUTE);
@@ -993,7 +1091,15 @@ impl Application {
             }
             Pending::Enroll => {
                 if ok {
+                    if !self.quest_on() {
+                        // Accepted after the switch went off: the
+                        // tick stops the quest where it is, with
+                        // the failure-length rest and skip that
+                        // stopping mid-quest carries.
+                        return self.xpire_auto_tick(now);
+                    }
                     let auto = &mut self.state.xpire_auto;
+                    auto.quest_running_rest(now);
                     // Accepting and the first heartbeat are not in
                     // the same breath: video reports wait seconds,
                     // play and activity heartbeats half a minute to
@@ -1022,16 +1128,27 @@ impl Application {
                     }
                     return self.xpire_auto_tick(now);
                 }
-                // Switched off while the enroll was out: the quest
-                // is already gone, and its refusal sets no rest
-                // and writes no status over "Off.".
-                if !self.quest_on() || self.state.xpire_auto.current.is_none() {
-                    return self.xpire_auto_tick(now);
-                }
                 let rest = match status {
                     Some(_) => retry.unwrap_or(0).max(ENROLL_FAIL_REST),
                     None => OFFLINE_REST,
                 };
+                // Switched off while the enroll was out: the
+                // refusal still records its rest and per-quest
+                // skip, so flipping back on cannot retry inside
+                // Discord's retry_after, but it writes no status
+                // over "Off.". The tick then stops the quest,
+                // which can only lengthen what is recorded here.
+                if !self.quest_on() || self.state.xpire_auto.current.is_none() {
+                    if let Some(quest) = &self.state.xpire_auto.current {
+                        let id = quest.id.clone();
+                        let auto = &mut self.state.xpire_auto;
+                        auto.quest_skip(&id, now + rest);
+                        let global = retry.unwrap_or(0).max(REFUSED_REST);
+                        auto.quest_rest_until_ms = auto.quest_rest_until_ms.max(now + global);
+                        auto.quest_rest_dirty = true;
+                    }
+                    return self.xpire_auto_tick(now);
+                }
                 let name = self.current_quest_name();
                 self.quest_done(
                     now,
@@ -1078,6 +1195,7 @@ impl Application {
                     return self.xpire_auto_tick(now);
                 }
                 let auto = &mut self.state.xpire_auto;
+                auto.quest_running_rest(now);
                 let video_wait = auto.jitter(now, 6 * SECOND, 8 * SECOND);
                 if let Some(quest) = &mut auto.current {
                     if let Some(progress) = progress_value(&body, &quest.task) {
@@ -1142,14 +1260,15 @@ impl Application {
                 if games.len() >= 20 {
                     auto.games = games;
                     auto.games_ready = true;
-                    auto.badge_next_ms = now;
+                    // The rest between games stands: loading the
+                    // list does not open a game inside the gap.
                     auto.badge_list_note = if body["cached"].as_bool() == Some(true) {
                         "Using the cached games list.".into()
                     } else {
                         String::new()
                     };
                 } else {
-                    auto.badge_next_ms = now + RUN_FAIL_REST;
+                    auto.badge_games_next_ms = now + RUN_FAIL_REST;
                     auto.badge_list_note.clear();
                     // Say which way it failed: no answer at all, an
                     // HTTP refusal, or a list that couldn't be used.
@@ -1203,20 +1322,74 @@ impl Application {
                 }
                 Vec::new()
             }
-            Pending::ActivityOpen | Pending::ActivityBeat => {
-                let auto = &mut self.state.xpire_auto;
-                let note = auto.badge_note();
-                if let Some(badge) = &mut auto.badge {
-                    if ok && let Some(token) = body["token"].as_str() {
-                        badge.activity_token = Some(token.to_owned());
+            Pending::ActivityOpen => {
+                let stage = self
+                    .state
+                    .xpire_auto
+                    .badge
+                    .as_ref()
+                    .map(|badge| badge.stop_stage);
+                match stage {
+                    // Already closing: the tick carries the close
+                    // on, and nothing claims the game is showing.
+                    Some(1..) | None => self.xpire_auto_tick(now),
+                    Some(_) if !ok => {
+                        let on = self.badge_on();
+                        self.badge_abort(now, "Discord didn't take the game report. Resting.");
+                        if !on {
+                            self.state.xpire_auto.badge_status = "Off.".into();
+                        }
+                        self.xpire_auto_tick(now)
                     }
-                    badge.last_activity_ms = now;
-                    badge.next_activity_ms = now + BADGE_ACTIVITY;
-                    if badge.stop_stage == 0 {
-                        auto.badge_status = format!("Showing {}.{}", badge.game.name, note);
+                    Some(_) => {
+                        let auto = &mut self.state.xpire_auto;
+                        let note = auto.badge_note();
+                        if let Some(badge) = &mut auto.badge {
+                            if let Some(token) = body["token"].as_str() {
+                                badge.activity_token = Some(token.to_owned());
+                            }
+                            badge.last_activity_ms = now;
+                            badge.next_activity_ms = now + BADGE_ACTIVITY;
+                            auto.badge_status = format!("Showing {}.{}", badge.game.name, note);
+                        }
+                        self.xpire_auto_tick(now)
                     }
                 }
-                self.xpire_auto_tick(now)
+            }
+            Pending::ActivityBeat => {
+                let stage = self
+                    .state
+                    .xpire_auto
+                    .badge
+                    .as_ref()
+                    .map(|badge| badge.stop_stage);
+                match stage {
+                    Some(1..) | None => self.xpire_auto_tick(now),
+                    Some(_) if !ok => {
+                        // A failed report ends the showing rather
+                        // than claiming it: close the game out and
+                        // rest before the next one.
+                        let auto = &mut self.state.xpire_auto;
+                        if let Some(badge) = &mut auto.badge {
+                            badge.stop_stage = 1;
+                        }
+                        auto.badge_status = "Discord stopped taking game reports. Resting.".into();
+                        self.xpire_auto_tick(now)
+                    }
+                    Some(_) => {
+                        let auto = &mut self.state.xpire_auto;
+                        let note = auto.badge_note();
+                        if let Some(badge) = &mut auto.badge {
+                            if let Some(token) = body["token"].as_str() {
+                                badge.activity_token = Some(token.to_owned());
+                            }
+                            badge.last_activity_ms = now;
+                            badge.next_activity_ms = now + BADGE_ACTIVITY;
+                            auto.badge_status = format!("Showing {}.{}", badge.game.name, note);
+                        }
+                        self.xpire_auto_tick(now)
+                    }
+                }
             }
             Pending::ScienceBeat => {
                 let auto = &mut self.state.xpire_auto;
@@ -1252,6 +1425,7 @@ impl Application {
                 auto.badge = None;
                 let gap = BADGE_GAP * auto.jitter(now, 500, 1500) / 1000;
                 auto.badge_next_ms = now + gap;
+                auto.quest_rest_dirty = true;
                 if badge_on {
                     auto.badge_status = format!("Resting between games.{}", auto.badge_note());
                 }
@@ -1273,6 +1447,7 @@ impl Application {
         let auto = &mut self.state.xpire_auto;
         auto.badge = None;
         auto.badge_next_ms = now + BADGE_GAP;
+        auto.quest_rest_dirty = true;
         auto.badge_status = status.into();
     }
 }
@@ -1663,7 +1838,11 @@ mod tests {
         app.state.xpire2.risk_master = true;
         app.state.xpire2.risk_quest_auto = true;
         let now = crate::clock::now_ms();
-        assert_eq!(app.xpire_auto_tick(now).len(), 1, "discovery goes out");
+        assert_eq!(
+            backend_effects(&app.xpire_auto_tick(now)),
+            1,
+            "discovery goes out"
+        );
         let seq = app.state.xpire_auto.seq;
         let effects = app.xpire_auto_answer(
             seq,
@@ -1682,9 +1861,18 @@ mod tests {
     /// The quest rest an effect hands the window to keep, if any.
     fn kept_rest(effects: &[Effect]) -> Option<QuestRestState> {
         effects.iter().find_map(|effect| match effect {
-            Effect::XpireSettings(changed) => changed.quest_rest,
+            Effect::XpireSettings(changed) => changed.quest_rest.clone(),
             _ => None,
         })
+    }
+
+    /// How many effects go to the backend, as opposed to the rest
+    /// write-back a running quest keeps current.
+    fn backend_effects(effects: &[Effect]) -> usize {
+        effects
+            .iter()
+            .filter(|effect| matches!(effect, Effect::Backend(_)))
+            .count()
     }
 
     fn answer(app: &mut Application, status: u16, body: Value) -> Vec<Effect> {
@@ -1871,7 +2059,7 @@ mod tests {
             app.state.xpire_auto.badge_status
         );
         // An HTTP refusal, with its code.
-        app.state.xpire_auto.badge_next_ms = 0;
+        app.state.xpire_auto.badge_games_next_ms = 0;
         assert_eq!(app.xpire_auto_tick(now).len(), 1);
         answer(
             &mut app,
@@ -1884,7 +2072,7 @@ mod tests {
             app.state.xpire_auto.badge_status
         );
         // A list that came back but couldn't be used.
-        app.state.xpire_auto.badge_next_ms = 0;
+        app.state.xpire_auto.badge_games_next_ms = 0;
         assert_eq!(app.xpire_auto_tick(now).len(), 1);
         answer(&mut app, 200, json!({"games": [], "error": "unusable"}));
         assert!(
@@ -1896,7 +2084,7 @@ mod tests {
             app.state.xpire_auto.badge_status
         );
         // The cached list, said out loud beside the game starting.
-        app.state.xpire_auto.badge_next_ms = 0;
+        app.state.xpire_auto.badge_games_next_ms = 0;
         assert_eq!(app.xpire_auto_tick(now).len(), 1);
         let effects = answer(
             &mut app,
@@ -2002,7 +2190,7 @@ mod tests {
         app.state.xpire2.risk_quest_auto = true;
         let now = crate::clock::now_ms();
         let effects = app.xpire_auto_tick(now);
-        assert_eq!(effects.len(), 1, "discovery goes out");
+        assert_eq!(backend_effects(&effects), 1, "discovery goes out");
         let expires = "2999-01-01T00:00:00+00:00";
         let body = json!({
             "quests": [quest_json("PLAY_ON_DESKTOP", expires, Value::Null)],
@@ -2016,7 +2204,11 @@ mod tests {
                 body: body.to_string(),
             }),
         );
-        assert_eq!(effects.len(), 1, "enroll follows");
+        assert_eq!(backend_effects(&effects), 1, "enroll follows");
+        assert!(
+            kept_rest(&effects).is_some_and(|kept| kept.rest_until_ms >= now + 10 * MINUTE),
+            "a running quest keeps a provisional rest written back"
+        );
         let seq = app.state.xpire_auto.seq;
         let effects = app.xpire_auto_answer(
             seq,
@@ -2064,10 +2256,12 @@ mod tests {
         assert_eq!(quest.progress, 60);
         assert!(quest.next_ms >= quest.sent_ms + MINUTE);
         assert!(app.xpire_auto_tick(now + 30 * SECOND).is_empty());
-        // Switch off: one terminal heartbeat, then nothing.
+        // Switch off: one terminal heartbeat and the rest
+        // write-back, then nothing.
         app.state.xpire2.risk_quest_auto = false;
         let effects = app.xpire_auto_tick(now + 40 * SECOND);
-        assert_eq!(effects.len(), 1);
+        assert_eq!(backend_effects(&effects), 1);
+        assert!(kept_rest(&effects).is_some_and(|kept| kept.rest_until_ms > now));
         assert!(app.state.xpire_auto.current.is_none());
         let seq = app.state.xpire_auto.seq;
         assert!(
@@ -2162,7 +2356,7 @@ mod tests {
             }),
         );
         // Dropped at discovery: not queued, not counted, no enroll.
-        assert!(effects.is_empty());
+        assert_eq!(backend_effects(&effects), 0);
         assert!(app.state.xpire_auto.current.is_none());
         assert!(app.state.xpire_auto.queue.is_empty());
         assert_eq!(app.state.xpire_auto.claimable, 0);
@@ -2210,15 +2404,22 @@ mod tests {
         assert!(status.contains("Resting"), "{status}");
         assert!(status.contains("1 queued"), "{status}");
         assert!(status.contains("1 waiting to claim"), "{status}");
-        // A fetch during the rest updates the queue but starts nothing.
+        // A fetch during the rest updates the queue but starts
+        // nothing, once the pacing floor since the last fetch has
+        // passed.
         app.state.xpire_auto.next_fetch_ms = 0;
-        assert_eq!(app.xpire_auto_tick(now + MINUTE).len(), 1, "fetch goes out");
+        assert!(app.xpire_auto_tick(now + MINUTE).is_empty(), "fetch paced");
+        assert_eq!(
+            backend_effects(&app.xpire_auto_tick(now + FETCH_MIN_INTERVAL + MINUTE)),
+            1,
+            "fetch goes out"
+        );
         let effects = answer(
             &mut app,
             200,
             json!({"quests": [second], "quest_enrollment_blocked_until": null}),
         );
-        assert!(effects.is_empty());
+        assert_eq!(backend_effects(&effects), 0);
         assert!(app.state.xpire_auto.current.is_none());
         assert_eq!(app.state.xpire_auto.queue.len(), 1);
         // Once the rest is over, Second may start.
@@ -2236,7 +2437,7 @@ mod tests {
         let first = named_quest("1", "First", "PLAY_ON_DESKTOP", expires, Value::Null);
         let second = named_quest("2", "Second", "PLAY_ON_DESKTOP", expires, Value::Null);
         let (mut app, now, effects) = quest_app(vec![first, second]);
-        assert_eq!(effects.len(), 1, "enroll goes out");
+        assert_eq!(backend_effects(&effects), 1, "enroll goes out");
         // Discord refuses with an hour to wait: the global rest is
         // that long, before Second may start, and
         // First itself keeps its longer per-quest rest.
@@ -2309,7 +2510,11 @@ mod tests {
         // Off, then on: the rest stands and so does the count.
         app.xpire_auto_tick(now);
         app.state.xpire2.risk_quest_auto = true;
-        assert_eq!(app.xpire_auto_tick(now).len(), 1, "discovery goes out");
+        assert_eq!(
+            backend_effects(&app.xpire_auto_tick(now)),
+            1,
+            "discovery goes out"
+        );
         assert_eq!(app.state.xpire_auto.quest_rest_until_ms, rest_until);
         assert_eq!(app.state.xpire_auto.quest_completions, 2);
         let quest = named_quest(
@@ -2324,7 +2529,11 @@ mod tests {
             200,
             json!({"quests": [quest], "quest_enrollment_blocked_until": null}),
         );
-        assert!(effects.is_empty(), "the rest still blocks the start");
+        assert_eq!(
+            backend_effects(&effects),
+            0,
+            "the rest still blocks the start"
+        );
         assert!(app.state.xpire_auto.current.is_none());
         assert_eq!(app.state.xpire_auto.queue.len(), 1);
         assert_eq!(app.state.xpire_auto.quest_rest_until_ms, rest_until);
@@ -2388,6 +2597,7 @@ mod tests {
             capped: true,
             completions: 99,
             window_start_ms: now,
+            ..Default::default()
         });
         assert!(app.state.xpire_auto.quest_rest_until_ms <= now + 24 * 60 * MINUTE);
         assert_eq!(app.state.xpire_auto.quest_completions, QUEST_CAP);
@@ -2399,6 +2609,7 @@ mod tests {
             capped: true,
             completions: 3,
             window_start_ms: now - 7 * 60 * MINUTE,
+            ..Default::default()
         });
         assert_eq!(app.state.xpire_auto.quest_completions, 0);
         assert!(!app.state.xpire_auto.quest_capped);
@@ -2409,6 +2620,7 @@ mod tests {
             capped: false,
             completions: 2,
             window_start_ms: now - 7 * 60 * MINUTE,
+            ..Default::default()
         });
         assert_eq!(app.state.xpire_auto.quest_completions, 0);
         // A live window keeps its count across the restart.
@@ -2418,13 +2630,32 @@ mod tests {
             capped: false,
             completions: 2,
             window_start_ms: now - 60 * MINUTE,
+            ..Default::default()
         });
         assert_eq!(app.state.xpire_auto.quest_completions, 2);
         assert_eq!(app.state.xpire_auto.quest_rest_until_ms, now + 20 * MINUTE);
+        // Skips, the enrollment block, the discovery pacing floor
+        // and the badge rest also survive the restart, clamped.
+        let mut app = Application::default();
+        app.xpire_quest_rest(QuestRestState {
+            skip_until: vec![
+                ("1".into(), now + 6 * 60 * MINUTE),
+                ("2".into(), now - MINUTE),
+            ],
+            blocked_until_ms: now + 60 * MINUTE,
+            last_fetch_ms: now - MINUTE,
+            badge_rest_until_ms: now + 4 * MINUTE,
+            ..Default::default()
+        });
+        assert_eq!(app.state.xpire_auto.skip_until.len(), 1);
+        assert_eq!(app.state.xpire_auto.skip_until["1"], now + 6 * 60 * MINUTE);
+        assert_eq!(app.state.xpire_auto.blocked_until_ms, now + 60 * MINUTE);
+        assert_eq!(app.state.xpire_auto.last_fetch_ms, now - MINUTE);
+        assert!(app.state.xpire_auto.badge_next_ms >= now + 4 * MINUTE - SECOND);
     }
 
     #[test]
-    fn answers_after_switching_off_write_no_failure_status_or_rest() {
+    fn answers_after_switching_off_rest_without_failure_status() {
         // Badge games fetch failing after the switch went off.
         let mut app = Application::default();
         app.state.xpire2.risk_master = true;
@@ -2437,8 +2668,9 @@ mod tests {
         let seq = app.state.xpire_auto.seq;
         app.xpire_auto_answer(seq, Err("offline".into()));
         assert_eq!(app.state.xpire_auto.badge_status, "Off.");
-        // Enroll refused after the switch went off: no rest set
-        // with no current quest, status stays off.
+        // Enroll refused after the switch went off: the refusal
+        // still records its retry_after rest and per-quest skip,
+        // written back for a restart, and the status stays off.
         let quest = named_quest(
             "1",
             "First",
@@ -2447,14 +2679,388 @@ mod tests {
             Value::Null,
         );
         let (mut app, now, effects) = quest_app(vec![quest]);
-        assert_eq!(effects.len(), 1, "enroll goes out");
+        assert_eq!(backend_effects(&effects), 1, "enroll goes out");
         app.state.xpire2.risk_quest_auto = false;
         app.xpire_auto_tick(now);
         assert_eq!(app.state.xpire_auto.quest_status, "Off.");
         let effects = answer(&mut app, 429, json!({"retry_after": 3600}));
         assert!(app.state.xpire_auto.current.is_none());
-        assert!(kept_rest(&effects).is_none(), "no rest written back");
-        assert_eq!(app.state.xpire_auto.quest_rest_until_ms, 0);
+        assert!(
+            kept_rest(&effects).is_some_and(|kept| kept.rest_until_ms >= now + 59 * MINUTE),
+            "the refusal rest is written back"
+        );
+        assert!(app.state.xpire_auto.quest_rest_until_ms >= now + 59 * MINUTE);
+        assert!(app.state.xpire_auto.skip_until["1"] >= now + 6 * 60 * MINUTE - SECOND);
         assert_eq!(app.state.xpire_auto.quest_status, "Off.");
+        // Flipping back on inside the retry_after starts nothing.
+        app.state.xpire2.risk_quest_auto = true;
+        app.xpire_auto_tick(now + 31 * MINUTE);
+        assert!(app.state.xpire_auto.current.is_none());
+    }
+
+    #[test]
+    fn switching_off_mid_quest_rests_through_toggle_on() {
+        let quest = named_quest(
+            "1",
+            "First",
+            "WATCH_VIDEO",
+            "2999-01-01T00:00:00+00:00",
+            enrolled("WATCH_VIDEO", 0),
+        );
+        let (mut app, now, _) = quest_app(vec![quest.clone()]);
+        assert!(app.state.xpire_auto.current.is_some());
+        // The master switch off mid-quest: a failure-length rest
+        // and a per-quest skip, written back for a restart.
+        app.state.xpire2.risk_master = false;
+        let effects = app.xpire_auto_tick(now);
+        assert!(app.state.xpire_auto.current.is_none());
+        let rest_until = app.state.xpire_auto.quest_rest_until_ms;
+        assert!(
+            rest_until >= now + FAIL_REST.0,
+            "rest {rest_until} from {now}"
+        );
+        assert!(rest_until <= now + FAIL_REST.1);
+        assert_eq!(app.state.xpire_auto.skip_until["1"], now + RUN_FAIL_REST);
+        assert!(kept_rest(&effects).is_some_and(|kept| kept.rest_until_ms == rest_until));
+        assert_eq!(app.state.xpire_auto.quest_status, "Off.");
+        // Back on at once: no fetch inside the pacing floor, and
+        // no quest inside the rest.
+        app.state.xpire2.risk_master = true;
+        assert!(app.xpire_auto_tick(now).is_empty());
+        assert!(app.state.xpire_auto.current.is_none());
+        assert!(app.state.xpire_auto.quest_status.contains("Resting"));
+        // Discovery may update the queue during the rest, but the
+        // quest itself waits out its skip past the global rest.
+        assert_eq!(
+            backend_effects(&app.xpire_auto_tick(now + 6 * MINUTE)),
+            1,
+            "fetch"
+        );
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"quests": [quest], "quest_enrollment_blocked_until": null}),
+        );
+        assert_eq!(backend_effects(&effects), 0);
+        assert!(app.state.xpire_auto.current.is_none());
+        app.xpire_auto_tick(rest_until);
+        assert!(app.state.xpire_auto.current.is_none(), "skip still holds");
+        app.xpire_auto_tick(now + RUN_FAIL_REST);
+        assert!(
+            app.state.xpire_auto.current.is_some(),
+            "skip over, quest runs"
+        );
+    }
+
+    #[test]
+    fn enroll_accepted_after_switching_off_still_rests() {
+        let quest = named_quest(
+            "1",
+            "First",
+            "PLAY_ON_DESKTOP",
+            "2999-01-01T00:00:00+00:00",
+            Value::Null,
+        );
+        let (mut app, now, effects) = quest_app(vec![quest]);
+        assert_eq!(backend_effects(&effects), 1, "enroll goes out");
+        app.state.xpire2.risk_quest_auto = false;
+        app.xpire_auto_tick(now);
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"user_status": {"enrolled_at": "2026-12-28T00:00:00+00:00"}}),
+        );
+        assert_eq!(backend_effects(&effects), 0, "no heartbeat after off");
+        assert!(app.state.xpire_auto.current.is_none());
+        assert!(app.state.xpire_auto.quest_rest_until_ms >= now + FAIL_REST.0 - SECOND);
+        assert!(app.state.xpire_auto.skip_until["1"] >= now + RUN_FAIL_REST - SECOND);
+        assert!(kept_rest(&effects).is_some(), "rest written back");
+        assert_eq!(app.state.xpire_auto.quest_status, "Off.");
+    }
+
+    #[test]
+    fn restart_mid_quest_rests_from_the_kept_provisional_rest() {
+        let quest = named_quest(
+            "1",
+            "First",
+            "WATCH_VIDEO",
+            "2999-01-01T00:00:00+00:00",
+            enrolled("WATCH_VIDEO", 0),
+        );
+        let (app, now, effects) = quest_app(vec![quest.clone()]);
+        assert!(app.state.xpire_auto.current.is_some());
+        let kept = kept_rest(&effects).expect("provisional rest kept");
+        assert!(kept.rest_until_ms >= now + FAIL_REST.0 - SECOND);
+        // The window reopens mid-quest: discovery runs once its
+        // pacing floor has passed, and the quest does not restart
+        // inside the kept rest.
+        let mut app = Application::default();
+        app.xpire_quest_rest(kept);
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_quest_auto = true;
+        assert!(
+            app.xpire_auto_tick(now + MINUTE).is_empty(),
+            "discovery paced"
+        );
+        assert_eq!(
+            backend_effects(&app.xpire_auto_tick(now + FETCH_MIN_INTERVAL + MINUTE)),
+            1,
+            "discovery"
+        );
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"quests": [quest], "quest_enrollment_blocked_until": null}),
+        );
+        assert_eq!(backend_effects(&effects), 0);
+        assert!(app.state.xpire_auto.current.is_none());
+        assert_eq!(app.state.xpire_auto.queue.len(), 1);
+        assert!(app.state.xpire_auto.quest_status.contains("Resting"));
+    }
+
+    #[test]
+    fn discovery_fetches_are_paced_through_toggles() {
+        let (mut app, now, _) = quest_app(Vec::new());
+        app.state.xpire2.risk_quest_auto = false;
+        app.xpire_auto_tick(now);
+        app.state.xpire2.risk_quest_auto = true;
+        assert!(
+            app.xpire_auto_tick(now + MINUTE).is_empty(),
+            "no discovery spam on toggle"
+        );
+        assert_eq!(
+            backend_effects(&app.xpire_auto_tick(now + FETCH_MIN_INTERVAL + MINUTE)),
+            1,
+            "fetch once the floor has passed"
+        );
+        answer(
+            &mut app,
+            200,
+            json!({"quests": [], "quest_enrollment_blocked_until": null}),
+        );
+        app.state.xpire2.risk_quest_auto = false;
+        app.xpire_auto_tick(now + 7 * MINUTE);
+        app.state.xpire2.risk_quest_auto = true;
+        assert!(app.xpire_auto_tick(now + 7 * MINUTE).is_empty());
+    }
+
+    #[test]
+    fn a_late_answer_does_not_eat_the_next_in_flight_step() {
+        let quest = named_quest(
+            "1",
+            "First",
+            "PLAY_ON_DESKTOP",
+            "2999-01-01T00:00:00+00:00",
+            Value::Null,
+        );
+        let (mut app, _now, effects) = quest_app(vec![quest]);
+        assert_eq!(backend_effects(&effects), 1, "enroll goes out");
+        let enroll_seq = app.state.xpire_auto.seq;
+        // A late answer to discovery arrives while enroll is out:
+        // the enroll slot stands.
+        let effects = app.xpire_auto_answer(
+            enroll_seq - 1,
+            Ok(XpireAutoAnswer {
+                status: 200,
+                body: "{}".into(),
+            }),
+        );
+        assert!(effects.is_empty());
+        assert!(matches!(
+            app.state.xpire_auto.in_flight,
+            Some((seq, Pending::Enroll, _)) if seq == enroll_seq
+        ));
+        assert_eq!(
+            app.state.xpire_auto.current.as_ref().unwrap().phase,
+            Phase::Enroll
+        );
+        // The enroll answer chains the executable lookup, and a
+        // duplicate enroll answer cannot eat that slot either.
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"user_status": {"enrolled_at": "2026-12-28T00:00:00+00:00"}}),
+        );
+        assert_eq!(backend_effects(&effects), 1, "executable lookup");
+        let exe_seq = app.state.xpire_auto.seq;
+        let effects = app.xpire_auto_answer(
+            enroll_seq,
+            Ok(XpireAutoAnswer {
+                status: 200,
+                body: "{}".into(),
+            }),
+        );
+        assert!(effects.is_empty());
+        assert!(matches!(
+            app.state.xpire_auto.in_flight,
+            Some((seq, Pending::Exe, _)) if seq == exe_seq
+        ));
+        let effects = answer(
+            &mut app,
+            200,
+            json!([{"executables": [{"name": "game/game.exe", "os": "win32"}]}]),
+        );
+        assert!(effects.is_empty(), "waiting for the first heartbeat");
+        assert_eq!(
+            app.state.xpire_auto.current.as_ref().unwrap().phase,
+            Phase::Run
+        );
+    }
+
+    /// Badges on, games list loaded, a game opening: the activity
+    /// open is the step out.
+    fn badge_opening() -> (Application, u64) {
+        let mut app = Application::default();
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_badge_auto = true;
+        let now = crate::clock::now_ms();
+        assert_eq!(app.xpire_auto_tick(now).len(), 1, "games list goes out");
+        let effects = answer(&mut app, 200, Value::Array(games_json(30)));
+        assert_eq!(effects.len(), 1, "a game starts opening");
+        let effects = answer(&mut app, 204, Value::Null);
+        assert_eq!(effects.len(), 1, "activity open follows");
+        (app, now)
+    }
+
+    /// Badges on with a game showing.
+    fn badge_showing() -> (Application, u64) {
+        let (mut app, now) = badge_opening();
+        answer(&mut app, 200, json!({"token": "chained"}));
+        assert!(app.state.xpire_auto.badge_status.starts_with("Showing"));
+        (app, now)
+    }
+
+    #[test]
+    fn badge_gap_survives_toggling_off_and_on() {
+        let (mut app, now) = badge_showing();
+        let shown = app.state.xpire_auto.badge.as_ref().unwrap().game.id.clone();
+        app.state.xpire2.risk_badge_auto = false;
+        assert_eq!(
+            app.xpire_auto_tick(now + MINUTE).len(),
+            1,
+            "final heartbeat"
+        );
+        assert_eq!(answer(&mut app, 204, Value::Null).len(), 1, "close follows");
+        answer(&mut app, 200, json!({}));
+        assert!(app.state.xpire_auto.badge.is_none());
+        let next_ms = app.state.xpire_auto.badge_next_ms;
+        assert!(next_ms > now + MINUTE, "gap after the close");
+        assert_eq!(app.state.xpire_auto.badge_status, "Off.");
+        // Off and on inside the gap, twice: no game opens early.
+        for _ in 0..2 {
+            app.state.xpire2.risk_badge_auto = true;
+            assert!(app.xpire_auto_tick(now + MINUTE).is_empty());
+            assert!(app.state.xpire_auto.badge.is_none());
+            assert!(
+                app.state
+                    .xpire_auto
+                    .badge_status
+                    .contains("Resting between games"),
+                "{}",
+                app.state.xpire_auto.badge_status
+            );
+            app.state.xpire2.risk_badge_auto = false;
+            app.xpire_auto_tick(now + MINUTE);
+        }
+        app.state.xpire2.risk_badge_auto = true;
+        assert_eq!(
+            app.xpire_auto_tick(next_ms).len(),
+            1,
+            "next game after the gap"
+        );
+        let badge = app.state.xpire_auto.badge.as_ref().unwrap();
+        assert_ne!(badge.game.id, shown);
+    }
+
+    #[test]
+    fn first_badge_game_waits_out_a_gap_after_opening() {
+        let mut app = Application::default();
+        app.xpire_quest_rest(QuestRestState::default());
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_badge_auto = true;
+        let now = crate::clock::now_ms();
+        assert_eq!(app.xpire_auto_tick(now).len(), 1, "games list goes out");
+        let effects = answer(&mut app, 200, Value::Array(games_json(30)));
+        assert!(effects.is_empty(), "no game inside the opening gap");
+        assert!(app.state.xpire_auto.badge.is_none());
+        assert!(
+            app.state
+                .xpire_auto
+                .badge_status
+                .contains("Resting between games"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        let next_ms = app.state.xpire_auto.badge_next_ms;
+        assert!(next_ms >= now + BADGE_GAP - SECOND);
+        assert_eq!(app.xpire_auto_tick(next_ms).len(), 1, "game after the gap");
+        assert!(app.state.xpire_auto.badge.is_some());
+    }
+
+    #[test]
+    fn activity_open_failure_does_not_report_showing() {
+        let (mut app, now) = badge_opening();
+        answer(&mut app, 500, json!({}));
+        assert!(
+            !app.state.xpire_auto.badge_status.starts_with("Showing"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        assert!(
+            app.state
+                .xpire_auto
+                .badge_status
+                .contains("didn't take the game report"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        assert!(app.state.xpire_auto.badge.is_none());
+        assert!(app.state.xpire_auto.badge_next_ms >= now + BADGE_GAP - SECOND);
+        assert!(app.xpire_auto_tick(now + MINUTE).is_empty(), "gap holds");
+        assert!(app.state.xpire_auto.badge.is_none());
+    }
+
+    #[test]
+    fn activity_beat_failure_closes_instead_of_showing() {
+        let (mut app, now) = badge_showing();
+        let badge = app.state.xpire_auto.badge.as_mut().unwrap();
+        badge.next_science_ms = now + 60 * MINUTE;
+        badge.next_activity_ms = now;
+        badge.ends_ms = now + 60 * MINUTE;
+        assert_eq!(app.xpire_auto_tick(now + MINUTE).len(), 1, "activity beat");
+        let effects = answer(&mut app, 500, json!({}));
+        assert!(
+            !app.state.xpire_auto.badge_status.starts_with("Showing"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        assert!(
+            app.state
+                .xpire_auto
+                .badge_status
+                .contains("stopped taking game reports"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        assert_eq!(
+            backend_effects(&effects),
+            1,
+            "final heartbeat closes it out"
+        );
+        assert_eq!(answer(&mut app, 204, Value::Null).len(), 1, "close follows");
+        answer(&mut app, 200, json!({}));
+        assert!(app.state.xpire_auto.badge.is_none());
+        assert!(
+            app.state.xpire_auto.badge_next_ms > now + MINUTE,
+            "gap after close"
+        );
+        assert!(
+            app.state
+                .xpire_auto
+                .badge_status
+                .contains("Resting between games"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
     }
 }

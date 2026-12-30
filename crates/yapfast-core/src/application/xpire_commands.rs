@@ -11,7 +11,11 @@
 //! An unknown bare `/foo` is not xpire's: it is left to apps' and
 //! plugins' commands, and to being sent as text where none claims
 //! it. An unknown `/x foo` is an error notice and is never posted:
-//! the namespace fails closed.
+//! the namespace fails closed. So does a near miss of a defined
+//! name — a close typo, a punctuation variant, a leading space,
+//! `//name`, `/ name`, `@silent /name` — because a typo'd
+//! `/secret pass:…` posted as text would give the passphrase away.
+//! Only the exact form runs; a near miss is a local error.
 
 use super::*;
 
@@ -54,6 +58,11 @@ pub enum Parsed {
     Known { name: &'static str, args: String },
     /// `/x` with a name xpire doesn't define. Never posted.
     UnknownX(String),
+    /// Close to a defined name but not its exact form: a typo, a
+    /// punctuation variant, or a defined name behind leading
+    /// whitespace, extra slashes, or `@silent`. Never posted and
+    /// never run; the notice names the command it looks like.
+    NearMiss { typed: String, name: &'static str },
     /// Not xpire's: an unknown bare `/foo`, or ordinary text.
     NotCommand,
 }
@@ -83,7 +92,17 @@ fn split_slash(text: &str) -> Option<(String, String)> {
 }
 
 pub fn parse_command(text: &str) -> Parsed {
-    let Some((name, rest)) = split_slash(text.trim_end()) else {
+    let text = text.trim_end();
+    match parse_exact(text) {
+        Parsed::NotCommand => near_miss(text).unwrap_or(Parsed::NotCommand),
+        parsed => parsed,
+    }
+}
+
+/// The exact forms only: `/name`, `/x name`, `/xpire name`, at the
+/// very start of the draft.
+fn parse_exact(text: &str) -> Parsed {
+    let Some((name, rest)) = split_slash(text) else {
         return Parsed::NotCommand;
     };
     if name.eq_ignore_ascii_case("x") {
@@ -117,19 +136,214 @@ pub fn parse_command(text: &str) -> Parsed {
     }
 }
 
+/// Invisible characters that can sit before a slash without the
+/// eye seeing them.
+fn invisible(c: char) -> bool {
+    c.is_whitespace() || matches!(c, '\u{200b}'..='\u{200f}' | '\u{feff}')
+}
+
+/// The draft with the wrappers a command can hide behind taken
+/// off: leading whitespace, `@silent`, extra slashes, whitespace
+/// after the slash. What is left is the name and its arguments,
+/// without the slash. `None` where no slash leads at all; the
+/// flag says whether any wrapper was there, which is what makes
+/// an otherwise exact name a near miss instead of a command.
+fn unwrapped(text: &str) -> Option<(&str, bool)> {
+    let mut rest = text;
+    let mut wrapped = false;
+    loop {
+        let stripped = rest.trim_start_matches(invisible);
+        wrapped |= stripped.len() != rest.len();
+        rest = stripped;
+        // Discord's silent prefix, which the send path strips:
+        // `@silent /secret …` would post the command silently.
+        let silent = rest
+            .get(..7)
+            .is_some_and(|head| head.eq_ignore_ascii_case("@silent"))
+            && rest[7..].chars().next().is_none_or(invisible);
+        if !silent {
+            break;
+        }
+        wrapped = true;
+        rest = &rest[7..];
+    }
+    let slashes = rest.chars().take_while(|c| *c == '/').count();
+    if slashes == 0 {
+        return None;
+    }
+    wrapped |= slashes > 1;
+    rest = &rest[slashes..];
+    let stripped = rest.trim_start_matches(invisible);
+    wrapped |= stripped.len() != rest.len();
+    Some((stripped, wrapped))
+}
+
+/// A draft that looks like an attempt at a defined command but is
+/// not its exact form. It stays local with an error, so a
+/// passphrase or a target in it is never posted; an unknown bare
+/// name behind the same wrappers (` /foo`, `//shrug`) is still
+/// ordinary text.
+fn near_miss(text: &str) -> Option<Parsed> {
+    let (inner, wrapped) = unwrapped(text)?;
+    // A namespaced form behind a wrapper: `//x mimic on`,
+    // `@silent /xpire secret off`. The namespace already fails
+    // closed on its own, so an unknown inner name keeps that.
+    match parse_exact(&format!("/{inner}")) {
+        Parsed::Known { name, .. } if wrapped => {
+            let typed = inner
+                .split(|c: char| c.is_whitespace() || c == ':' || c == '=')
+                .next()
+                .unwrap_or_default()
+                .to_owned();
+            return Some(Parsed::NearMiss { typed, name });
+        }
+        Parsed::UnknownX(name) if wrapped => return Some(Parsed::UnknownX(name)),
+        _ => {}
+    }
+    let end = inner
+        .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+        .unwrap_or(inner.len());
+    let (typed, rest) = inner.split_at(end);
+    if typed.is_empty() {
+        return None;
+    }
+    // Punctuation straight after the name: `/secret!`, `/mimic.`
+    // The separators `/secret:pass:…` and `/secret=…` are exact
+    // forms and never reach here.
+    let punct = rest
+        .chars()
+        .next()
+        .is_some_and(|c| !c.is_whitespace() && c != ':' && c != '=');
+    let args = rest.trim_start_matches(|c: char| !c.is_ascii_alphanumeric());
+    let has_args = !args.is_empty();
+    if let Some(name) = canonical(typed) {
+        // Exact behind a wrapper, or with punctuation after it.
+        // The bare exact form was handled before this.
+        return (wrapped || punct).then(|| Parsed::NearMiss {
+            typed: typed.to_owned(),
+            name,
+        });
+    }
+    if typed.eq_ignore_ascii_case("x") {
+        // `/x! mimic on` and its kin.
+        return (wrapped || punct).then(|| Parsed::NearMiss {
+            typed: typed.to_owned(),
+            name: "help",
+        });
+    }
+    close_name(typed, has_args).map(|name| Parsed::NearMiss {
+        typed: typed.to_owned(),
+        name,
+    })
+}
+
+/// Bare words a letter away from a defined name that are ordinary
+/// slash text, not typos: `/guest`, `/hell`, `/tool`. With
+/// arguments after them they fail closed like any near miss,
+/// since a typo'd command usually carries its argument.
+const BARE_WORDS: &[&str] = &[
+    "guest", "statue", "reach", "fellow", "tying", "hell", "host", "tool", "disk", "heap", "held",
+    "cake", "take", "make", "lake", "face", "fate",
+];
+
+/// The defined name `typed` is a close typo of, if any: one edit
+/// (a letter wrong, missing, extra, or swapped with its
+/// neighbour) for most names, two for the long ones. The short
+/// names (`fake`, `risk`, `help`) only count with arguments or
+/// at their full length, so a name still being typed (`/fak`)
+/// and bare words a letter away (`/cake`) stay sendable. A name
+/// run into its verb (`/secretpass:…`, `/mimic-add:@sam`) counts
+/// too, where the same run into an ordinary word (`/secretary`,
+/// `/follow-up`) does not.
+fn close_name(typed: &str, has_args: bool) -> Option<&'static str> {
+    let typed = typed.to_ascii_lowercase();
+    if !has_args && BARE_WORDS.contains(&typed.as_str()) {
+        return None;
+    }
+    const VERBS: &[&str] = &[
+        "pass",
+        "passphrase",
+        "on",
+        "off",
+        "add",
+        "remove",
+        "clear",
+        "arm",
+        "confirm",
+        "cancel",
+        "status",
+        "list",
+        "toggle",
+        "set",
+        "send",
+    ];
+    let mut best: Option<(usize, &'static str)> = None;
+    for (canonical, aliases) in NAMES {
+        for candidate in std::iter::once(*canonical).chain(aliases.iter().copied()) {
+            let run_in = typed
+                .strip_prefix(candidate)
+                .map(|tail| tail.trim_start_matches(['-', '_']))
+                .is_some_and(|tail| VERBS.contains(&tail));
+            let limit = if candidate.len() >= 8 {
+                2
+            } else if candidate.len() >= 5 || has_args || typed.len() == candidate.len() {
+                1
+            } else {
+                0
+            };
+            let edits = if run_in {
+                0
+            } else if limit > 0 {
+                edit_distance(&typed, candidate)
+            } else {
+                usize::MAX
+            };
+            if edits <= limit && best.is_none_or(|(kept, _)| edits < kept) {
+                best = Some((edits, canonical));
+            }
+        }
+    }
+    best.map(|(_, name)| name)
+}
+
+/// Edits between two names, a swapped pair of neighbours counting
+/// as one: `secert` is one edit from `secret`, not two.
+fn edit_distance(a: &str, b: &str) -> usize {
+    let a: Vec<char> = a.chars().collect();
+    let b: Vec<char> = b.chars().collect();
+    let mut rows: Vec<Vec<usize>> = (0..=a.len())
+        .map(|i| (0..=b.len()).map(|j| if i == 0 { j } else { i }).collect())
+        .collect();
+    for i in 1..=a.len() {
+        for j in 1..=b.len() {
+            let swap = if a[i - 1] == b[j - 1] { 0 } else { 1 };
+            rows[i][j] = (rows[i - 1][j] + 1)
+                .min(rows[i][j - 1] + 1)
+                .min(rows[i - 1][j - 1] + swap);
+            if i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1] {
+                rows[i][j] = rows[i][j].min(rows[i - 2][j - 2] + 1);
+            }
+        }
+    }
+    rows[a.len()][b.len()]
+}
+
 /// Whether this draft is xpire's to run rather than a message: a
-/// defined name, or anything in the `/x` namespace.
+/// defined name, anything in the `/x` namespace, or a near miss
+/// of either. All three stay local: no typing, no saved draft,
+/// no draft file.
 pub fn is_command_draft(text: &str) -> bool {
     !matches!(parse_command(text), Parsed::NotCommand)
 }
 
 /// Whether this draft is on its way to a defined name: `/secre`
 /// while `/secret` is being typed, or the same inside `/x` or
-/// `/xpire`. Nothing has been typed after the name yet, so it holds
-/// no argument; it is kept local like a command draft, so typing
+/// `/xpire`, or behind a wrapper (` /secre`, `@silent /secre`).
+/// Nothing has been typed after the name yet, so it holds no
+/// argument; it is kept local like a command draft, so typing
 /// the name itself never shows as typing or a saved draft.
 pub fn is_command_prefix(text: &str) -> bool {
-    let Some(name) = text.strip_prefix('/') else {
+    let Some((name, _)) = unwrapped(text.trim_end()) else {
         return false;
     };
     let name = match name.split_once(char::is_whitespace) {
@@ -274,6 +488,11 @@ impl Application {
         // cleared: nothing about the command is told to anyone, and
         // no stale draft of what came before it stays saved either.
         self.state.drafts.remove(room);
+        // A staged reply or files belong to the message the
+        // command replaced: they go with it, so they neither ride
+        // along with the command nor attach to the next message.
+        self.state.compose.remove(room);
+        self.state.staged.remove(room);
         self.state.close_slash_picker();
         self.state.mention_query = None;
         self.xpire2_persist_drafts();
@@ -300,6 +519,14 @@ impl Application {
                 vec![]
             }
             Parsed::Known { name, args } => self.run_xpire_command(room, name, &args),
+            Parsed::NearMiss { name, .. } => {
+                // The typed text is never echoed: it may hold a
+                // passphrase. Only the command it looks like.
+                self.state.notice = Some(format!(
+                    "That looks like /{name} but isn't its exact form, so nothing was posted. Type /{name} at the very start to run it."
+                ));
+                vec![]
+            }
             Parsed::NotCommand => unreachable!(),
         });
         Some(effects)
@@ -1070,8 +1297,11 @@ impl Application {
             "" | "status" if rest.is_empty() => {
                 let queued = self.state.xpire_bulk_queue.len();
                 let armed = match &self.state.xpire_bulk_armed {
-                    Some((armed_room, cap, _)) if armed_room == room => {
-                        format!(" Armed for up to {cap} here; /bulkdelete confirm runs it.")
+                    Some((armed_room, targets, _)) if armed_room == room => {
+                        format!(
+                            " Armed for {} here; /bulkdelete confirm runs it.",
+                            targets.len()
+                        )
                     }
                     _ => String::new(),
                 };
@@ -1083,7 +1313,10 @@ impl Application {
                 self.notice(text)
             }
             "arm" => {
+                // A failed arm leaves nothing armed: an earlier arm
+                // must not stay live behind the error.
                 if !self.state.xpire2.risk_master || !self.state.xpire2.risk_bulk_delete {
+                    self.state.xpire_bulk_armed = None;
                     return self.notice(
                         "Bulk delete is off or inert, so nothing was armed. /risk on and /bulkdelete on first."
                             .into(),
@@ -1095,23 +1328,32 @@ impl Application {
                     match rest.trim().parse::<usize>() {
                         Ok(cap) if (1..=100).contains(&cap) => cap,
                         _ => {
+                            self.state.xpire_bulk_armed = None;
                             return self.command_error("bulkdelete", "arm at most 100, at least 1");
                         }
                     }
                 };
-                // Counted in this room, which is where confirm must
-                // also happen.
-                let count = xpire3::bulk_delete_targets(self.messages_in(room), cap).len();
+                // The arm holds the messages themselves, picked in
+                // this room now: confirm deletes exactly these,
+                // never a recount that could take messages sent or
+                // loaded since the arm.
+                let targets = xpire3::bulk_delete_targets(self.messages_in(room), cap);
+                let count = targets.len();
                 self.state.xpire_bulk_armed =
-                    Some((room.to_owned(), cap, crate::clock::now_ms() + 60_000));
+                    Some((room.to_owned(), targets, crate::clock::now_ms() + 60_000));
                 self.notice(format!(
-                    "Bulk delete armed: up to {cap} of your loaded messages here ({count} in reach now), slowly, one at a time. /bulkdelete confirm within a minute runs it; anything else leaves it."
+                    "Bulk delete armed: {count} of your loaded messages here (up to {cap}), slowly, one at a time. /bulkdelete confirm within a minute runs it; anything else leaves it."
                 ))
             }
-            "confirm" if rest.is_empty() => {
+            "confirm" => {
+                // Taking the arm first means every confirm, valid
+                // or not, leaves nothing armed behind it.
                 let armed = self.state.xpire_bulk_armed.take();
+                if !rest.is_empty() {
+                    return self.command_error("bulkdelete", "confirm takes no argument");
+                }
                 match armed {
-                    Some((armed_room, cap, expires))
+                    Some((armed_room, targets, expires))
                         if armed_room == room && crate::clock::now_ms() <= expires =>
                     {
                         if !self.state.xpire2.risk_master
@@ -1122,7 +1364,20 @@ impl Application {
                                     .into(),
                             );
                         }
-                        let targets = xpire3::bulk_delete_targets(self.messages_in(room), cap);
+                        // A target already deleted by hand, or no
+                        // longer this account's in the loaded
+                        // timeline, is left alone; one merely out
+                        // of the loaded window is still the armed
+                        // message and still goes.
+                        let loaded = self.messages_in(room);
+                        let targets: Vec<String> = targets
+                            .into_iter()
+                            .filter(|item| {
+                                !loaded.iter().any(|message| {
+                                    &message.item == item && (message.deleted || !message.own)
+                                })
+                            })
+                            .collect();
                         let now = crate::clock::now_ms();
                         self.state.xpire_bulk_queue = targets
                             .iter()
@@ -1150,14 +1405,22 @@ impl Application {
                 self.state.xpire_bulk_armed = None;
                 self.xpire2_act(xpire2::Act::CancelBulkDelete)
             }
-            _ => self.risk_switch(
-                "bulkdelete",
-                "Bulk delete",
-                args,
-                |xp| xp.risk_bulk_delete,
-                |xp, on| xp.risk_bulk_delete = on,
-                "",
-            ),
+            _ => {
+                // An argument that isn't a switch value is an
+                // error, and it disarms: nothing armed survives a
+                // mistyped bulkdelete command.
+                if matches!(switch_arg(args), Some(Err(_))) {
+                    self.state.xpire_bulk_armed = None;
+                }
+                self.risk_switch(
+                    "bulkdelete",
+                    "Bulk delete",
+                    args,
+                    |xp| xp.risk_bulk_delete,
+                    |xp, on| xp.risk_bulk_delete = on,
+                    "",
+                )
+            }
         }
     }
 
@@ -1316,6 +1579,154 @@ mod tests {
         assert!(is_command_draft("/secret pass:hunter2"));
         assert!(is_command_draft("/x whatever"));
         assert!(!is_command_draft("/ts"));
+    }
+
+    #[test]
+    fn near_misses_fail_closed_and_legit_slash_words_stay_sendable() {
+        // Every way a defined command can be mistyped or wrapped
+        // is local: never posted, never run.
+        for draft in [
+            " /secret pass:hunter2",
+            "\t/secret pass:hunter2",
+            "\n/mimic add:@sam",
+            "/secret! pass:hunter2",
+            "/secret. pass:hunter2",
+            "/mimic, add:@sam",
+            "//mimic add:@sam",
+            "/ mimic add:@sam",
+            "/\tmimic add:@sam",
+            "@silent /mimic add:@sam",
+            "@silent /secret pass:hunter2",
+            " @silent //secret pass:hunter2",
+            "//x mimic add:@sam",
+            "/ x mimic add:@sam",
+            " /xpire secret off",
+            "/secert pass:hunter2",
+            "/secrt pass:hunter2",
+            "/secrett pass:hunter2",
+            "/secretpass:hunter2",
+            "/secret-pass:hunter2",
+            "/mimci add:@sam",
+            "/mimic-add:@sam",
+            "/ghsot on",
+            "/bulkdelet arm",
+            "/bulk-delete-arm",
+            "/keep_deleted on",
+            "/riks on",
+            "/hlep",
+            "/fkae clear",
+        ] {
+            assert!(is_command_draft(draft), "{draft:?} must stay local");
+            assert!(
+                !matches!(parse_command(draft), Parsed::Known { .. }),
+                "{draft:?} must not run"
+            );
+        }
+        // The exact forms still run, namespaced included.
+        assert!(matches!(
+            parse_command("/secret pass:hunter2"),
+            Parsed::Known { name: "secret", .. }
+        ));
+        assert!(matches!(
+            parse_command("/x secret pass:hunter2"),
+            Parsed::Known { name: "secret", .. }
+        ));
+        // Ordinary slash text is not xpire's, wrapped or not.
+        for draft in [
+            "/foo bar",
+            "/shrug",
+            "/tableflip",
+            "/me waves",
+            "/nick sam",
+            "/join general",
+            "/ping",
+            "/roll 2d6",
+            "/guest",
+            "/hell",
+            "/tool",
+            " /foo bar",
+            "//shrug",
+            "/ shrug",
+            "@silent /foo bar",
+            "@silent hello",
+            "hello /mimic",
+            "/secretary",
+            "/follow-up",
+            "/mimicry",
+        ] {
+            assert_eq!(parse_command(draft), Parsed::NotCommand, "{draft:?}");
+            assert!(!is_command_draft(draft), "{draft:?}");
+        }
+        // A name being typed behind a wrapper is a prefix too.
+        for draft in [
+            " /secre",
+            "//secre",
+            "/ secre",
+            "@silent /secre",
+            " /x secre",
+        ] {
+            assert!(is_command_prefix(draft), "{draft:?}");
+        }
+    }
+
+    #[test]
+    fn near_miss_notice_never_echoes_the_draft_and_clears_staged_state() {
+        let mut app = app_in_room();
+        app.state.compose.insert(
+            "room".into(),
+            Compose::Reply {
+                item: "d:1".into(),
+                author: "sam".into(),
+                body: "hi".into(),
+                has_image: false,
+                emoji: vec![],
+                ping: true,
+            },
+        );
+        app.state.staged.insert(
+            "room".into(),
+            vec![crate::chat::Staged {
+                path: "file.png".into(),
+                name: "file.png".into(),
+                size: 1,
+                image: true,
+                spoiler: false,
+            }],
+        );
+        let effects = run(&mut app, "/secert pass:hunter2");
+        assert_eq!(backend_sends(&effects), 0);
+        let notice = app.state.notice.as_deref().unwrap();
+        assert!(notice.contains("/secret"), "{notice}");
+        assert!(!notice.contains("hunter2"), "passphrase never echoed");
+        assert!(app.state.xpire2.secret_passphrase.is_empty(), "not run");
+        // The staged reply and file went with the command draft.
+        assert!(!app.state.compose.contains_key("room"));
+        assert!(!app.state.staged.contains_key("room"));
+        // A real command clears them the same way.
+        app.state.compose.insert(
+            "room".into(),
+            Compose::Reply {
+                item: "d:1".into(),
+                author: "sam".into(),
+                body: "hi".into(),
+                has_image: false,
+                emoji: vec![],
+                ping: true,
+            },
+        );
+        app.state.staged.insert(
+            "room".into(),
+            vec![crate::chat::Staged {
+                path: "file.png".into(),
+                name: "file.png".into(),
+                size: 1,
+                image: true,
+                spoiler: false,
+            }],
+        );
+        run(&mut app, "/mimic");
+        assert!(!app.state.compose.contains_key("room"));
+        assert!(!app.state.staged.contains_key("room"));
     }
 
     #[test]
@@ -1570,6 +1981,45 @@ mod tests {
         assert_eq!(app.state.xpire_bulk_queue.len(), 1);
         run(&mut app, "/bulkdelete cancel");
         assert!(app.state.xpire_bulk_queue.is_empty());
+        // Confirm deletes the arm-time set, not a recount: a
+        // message sent after the arm is not taken.
+        let own = |item: &str| {
+            Arc::new(ChatMessage {
+                item: item.into(),
+                own: true,
+                can_delete: true,
+                body: "mine".into(),
+                ..Default::default()
+            })
+        };
+        app.state.messages = Arc::new(vec![own("d:1"), own("d:2")]);
+        run(&mut app, "/bulkdelete arm 1");
+        app.state.messages = Arc::new(vec![own("d:1"), own("d:2"), own("d:3")]);
+        run(&mut app, "/bulkdelete confirm");
+        assert_eq!(app.state.xpire_bulk_queue.len(), 1);
+        assert_eq!(app.state.xpire_bulk_queue[0].1, "d:2", "the armed one");
+        run(&mut app, "/bulkdelete cancel");
+        // An invalid arm or confirm leaves no earlier arm live.
+        run(&mut app, "/bulkdelete arm 1");
+        assert!(app.state.xpire_bulk_armed.is_some());
+        run(&mut app, "/bulkdelete arm 0");
+        assert!(app.state.xpire_bulk_armed.is_none());
+        run(&mut app, "/bulkdelete arm 1");
+        run(&mut app, "/bulkdelete confirm please");
+        assert!(app.state.xpire_bulk_armed.is_none());
+        assert!(app.state.xpire_bulk_queue.is_empty());
+        run(&mut app, "/bulkdelete arm 1");
+        run(&mut app, "/bulkdelete banana");
+        assert!(app.state.xpire_bulk_armed.is_none());
+        // Toggling a switch cancels the arm.
+        run(&mut app, "/bulkdelete arm 1");
+        assert!(app.state.xpire_bulk_armed.is_some());
+        run(&mut app, "/bulkdelete off");
+        assert!(app.state.xpire_bulk_armed.is_none());
+        run(&mut app, "/bulkdelete on");
+        run(&mut app, "/bulkdelete arm 1");
+        run(&mut app, "/risk off");
+        assert!(app.state.xpire_bulk_armed.is_none());
     }
 
     #[test]
@@ -1627,9 +2077,12 @@ mod tests {
         assert_eq!(told(&effects), ["typing:false", "draft:"]);
         let effects = app.dispatch(Action::SetDraft("/secret pass:hunter2".into()));
         assert!(told(&effects).is_empty(), "already cleared");
-        // A name that stops being a prefix is ordinary text again.
+        // A near miss of the name stays local too; only a name
+        // that is neither prefix nor near miss is ordinary text.
         let effects = app.dispatch(Action::SetDraft("/secretx".into()));
-        assert_eq!(told(&effects), ["typing:true", "draft:/secretx"]);
+        assert!(told(&effects).is_empty(), "near miss told the backend");
+        let effects = app.dispatch(Action::SetDraft("/secretxyz".into()));
+        assert_eq!(told(&effects), ["typing:true", "draft:/secretxyz"]);
         // The namespaced forms are prefixes too.
         assert!(is_command_prefix("/x secre"));
         assert!(is_command_prefix("/xpire mim"));

@@ -722,6 +722,13 @@ impl Application {
         if !self.state.can_pick_stickers() || self.slowmode_holds(&room) {
             return vec![];
         }
+        // A sticker is a send that can't be encrypted: with
+        // secret messages on and no passphrase it is refused,
+        // before it counts as used.
+        if self.secret_unset() {
+            self.state.notice = Some(super::compose::secret_notice());
+            return self.close_stickers();
+        }
         // Frequently Used counts it, by id; the server's list or a pack names
         // the one picked.
         let picked = self

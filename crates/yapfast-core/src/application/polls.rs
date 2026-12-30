@@ -201,10 +201,18 @@ impl Application {
     /// Post the poll being made. The dialog closes once Discord has it.
     pub(super) fn post_poll(&mut self) -> Vec<Effect> {
         let preview = self.state.preview;
+        let secret_unset = self.secret_unset();
         let Some(draft) = &mut self.state.poll_draft else {
             return vec![];
         };
         if !draft.can_post() {
+            return vec![];
+        }
+        // A poll can't be encrypted: with secret messages on and
+        // no passphrase it is refused, and the draft stays to
+        // post once a passphrase is set.
+        if secret_unset {
+            draft.error = Some(super::compose::secret_notice());
             return vec![];
         }
         if preview {
@@ -309,5 +317,25 @@ impl Application {
             return vec![];
         }
         vec![Effect::Backend(Command::EndPoll { room, item })]
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn secret_without_passphrase_refuses_a_poll() {
+        let mut app = Application::default();
+        app.state.xpire2.secret_messages = true;
+        let mut draft = PollDraft::new("discord:10:21".into());
+        draft.question = "Lunch?".into();
+        draft.answers[0].text = "Yes".into();
+        app.state.poll_draft = Some(draft);
+        let effects = app.post_poll();
+        assert!(effects.is_empty(), "the poll did not go out plain");
+        let draft = app.state.poll_draft.as_ref().expect("the draft stays");
+        assert!(!draft.posting);
+        assert!(draft.error.as_deref().unwrap().contains("no passphrase"));
     }
 }

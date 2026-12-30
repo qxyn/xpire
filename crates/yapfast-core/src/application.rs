@@ -878,8 +878,9 @@ pub struct AppState {
     /// What that reminder says, when it was given words.
     pub xpire_reminder_text: String,
     /// A bulk delete armed by command and waiting for its confirm:
-    /// room, most messages it may take, when the arm lapses (ms).
-    pub xpire_bulk_armed: Option<(String, usize, u64)>,
+    /// room, the messages picked when it was armed, when the arm
+    /// lapses (ms). Confirm deletes exactly those, no recount.
+    pub xpire_bulk_armed: Option<(String, Vec<String>, u64)>,
     /// Senders wearing a fake local tag.
     pub xpire_fake_tags: std::collections::HashSet<String>,
     /// The last voice room joined, for sticky voice.
@@ -917,8 +918,10 @@ pub struct AppState {
     pub xpire_ghost_queue: Vec<(String, String, u64)>,
     /// Auto reacts waiting: room, item, due ms.
     pub xpire_react_queue: Vec<(String, String, u64)>,
-    /// Mimic sends waiting: room, body, due ms.
-    pub xpire_mimic_queue: Vec<(String, String, u64)>,
+    /// Mimic sends waiting: room, body, due ms, and the original's
+    /// sender, author and item, so the send can recheck that the
+    /// target is still copied and the original still stands.
+    pub xpire_mimic_queue: Vec<(String, String, u64, String, String, String)>,
     /// Timeline items auto react and mimic have already seen, and
     /// the room they were seen in; a new room seeds without acting.
     pub xpire_seen_items: std::collections::HashSet<String>,

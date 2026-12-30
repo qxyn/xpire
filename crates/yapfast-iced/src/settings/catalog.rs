@@ -550,7 +550,7 @@ catalog! {
         "friend log server log";
     XpireVoiceLog in XpireLogs: later("Voice log"),
         later("Who joins and leaves voice with you is logged on this device."),
-        later("Local only, capped, and clearable from this page."),
+        later("Local only, capped, and clearable from the observation log's settings."),
         "voice log";
     XpireAuditWatch in XpireLogs: later("Audit log watch"),
         later("Audit entries you load are copied to xpire's local log."),
@@ -567,7 +567,7 @@ catalog! {
     XpireCustomActivity in XpireRpc: later("Custom rich presence"),
         later("Show a custom rich presence on your profile."),
         later("Others see it, like a game. Fill in what you want shown in its settings."),
-        "custom activity rpc presence playing activity type name details state application id stream link image button party timestamps status presets busy away focus";
+        "custom activity rpc presence playing streaming listening watching competing activity type name details state status presets busy away focus offline application id stream link large image text small button 1 2 label party size now most current max timestamps elapsed remaining started minutes ago custom start end time unix seconds rich presence check";
     XpireCustomIdle in XpireRpc: later("Custom idle time"),
         later("Show idle after this long without input."),
         later("0 never shows idle from inactivity."),
@@ -1054,25 +1054,25 @@ pub const PLACES: &[Place] = &[
     xpire_place(
         later("Rich presence pictures"),
         later("The large and small images on your custom rich presence."),
-        "large image small image picture asset",
+        "large image text small picture asset hover",
         Modal::CustomActivity,
     ),
     xpire_place(
         later("Rich presence buttons"),
         later("Up to two labelled links on your custom rich presence."),
-        "button label link",
+        "button 1 2 label link",
         Modal::CustomActivity,
     ),
     xpire_place(
         later("Rich presence party"),
         later("The party id and size on your custom rich presence."),
-        "party id size",
+        "party id size now most current max",
         Modal::CustomActivity,
     ),
     xpire_place(
         later("Rich presence timestamps"),
         later("Elapsed, remaining or custom times on your custom rich presence."),
-        "timestamps elapsed remaining start end time",
+        "timestamps elapsed remaining started minutes ago custom start end time unix seconds",
         Modal::CustomActivity,
     ),
     xpire_place(
@@ -1384,20 +1384,20 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
     let back_off = |value: bool, make: fn(bool) -> Pref| {
         if value { pref(make(false)) } else { Vec::new() }
     };
-    // An xpire switch and the text field in its dialog, back to off and
-    // empty. Notes, the GIF collections and the secret passphrase are the
-    // person's own, so no Reset touches those.
-    let xpire_text =
-        |on: bool, field: crate::layout::Xpire2Field, which: &'static str, text: &str| {
-            let mut events = Vec::new();
-            if on {
-                events.push(Event::Pref(Pref::Xpire2(field, false)));
-            }
-            if !text.is_empty() {
-                events.push(Event::Pref(Pref::XpireText(which, String::new())));
-            }
-            events
-        };
+    // An xpire switch back to off. What the person typed or picked out
+    // in its dialog is their own config, so no Reset touches it: hide
+    // words, watermark text, the upload, translation and ping
+    // addresses, mimic and follow targets, the rich presence form,
+    // notes, the GIF collections and the secret passphrase all stay.
+    // A filled field alone never shows Reset either; only a switch or
+    // an option away from its default does.
+    let xpire_off = |on: bool, field: crate::layout::Xpire2Field| {
+        if on {
+            pref(Pref::Xpire2(field, false))
+        } else {
+            Vec::new()
+        }
+    };
     let cosmetics = prefs.cosmetics();
     let stock = yapfast_core::application::Cosmetics::default();
     let cosmetic = |now: bool, stock: bool, which: Cosmetic| {
@@ -1523,51 +1523,17 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
             ))
         }
         Key::XpireCustomActivity => {
-            // The switch and the whole form in its dialog.
-            let mut events = Vec::new();
-            if prefs.xpire2.get(crate::layout::Xpire2Field::CustomActivity) {
-                events.push(Event::Pref(Pref::Xpire2(
-                    crate::layout::Xpire2Field::CustomActivity,
-                    false,
-                )));
-            }
+            // The switch and its two picks; the form's own fields are
+            // the person's config and stay as typed.
+            let mut events = xpire_off(
+                prefs.xpire2.get(crate::layout::Xpire2Field::CustomActivity),
+                crate::layout::Xpire2Field::CustomActivity,
+            );
             if prefs.xpire2.rpc.kind != 0 {
                 events.push(Event::Pref(Pref::XpireRpcKind(0)));
             }
             if prefs.xpire2.rpc.timestamp_mode != 0 {
                 events.push(Event::Pref(Pref::XpireRpcTimestamps(0)));
-            }
-            for field in [
-                yapfast_core::chat::RpcField::ApplicationId,
-                yapfast_core::chat::RpcField::Name,
-                yapfast_core::chat::RpcField::Details,
-                yapfast_core::chat::RpcField::State,
-                yapfast_core::chat::RpcField::StreamUrl,
-                yapfast_core::chat::RpcField::LargeImage,
-                yapfast_core::chat::RpcField::LargeText,
-                yapfast_core::chat::RpcField::SmallImage,
-                yapfast_core::chat::RpcField::SmallText,
-                yapfast_core::chat::RpcField::Button1Label,
-                yapfast_core::chat::RpcField::Button1Url,
-                yapfast_core::chat::RpcField::Button2Label,
-                yapfast_core::chat::RpcField::Button2Url,
-                yapfast_core::chat::RpcField::PartyId,
-                yapfast_core::chat::RpcField::PartyCurrent,
-                yapfast_core::chat::RpcField::PartyMax,
-                yapfast_core::chat::RpcField::StartUnix,
-                yapfast_core::chat::RpcField::EndUnix,
-                yapfast_core::chat::RpcField::DurationMinutes,
-                yapfast_core::chat::RpcField::StartMinutesAgo,
-            ] {
-                if !prefs.xpire2.rpc.get(field).is_empty() {
-                    events.push(Event::Pref(Pref::XpireRpcText(field, String::new())));
-                }
-            }
-            if !prefs.xpire2.custom_activity_text.is_empty() {
-                events.push(Event::Pref(Pref::XpireText(
-                    "custom_activity_text",
-                    String::new(),
-                )));
             }
             events
         }
@@ -1761,11 +1727,9 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireHideWords => xpire_text(
+        Key::XpireHideWords => xpire_off(
             prefs.xpire2.hide_words_on,
             crate::layout::Xpire2Field::HideWordsOn,
-            "hide_words",
-            &prefs.xpire2.hide_words,
         ),
         Key::XpirePastelNames if prefs.xpire2.get(crate::layout::Xpire2Field::PastelNames) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::PastelNames, false))
@@ -1790,11 +1754,9 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireWatermarkUploads => xpire_text(
+        Key::XpireWatermarkUploads => xpire_off(
             prefs.xpire2.watermark_uploads,
             crate::layout::Xpire2Field::WatermarkUploads,
-            "watermark_text",
-            &prefs.xpire2.watermark_text,
         ),
         Key::XpireMakeGif if prefs.xpire2.get(crate::layout::Xpire2Field::MakeGif) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::MakeGif, false))
@@ -1805,11 +1767,9 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireZipPreview if prefs.xpire2.get(crate::layout::Xpire2Field::ZipPreview) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::ZipPreview, false))
         }
-        Key::XpireTranslateMessages => xpire_text(
+        Key::XpireTranslateMessages => xpire_off(
             prefs.xpire2.translate_messages,
             crate::layout::Xpire2Field::TranslateMessages,
-            "translate_url",
-            &prefs.xpire2.translate_url,
         ),
         Key::XpireReviewdb if prefs.xpire2.get(crate::layout::Xpire2Field::Reviewdb) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::Reviewdb, false))
@@ -1817,17 +1777,13 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireDearrow if prefs.xpire2.get(crate::layout::Xpire2Field::Dearrow) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::Dearrow, false))
         }
-        Key::XpirePingForward => xpire_text(
+        Key::XpirePingForward => xpire_off(
             prefs.xpire2.ping_forward,
             crate::layout::Xpire2Field::PingForward,
-            "ping_url",
-            &prefs.xpire2.ping_url,
         ),
-        Key::XpireBigUpload => xpire_text(
+        Key::XpireBigUpload => xpire_off(
             prefs.xpire2.big_upload,
             crate::layout::Xpire2Field::BigUpload,
-            "upload_url",
-            &prefs.xpire2.upload_url,
         ),
         Key::XpireCallRecorder if prefs.xpire2.get(crate::layout::Xpire2Field::CallRecorder) => {
             pref(Pref::Xpire2(
@@ -1852,22 +1808,10 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireRiskMaster if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMaster) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMaster, false))
         }
-        Key::XpireRiskMimic => {
-            // The stored list counts, not just the field's text:
-            // reset clears both, or a list behind an empty field
-            // would come back.
-            let mut events = Vec::new();
-            if prefs.xpire2.risk_mimic {
-                events.push(Event::Pref(Pref::Xpire2(
-                    crate::layout::Xpire2Field::RiskMimic,
-                    false,
-                )));
-            }
-            if !prefs.xpire2.mimic_user.is_empty() || !prefs.xpire2.mimic_users.is_empty() {
-                events.push(Event::Pref(Pref::XpireText("mimic_user", String::new())));
-            }
-            events
-        }
+        Key::XpireRiskMimic => xpire_off(
+            prefs.xpire2.risk_mimic,
+            crate::layout::Xpire2Field::RiskMimic,
+        ),
         Key::XpireRiskAutoReact if prefs.xpire2.get(crate::layout::Xpire2Field::RiskAutoReact) => {
             pref(Pref::Xpire2(
                 crate::layout::Xpire2Field::RiskAutoReact,
@@ -1900,11 +1844,9 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireRiskFollowVoice => xpire_text(
+        Key::XpireRiskFollowVoice => xpire_off(
             prefs.xpire2.risk_follow_voice,
             crate::layout::Xpire2Field::RiskFollowVoice,
-            "follow_user",
-            &prefs.xpire2.follow_user,
         ),
         Key::XpireRiskGhostMessages
             if prefs
@@ -2147,21 +2089,84 @@ mod tests {
         // The parent is found by its sub-options' words too.
         let labels: Vec<&str> = found("status presets").map(|entry| entry.label).collect();
         assert!(labels.contains(&"Custom rich presence"), "{labels:?}");
+        // Every rich presence form label finds its row, and the grouped
+        // ones open the dialog.
+        for query in [
+            "application id",
+            "details",
+            "large image text",
+            "small image text",
+            "button 1 label",
+            "button 2 link",
+            "party size now",
+            "party size most",
+            "started minutes ago",
+            "remaining minutes",
+            "start time",
+            "end time",
+        ] {
+            let labels: Vec<&str> = found(query).map(|entry| entry.label).collect();
+            assert!(
+                labels.contains(&"Custom rich presence"),
+                "{query}: {labels:?}"
+            );
+        }
+        for query in [
+            "large image text",
+            "button 1 label",
+            "party size now",
+            "started minutes ago",
+        ] {
+            assert!(modal(query).contains(&Modal::CustomActivity), "{query}");
+        }
     }
 
-    /// Reset reaches the fields in a feature's dialog, not just its switch.
+    /// Reset puts a feature's switch and picks back, and leaves what
+    /// the person typed: a filled field alone has nothing to put back,
+    /// so it never shows Reset on its card either.
     #[test]
-    fn resetting_an_xpire_feature_clears_its_dialog_fields() {
+    fn resetting_an_xpire_feature_keeps_what_was_typed() {
         let mut layout = Layout::default();
-        layout.prefs.xpire2.rpc.name = "game".into();
+        let xp = &mut layout.prefs.xpire2;
+        xp.rpc.name = "game".into();
+        xp.rpc.application_id = "123".into();
+        xp.rpc.button1_url = "https://example.com".into();
+        xp.hide_words = "spam".into();
+        xp.watermark_text = "mine".into();
+        xp.translate_url = "https://translate.example".into();
+        xp.ping_url = "https://ntfy.example/topic".into();
+        xp.upload_url = "https://upload.example".into();
+        xp.follow_user = "42".into();
+        xp.mimic_user = "sam smith".into();
+        xp.mimic_users = vec!["sam smith".into()];
+        xp.secret_passphrase = "hunter2".into();
+        xp.server_notes = "a note".into();
+        let state = AppState::default();
+        for key in [
+            Key::XpireCustomActivity,
+            Key::XpireHideWords,
+            Key::XpireWatermarkUploads,
+            Key::XpireTranslateMessages,
+            Key::XpirePingForward,
+            Key::XpireBigUpload,
+            Key::XpireRiskFollowVoice,
+            Key::XpireRiskMimic,
+            Key::XpireSecretMessages,
+        ] {
+            assert!(restore(key, &layout, &state).is_empty(), "{key:?}");
+        }
+        // The switch and the picks still reset, one event each, and
+        // none of them clears a typed field.
         layout.prefs.xpire2.rpc.kind = 2;
-        layout.prefs.xpire2.hide_words = "spam".into();
+        layout.prefs.xpire2.rpc.timestamp_mode = 1;
+        layout.prefs.xpire2.hide_words_on = true;
+        layout.prefs.xpire2.risk_mimic = true;
         layout.prefs.xpire2.polish_capitalize_first = false;
         layout.prefs.xpire2.polish_capitalize_sentences = true;
-        let state = AppState::default();
         let rpc = restore(Key::XpireCustomActivity, &layout, &state);
         assert_eq!(rpc.len(), 2, "{rpc:?}");
         assert_eq!(restore(Key::XpireHideWords, &layout, &state).len(), 1);
+        assert_eq!(restore(Key::XpireRiskMimic, &layout, &state).len(), 1);
         assert_eq!(
             restore(Key::XpirePolishCapitalizeFirst, &layout, &state).len(),
             1
@@ -2170,13 +2175,6 @@ mod tests {
             restore(Key::XpirePolishCapitalizeSentences, &layout, &state).len(),
             1
         );
-        // The passphrase is the person's own: Reset leaves it.
-        layout.prefs.xpire2.secret_passphrase = "hunter2".into();
-        assert!(restore(Key::XpireSecretMessages, &layout, &state).is_empty());
-        // A mimic list behind an empty field still resets: the
-        // list is what counts, and clearing the field clears it.
-        layout.prefs.xpire2.mimic_users = vec!["sam smith".into()];
-        assert_eq!(restore(Key::XpireRiskMimic, &layout, &state).len(), 1);
     }
 
     #[test]

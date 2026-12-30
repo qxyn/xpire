@@ -376,6 +376,13 @@ impl Application {
         // A plugin may have a pick go into the composer, as Shift does.
         #[cfg(feature = "plugins")]
         let insert = insert || self.plugin_picker().gif_insert == Some(true);
+        // Sending a GIF is a send: with secret messages on and no
+        // passphrase it is refused, like text. Inserting it into
+        // the composer is not a send and stays allowed.
+        if !insert && self.secret_unset() {
+            self.state.notice = Some(super::compose::secret_notice());
+            return effects;
+        }
         #[cfg(feature = "plugins")]
         self.plugins_picked(
             "gif",
