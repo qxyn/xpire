@@ -2340,7 +2340,7 @@ msgid "Copy"
 msgstr "کپی کنید"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Copy another user's new messages as your own in the open room. Account risk. Set who below."
+msgid "Copy another user's new messages as your own in the open room, with their pings defused. Account risk. Set who below: a user id or exact name."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -5428,7 +5428,7 @@ msgid "Messages will not be filtered for sensitive image-based media."
 msgstr "پیام‌ها برای محتوای تصویری حساس فیلتر نخواهند شد."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Messages you send delete themselves about ten seconds after they appear. Account risk."
+msgid "Messages you send delete themselves about ten seconds after they appear, files and GIFs included. Account risk."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -5548,7 +5548,7 @@ msgid "Move Up"
 msgstr "به بالا می‌برد"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Move with a user between voice channels. Account risk. Set their user id below."
+msgid "Move with a user between voice channels you can join. Leaving by hand is not undone. Account risk. Set their user id below."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -7117,6 +7117,10 @@ msgstr ""
 msgid "Recording now"
 msgstr ""
 
+#: crates/yapfast-iced/src/banners.rs
+msgid "Recording this call. Your microphone is not recorded."
+msgstr ""
+
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Recording what you hear to"
 msgstr ""
@@ -8218,6 +8222,10 @@ msgid "Sign in"
 msgstr "ورود"
 
 #: crates/yapfast-iced/src/signin.rs
+msgid "Sign in at discord.com in your browser. Open Developer Tools, choose Network and reload the page. Select a /users/@me request and copy the Authorization value from Request Headers."
+msgstr ""
+
+#: crates/yapfast-iced/src/signin.rs
 msgid "Sign in to xpire"
 msgstr "ورود به xpire"
 
@@ -8601,7 +8609,7 @@ msgstr "پوشش {} را متوقف کنید"
 msgid "Stop ignoring"
 msgstr "پایان یادآوری"
 
-#: crates/yapfast-iced/src/settings/keybinds.rs
+#: crates/yapfast-iced/src/banners.rs crates/yapfast-iced/src/settings/keybinds.rs
 msgid "Stop recording"
 msgstr "متوقف کردن ثبت"
 
@@ -9020,6 +9028,10 @@ msgstr "عکس‌های قرارداده شده در پس‌زمینه سطره�
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "The recommended minimum size is 960x540 and recommended aspect ratio is 16:9."
 msgstr "اندازه مینیمم توصیه شده 960x540 و نسبت عرض به ارتفاع توصیه شده 16:9 است."
+
+#: src/update.rs
+msgid "The release list is too large to be right."
+msgstr ""
 
 #: src/update/signature.rs
 msgid "The release's signature doesn't check out, so nothing was installed."
@@ -9866,7 +9878,7 @@ msgid "Upload a Sound"
 msgstr "آپلود صدا"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Upload a staged file to your upload address below and put the returned link in your draft."
+msgid "Upload a staged file to your upload address below and put the returned link in your draft. Anonymous names, metadata strip and watermark apply as they do to a send."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -10122,7 +10134,7 @@ msgid "Video and streams"
 msgstr "ویدیو و سیم‌های آنلاین"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Video, play and activity quests run in real time, soonest to expire first. Achievement quests are left for Discord itself, and rewards are never claimed for you: claim them in Discord."
+msgid "Video, play and activity quests run one at a time in real time, enrolled quests first, with a rest between quests and a longer rest after three completions. Achievement quests are not run, and rewards are never claimed for you: claim them in Discord."
 msgstr ""
 
 #: crates/yapfast-iced/src/browse_channels.rs crates/yapfast-iced/src/server_settings/roles/list.rs
@@ -10856,7 +10868,7 @@ msgid "Your microphone follows your real mute state."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Your microphone is not recorded. The indicator shows the whole time."
+msgid "Your microphone is not recorded. A bar at the top of the window shows the whole time, and leaving the call stops it."
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
@@ -10920,7 +10932,7 @@ msgid "YOUR THEMES"
 msgstr "تیم‌های شما"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Your watermark text is stamped on images you send. On this device."
+msgid "Your watermark text is stamped on images you send. A picture that cannot be marked is not sent. On this device."
 msgstr ""
 
 #: crates/yapfast-iced/src/profile/full.rs

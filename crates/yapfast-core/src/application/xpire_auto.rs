@@ -7,12 +7,17 @@
 //! [`Event::XpireAuto`]. Turning either switch off stops its work where
 //! it is, with the closing heartbeat Discord's client would send.
 //!
-//! Quests are enrolled and run one at a time, soonest to expire first:
+//! Quests are enrolled and run one at a time, enrolled quests before
+//! unenrolled ones and soonest to expire first within each group:
 //! video quests report progress in real time, play and activity quests
-//! heartbeat. Achievement quests are left alone, with the status line
-//! saying so: their in-activity reporting is not verified well enough
-//! to automate. Rewards are never claimed here; the status line says
-//! to claim in Discord.
+//! heartbeat. Only one quest is ever in flight, and a global rest
+//! follows every quest that ends, however it ends, before the next
+//! one may start; turning the switch off and on does not clear the
+//! rest. Three completions since the switch was turned on rest for
+//! six hours. Achievement quests are dropped at discovery and never
+//! queued: their in-activity reporting is not verified well enough to
+//! automate. Rewards are never claimed here; the status line says to
+//! claim in Discord.
 //!
 //! Badges rotate one detectable game at a time, reporting it the way
 //! the desktop client reports a running game, then rest between games.
@@ -29,11 +34,24 @@ const SECOND: u64 = 1_000;
 const MINUTE: u64 = 60 * SECOND;
 /// How often the quest list is asked for again.
 const REFETCH: u64 = 30 * MINUTE;
-/// A quest that just completed, or failed to run, rests this long.
+/// A quest that just completed, or failed to run, rests this long
+/// before it itself could be picked again.
 const DONE_REST: u64 = 10 * MINUTE;
 const RUN_FAIL_REST: u64 = 30 * MINUTE;
-/// An enrollment Discord answered with a refusal rests this long.
+/// An enrollment Discord answered with a refusal rests this long
+/// before it itself could be picked again.
 const ENROLL_FAIL_REST: u64 = 6 * 60 * MINUTE;
+/// The global rest after a quest ends, before any next quest starts:
+/// jittered between these bounds by how the quest ended. An
+/// enrollment refusal rests at least this long, or Discord's
+/// `retry_after` when that is longer.
+const COMPLETE_REST: (u64, u64) = (15 * MINUTE, 25 * MINUTE);
+const FAIL_REST: (u64, u64) = (10 * MINUTE, 15 * MINUTE);
+const REFUSED_REST: u64 = 30 * MINUTE;
+/// Completions since the switch was turned on before the long rest,
+/// and that rest.
+const QUEST_CAP: usize = 3;
+const CAP_REST: u64 = 6 * 60 * MINUTE;
 const OFFLINE_REST: u64 = 5 * MINUTE;
 /// A step whose answer never comes is given up on after this long.
 const STEP_TIMEOUT: u64 = 90 * SECOND;
@@ -51,7 +69,6 @@ enum Kind {
     Video,
     Play,
     Activity,
-    Achievement,
 }
 
 impl Kind {
@@ -60,7 +77,8 @@ impl Kind {
             "WATCH_VIDEO" | "WATCH_VIDEO_ON_MOBILE" => Some(Kind::Video),
             "PLAY_ON_DESKTOP" => Some(Kind::Play),
             "PLAY_ACTIVITY" => Some(Kind::Activity),
-            "ACHIEVEMENT_IN_ACTIVITY" => Some(Kind::Achievement),
+            // Achievement quests are dropped here, at discovery, and
+            // never queued: see the module doc.
             _ => None,
         }
     }
@@ -106,11 +124,13 @@ struct Quest {
 
 impl Quest {
     fn status(&self) -> String {
+        if self.phase == Phase::Enroll {
+            return format!("Accepting {}.", self.name);
+        }
         let what = match self.kind {
             Kind::Video => "Watching",
             Kind::Play => "Playing",
             Kind::Activity => "In activity",
-            Kind::Achievement => "Achievement",
         };
         format!(
             "{what} {}: {} of {} seconds.",
@@ -175,6 +195,17 @@ pub struct Auto {
     queue: Vec<Quest>,
     current: Option<Quest>,
     next_fetch_ms: u64,
+    /// The global rest: no quest starts before this, however the last
+    /// one ended. Toggling the switch does not clear it.
+    quest_rest_until_ms: u64,
+    /// The rest in force is the three-completions cap rest.
+    quest_capped: bool,
+    /// Completions since the quest switch was turned on.
+    quest_completions: usize,
+    /// The last quest outcome, shown while nothing is running.
+    quest_notice: String,
+    /// A discovery fetch is out.
+    quest_fetching: bool,
     blocked_until_ms: u64,
     skip_until: HashMap<String, u64>,
     exe_cache: HashMap<String, Option<String>>,
@@ -199,6 +230,11 @@ impl Default for Auto {
             queue: Vec::new(),
             current: None,
             next_fetch_ms: 0,
+            quest_rest_until_ms: 0,
+            quest_capped: false,
+            quest_completions: 0,
+            quest_notice: String::new(),
+            quest_fetching: false,
             blocked_until_ms: 0,
             skip_until: HashMap::new(),
             exe_cache: HashMap::new(),
@@ -271,6 +307,34 @@ impl Auto {
             || self.current.is_some()
             || self.badge.is_some()
     }
+
+    /// Quests waiting behind the current one, not yet expired.
+    fn queued(&self, now: u64) -> usize {
+        self.queue
+            .iter()
+            .filter(|quest| quest.expires_ms > now)
+            .count()
+    }
+
+    /// Whether `quest` may start now, apart from the global rest.
+    fn ready(&self, quest: &Quest, now: u64) -> bool {
+        quest.expires_ms > now + MINUTE
+            && self
+                .skip_until
+                .get(&quest.id)
+                .is_none_or(|until| *until <= now)
+            && (quest.enrolled || self.blocked_until_ms <= now)
+    }
+}
+
+/// How a quest ended, for the global rest that follows it.
+#[derive(Clone, Copy)]
+enum QuestRest {
+    Completed,
+    /// Failed to run, stalled, timed out, or expired.
+    Failed,
+    /// Discord refused enrollment; the value is its `retry_after`.
+    Refused(u64),
 }
 
 impl Application {
@@ -291,14 +355,17 @@ impl Application {
         let auto = &mut self.state.xpire_auto;
         if quest_on && !auto.quest_was_on {
             auto.next_fetch_ms = 0;
-            auto.quest_status = "Looking for quests.".into();
+            auto.quest_completions = 0;
+            auto.quest_notice.clear();
+            // The global rest is not cleared: toggling the switch
+            // must not chain straight into the next quest.
         }
         if badge_on && !auto.badge_was_on {
             auto.badge_next_ms = 0;
             auto.badge_status = "Looking for games.".into();
         }
         if !quest_on && auto.quest_was_on {
-            auto.quest_status = "Off.".into();
+            auto.quest_fetching = false;
         }
         if !badge_on && auto.badge_was_on {
             auto.badge_status = "Off.".into();
@@ -307,11 +374,13 @@ impl Application {
         auto.badge_was_on = badge_on;
         if let Some((_, _, sent)) = auto.in_flight {
             if now.saturating_sub(sent) < STEP_TIMEOUT {
+                self.refresh_quest_status(now);
                 return Vec::new();
             }
             // The answer never came. Forget the step; a late answer
             // carries an old seq and is ignored.
             auto.in_flight = None;
+            auto.quest_fetching = false;
             if auto
                 .current
                 .as_ref()
@@ -323,6 +392,7 @@ impl Application {
                 self.quest_done(
                     now,
                     RUN_FAIL_REST,
+                    QuestRest::Failed,
                     "Discord didn't answer. Leaving that quest for now.".into(),
                 );
                 return self.xpire_auto_tick(now);
@@ -350,18 +420,90 @@ impl Application {
             }
         }
         if !quest_on && let Some(effect) = self.quest_stop(now) {
+            self.refresh_quest_status(now);
             return vec![effect];
         }
         if !badge_on && let Some(effect) = self.badge_stop(now) {
+            self.refresh_quest_status(now);
             return vec![effect];
         }
         if quest_on && let Some(effect) = self.quest_step(now) {
+            self.refresh_quest_status(now);
             return vec![effect];
         }
         if badge_on && let Some(effect) = self.badge_step(now) {
+            self.refresh_quest_status(now);
             return vec![effect];
         }
+        self.refresh_quest_status(now);
         Vec::new()
+    }
+
+    /// The quest status line, rebuilt from state on every tick so the
+    /// rest countdown and queue count stay current: the running
+    /// quest and how many wait behind it, or the rest remaining with
+    /// the queued and claimable counts.
+    fn refresh_quest_status(&mut self, now: u64) {
+        let on = self.quest_on();
+        let auto = &mut self.state.xpire_auto;
+        if !on {
+            auto.quest_status = "Off.".into();
+            return;
+        }
+        if auto.quest_rest_until_ms <= now {
+            auto.quest_capped = false;
+        }
+        let queued = auto.queued(now);
+        if let Some(quest) = &auto.current {
+            let mut status = format!("{} {queued} more queued.", quest.status());
+            if auto.claimable > 0 {
+                status += &format!(" {} waiting to claim.", auto.claimable);
+            }
+            auto.quest_status = status;
+            return;
+        }
+        if auto.quest_rest_until_ms > now {
+            let rest = rest_words(auto.quest_rest_until_ms - now);
+            let mut status = String::new();
+            if !auto.quest_notice.is_empty() {
+                status += &auto.quest_notice;
+                status += " ";
+            }
+            status += &format!(
+                "Resting {rest} before the next quest. {queued} queued. {} waiting to claim.",
+                auto.claimable
+            );
+            auto.quest_status = status;
+            return;
+        }
+        if auto.quest_fetching {
+            auto.quest_status = format!("Looking for quests. {queued} queued.");
+            return;
+        }
+        if auto.blocked_until_ms > now
+            && auto.queue.iter().any(|quest| !quest.enrolled)
+            && !auto.queue.iter().any(|quest| auto.ready(quest, now))
+        {
+            auto.quest_status =
+                format!("Discord is holding new quest enrollments for a while. {queued} queued.");
+            return;
+        }
+        if !auto.quest_notice.is_empty() {
+            let mut status = auto.quest_notice.clone();
+            if queued > 0 {
+                status += &format!(" {queued} queued.");
+            }
+            if auto.claimable > 0 && !status.to_lowercase().contains("claim") {
+                status += &format!(" {} waiting to claim.", auto.claimable);
+            }
+            auto.quest_status = status;
+            return;
+        }
+        auto.quest_status = if auto.claimable > 0 {
+            "A finished quest is waiting. Claim the reward in Discord.".into()
+        } else {
+            "No quests to run right now.".into()
+        };
     }
 
     /// Stops quest work because its switch went off. A play or
@@ -388,29 +530,35 @@ impl Application {
     fn quest_step(&mut self, now: u64) -> Option<Effect> {
         let auto = &mut self.state.xpire_auto;
         if auto.current.is_none() {
-            let ready = auto.queue.iter().position(|quest| {
-                quest.expires_ms > now + MINUTE
-                    && auto
-                        .skip_until
-                        .get(&quest.id)
-                        .is_none_or(|until| *until <= now)
-                    && (quest.enrolled || auto.blocked_until_ms <= now)
-            });
+            if auto.quest_rest_until_ms > now {
+                // Resting between quests: no quest starts, but a
+                // discovery fetch may still update the queue.
+                if now >= auto.next_fetch_ms {
+                    auto.quest_fetching = true;
+                    return Some(auto.request(
+                        now,
+                        Pending::Fetch,
+                        "GET",
+                        "/quests/@me".into(),
+                        None,
+                        false,
+                    ));
+                }
+                return None;
+            }
+            // Enrolled quests ready to run go before unenrolled
+            // ones, soonest to expire first within each group, so
+            // accepting a new quest never preempts one already in.
+            let ready = auto
+                .queue
+                .iter()
+                .enumerate()
+                .filter(|(_, quest)| auto.ready(quest, now))
+                .min_by_key(|(index, quest)| (!quest.enrolled, quest.expires_ms, *index))
+                .map(|(index, _)| index);
             match ready {
                 Some(index) => {
                     let mut quest = auto.queue.remove(index);
-                    if quest.kind == Kind::Achievement {
-                        // Not enrolled, not run: left for Discord
-                        // itself, and rested so the status can say so.
-                        auto.current = Some(quest);
-                        let name = self.current_quest_name();
-                        self.quest_done(
-                            now,
-                            ENROLL_FAIL_REST,
-                            format!("{name} can't be run automatically. Do it in Discord."),
-                        );
-                        return None;
-                    }
                     quest.started_ms = now;
                     quest.start_progress = quest.progress;
                     quest.last_progress = quest.progress;
@@ -428,17 +576,12 @@ impl Application {
                         Kind::Video => now + auto.jitter(now, 6 * SECOND, 8 * SECOND),
                         _ => now,
                     };
-                    auto.quest_status = quest.status();
+                    auto.quest_notice.clear();
                     auto.current = Some(quest);
                 }
                 None => {
-                    if auto.blocked_until_ms > now && auto.queue.iter().any(|quest| !quest.enrolled)
-                    {
-                        auto.quest_status =
-                            "Discord is holding new quest enrollments for a while.".into();
-                    }
                     if now >= auto.next_fetch_ms {
-                        auto.quest_status = "Looking for quests.".into();
+                        auto.quest_fetching = true;
                         return Some(auto.request(
                             now,
                             Pending::Fetch,
@@ -454,9 +597,15 @@ impl Application {
         }
         let quest = auto.current.as_mut()?;
         if quest.expires_ms <= now {
+            // Expired mid-run ends like any other exit: through
+            // quest_done, so the global rest follows it too.
             let name = quest.name.clone();
-            auto.current = None;
-            auto.quest_status = format!("{name} expired before it finished.");
+            self.quest_done(
+                now,
+                RUN_FAIL_REST,
+                QuestRest::Failed,
+                format!("{name} expired before it finished."),
+            );
             return None;
         }
         match quest.phase {
@@ -470,7 +619,6 @@ impl Application {
                         serde_json::from_str(sealed).unwrap_or(Value::Null);
                 }
                 let path = format!("/quests/{}/enroll", quest.id);
-                auto.quest_status = format!("Accepting {}.", quest.name);
                 Some(auto.request(now, Pending::Enroll, "POST", path, Some(body), true))
             }
             Phase::Exe => {
@@ -511,40 +659,51 @@ impl Application {
                         let path = format!("/quests/{}/heartbeat", quest.id);
                         Some(auto.request(now, Pending::Heartbeat, "POST", path, Some(body), true))
                     }
-                    // Achievement quests are skipped where they are
-                    // picked up, so one never reaches here.
-                    Kind::Achievement => None,
                 }
             }
         }
     }
 
-    /// A quest is done, failed, or left alone: rest it and move on.
-    fn quest_done(&mut self, now: u64, rest: u64, status: String) {
+    /// A quest is done, failed, or left alone. The quest itself
+    /// rests for `skip_rest`, and the global rest follows every exit
+    /// before any next quest may start.
+    fn quest_done(&mut self, now: u64, skip_rest: u64, rest: QuestRest, status: String) {
         let auto = &mut self.state.xpire_auto;
         if let Some(quest) = auto.current.take() {
-            auto.skip_until.insert(quest.id, now + rest);
+            auto.skip_until.insert(quest.id, now + skip_rest);
         }
-        auto.quest_status = status;
+        let (global, capped) = match rest {
+            QuestRest::Completed if auto.quest_completions >= QUEST_CAP => {
+                auto.quest_completions = 0;
+                (CAP_REST, true)
+            }
+            QuestRest::Completed => (auto.jitter(now, COMPLETE_REST.0, COMPLETE_REST.1), false),
+            QuestRest::Failed => (auto.jitter(now, FAIL_REST.0, FAIL_REST.1), false),
+            QuestRest::Refused(retry_after) => (retry_after.max(REFUSED_REST), false),
+        };
+        auto.quest_capped = capped;
+        auto.quest_rest_until_ms = auto.quest_rest_until_ms.max(now + global);
+        auto.quest_notice = status;
         if auto.queue.is_empty() {
             auto.next_fetch_ms = now + REFETCH + auto.jitter(now, 0, 5 * MINUTE);
         }
     }
 
     fn quest_complete(&mut self, now: u64) {
-        let name = self
-            .state
-            .xpire_auto
-            .current
-            .as_ref()
-            .map(|quest| quest.name.clone())
-            .unwrap_or_default();
-        self.state.xpire_auto.claimable += 1;
-        self.quest_done(
-            now,
-            DONE_REST,
-            format!("{name} is complete. Claim the reward in Discord."),
-        );
+        let name = self.current_quest_name();
+        let auto = &mut self.state.xpire_auto;
+        auto.claimable += 1;
+        auto.quest_completions += 1;
+        let status = if auto.quest_completions >= QUEST_CAP {
+            format!(
+                "{name} is complete. Claim the reward in Discord. \
+                 That's three quests since turning this on, so resting \
+                 six hours before any more."
+            )
+        } else {
+            format!("{name} is complete. Claim the reward in Discord.")
+        };
+        self.quest_done(now, DONE_REST, QuestRest::Completed, status);
     }
 
     /// Stops badge work because its switch went off, closing the
@@ -694,6 +853,7 @@ impl Application {
         let retry = retry_after_ms(&body);
         match pending {
             Pending::Fetch => {
+                self.state.xpire_auto.quest_fetching = false;
                 if !self.quest_on() {
                     return Vec::new();
                 }
@@ -704,8 +864,8 @@ impl Application {
                         auto.claimable = found.claimable;
                         auto.queue = found.quests;
                         auto.next_fetch_ms = now + REFETCH + auto.jitter(now, 0, 5 * MINUTE);
-                        if auto.queue.is_empty() {
-                            auto.quest_status = if auto.claimable > 0 {
+                        if auto.queue.is_empty() && auto.quest_rest_until_ms <= now {
+                            auto.quest_notice = if auto.claimable > 0 {
                                 "A finished quest is waiting. Claim the reward in Discord.".into()
                             } else if auto.blocked_until_ms > now {
                                 "Discord is holding new quest enrollments for a while.".into()
@@ -721,8 +881,10 @@ impl Application {
                             None => OFFLINE_REST,
                         };
                         auto.next_fetch_ms = now + rest;
-                        auto.quest_status =
-                            "Discord didn't give the quest list. Trying again later.".into();
+                        if auto.quest_rest_until_ms <= now {
+                            auto.quest_notice =
+                                "Discord didn't give the quest list. Trying again later.".into();
+                        }
                     }
                 }
                 self.xpire_auto_tick(now)
@@ -730,7 +892,14 @@ impl Application {
             Pending::Enroll => {
                 if ok {
                     let auto = &mut self.state.xpire_auto;
-                    let video_wait = auto.jitter(now, 6 * SECOND, 8 * SECOND);
+                    // Accepting and the first heartbeat are not in
+                    // the same breath: video reports wait seconds,
+                    // play and activity heartbeats half a minute to
+                    // a minute, jittered.
+                    let first_wait = match auto.current.as_ref().map(|quest| quest.kind) {
+                        Some(Kind::Video) => auto.jitter(now, 6 * SECOND, 8 * SECOND),
+                        _ => auto.jitter(now, 30 * SECOND, 60 * SECOND),
+                    };
                     if let Some(quest) = &mut auto.current {
                         quest.enrolled = true;
                         if let Some(progress) = progress_value(&body, &quest.task) {
@@ -747,11 +916,7 @@ impl Application {
                             Phase::Run
                         };
                         quest.exe = auto.exe_cache.get(&quest.application_id).cloned().flatten();
-                        quest.next_ms = match quest.kind {
-                            Kind::Video => now + video_wait,
-                            _ => now,
-                        };
-                        auto.quest_status = quest.status();
+                        quest.next_ms = now + first_wait;
                     }
                     return self.xpire_auto_tick(now);
                 }
@@ -763,6 +928,7 @@ impl Application {
                 self.quest_done(
                     now,
                     rest,
+                    QuestRest::Refused(retry.unwrap_or(0)),
                     format!("Discord wouldn't accept {name}. Leaving it for now."),
                 );
                 self.xpire_auto_tick(now)
@@ -777,7 +943,9 @@ impl Application {
                     }
                     quest.exe = exe;
                     quest.phase = Phase::Run;
-                    quest.next_ms = now;
+                    // The accept-to-first-heartbeat delay survives
+                    // the executable lookup.
+                    quest.next_ms = quest.next_ms.max(now);
                     quest.started_ms = now;
                 }
                 self.xpire_auto_tick(now)
@@ -796,6 +964,7 @@ impl Application {
                     self.quest_done(
                         now,
                         rest,
+                        QuestRest::Failed,
                         format!("{name} stopped answering. Leaving it for now."),
                     );
                     return self.xpire_auto_tick(now);
@@ -816,6 +985,7 @@ impl Application {
                                     self.quest_done(
                                         now,
                                         RUN_FAIL_REST,
+                                        QuestRest::Failed,
                                         format!("{name} didn't complete. Leaving it for now."),
                                     );
                                     return self.xpire_auto_tick(now);
@@ -837,6 +1007,7 @@ impl Application {
                                 self.quest_done(
                                     now,
                                     RUN_FAIL_REST,
+                                    QuestRest::Failed,
                                     format!("{name} isn't crediting progress. Leaving it for now."),
                                 );
                                 return self.xpire_auto_tick(now);
@@ -852,7 +1023,6 @@ impl Application {
                             quest.next_ms = quest.sent_ms + wait;
                         }
                     }
-                    auto.quest_status = quest.status();
                 }
                 self.xpire_auto_tick(now)
             }
@@ -1092,7 +1262,8 @@ fn parse_discovery(body: &Value, now: u64) -> Option<Found> {
             quests.push(parsed);
         }
     }
-    quests.sort_by_key(|quest| quest.expires_ms);
+    // Enrolled before unenrolled, soonest to expire within a group.
+    quests.sort_by_key(|quest| (!quest.enrolled, quest.expires_ms));
     Some(Found {
         quests,
         blocked_until_ms,
@@ -1184,6 +1355,23 @@ fn progress_value(body: &Value, task: &str) -> Option<u64> {
     value(&body["user_status"]["progress"][task]["value"])
         .or_else(|| value(&body["progress"][task]["value"]))
         .or_else(|| value(&body["stream_progress_seconds"]))
+}
+
+/// A rest remaining, in words for the status line.
+fn rest_words(remaining_ms: u64) -> String {
+    let minutes = remaining_ms.div_ceil(MINUTE);
+    if minutes >= 120 {
+        let (hours, minutes) = (minutes / 60, minutes % 60);
+        if minutes == 0 {
+            format!("{hours} hours")
+        } else {
+            format!("{hours} hours {minutes} minutes")
+        }
+    } else if minutes == 1 {
+        "1 minute".into()
+    } else {
+        format!("{minutes} minutes")
+    }
 }
 
 fn retry_after_ms(body: &Value) -> Option<u64> {
@@ -1311,6 +1499,56 @@ mod tests {
         })
     }
 
+    fn named_quest(id: &str, name: &str, task: &str, expires: &str, status: Value) -> Value {
+        let mut quest = quest_json(task, expires, status);
+        quest["id"] = json!(id);
+        quest["config"]["messages"]["quest_name"] = json!(name);
+        quest
+    }
+
+    fn enrolled(task: &str, progress: u64) -> Value {
+        json!({
+            "enrolled_at": "2026-12-28T00:00:00+00:00",
+            "completed_at": null,
+            "claimed_at": null,
+            "progress": {task: {"value": progress}},
+        })
+    }
+
+    /// An application with the quest switch on and discovery answered
+    /// with `quests`; the effects the answer chained.
+    fn quest_app(quests: Vec<Value>) -> (Application, u64, Vec<Effect>) {
+        let mut app = Application::default();
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_quest_auto = true;
+        let now = crate::clock::now_ms();
+        assert_eq!(app.xpire_auto_tick(now).len(), 1, "discovery goes out");
+        let seq = app.state.xpire_auto.seq;
+        let effects = app.xpire_auto_answer(
+            seq,
+            Ok(XpireAutoAnswer {
+                status: 200,
+                body: json!({
+                    "quests": quests,
+                    "quest_enrollment_blocked_until": null,
+                })
+                .to_string(),
+            }),
+        );
+        (app, now, effects)
+    }
+
+    fn answer(app: &mut Application, status: u16, body: Value) -> Vec<Effect> {
+        let seq = app.state.xpire_auto.seq;
+        app.xpire_auto_answer(
+            seq,
+            Ok(XpireAutoAnswer {
+                status,
+                body: body.to_string(),
+            }),
+        )
+    }
+
     #[test]
     fn discovery_parses_supported_quests_and_skips_the_rest() {
         let now = parse_time_ms("2026-12-28T00:00:00.000Z").unwrap();
@@ -1330,6 +1568,8 @@ mod tests {
                     "completed_at": "2026-12-28T01:00:00+00:00",
                     "claimed_at": null,
                 })),
+                // Achievement quests are dropped, not queued.
+                quest_json("ACHIEVEMENT_IN_ACTIVITY", "2026-12-29T00:00:00+00:00", Value::Null),
             ],
         });
         let found = parse_discovery(&body, now).unwrap();
@@ -1358,6 +1598,39 @@ mod tests {
         });
         let found = parse_discovery(&body, now).unwrap();
         assert_eq!(found.blocked_until_ms, now + 6 * 60 * MINUTE);
+    }
+
+    #[test]
+    fn discovery_puts_enrolled_quests_before_unenrolled() {
+        let now = parse_time_ms("2026-12-28T00:00:00Z").unwrap();
+        let body = json!({
+            "quest_enrollment_blocked_until": null,
+            "quests": [
+                // Unenrolled and expiring sooner: still behind.
+                named_quest("1", "New", "WATCH_VIDEO", "2026-12-29T00:00:00+00:00", Value::Null),
+                named_quest(
+                    "2",
+                    "In",
+                    "PLAY_ON_DESKTOP",
+                    "2026-12-31T00:00:00+00:00",
+                    enrolled("PLAY_ON_DESKTOP", 0),
+                ),
+                named_quest(
+                    "3",
+                    "In sooner",
+                    "PLAY_ON_DESKTOP",
+                    "2026-12-30T00:00:00+00:00",
+                    enrolled("PLAY_ON_DESKTOP", 0),
+                ),
+            ],
+        });
+        let found = parse_discovery(&body, now).unwrap();
+        let names: Vec<&str> = found
+            .quests
+            .iter()
+            .map(|quest| quest.name.as_str())
+            .collect();
+        assert_eq!(names, ["In sooner", "In", "New"]);
     }
 
     #[test]
@@ -1516,7 +1789,15 @@ mod tests {
                 .to_string(),
             }),
         );
-        assert_eq!(effects.len(), 1, "first heartbeat is immediate");
+        // Accepting and the first heartbeat are 30 to 60 seconds
+        // apart, and the executable lookup does not eat the delay.
+        assert!(effects.is_empty(), "no heartbeat straight after accepting");
+        let quest = app.state.xpire_auto.current.as_ref().unwrap();
+        assert!(quest.next_ms > now + 29 * SECOND);
+        assert!(quest.next_ms <= now + 61 * SECOND);
+        assert!(app.xpire_auto_tick(now + 29 * SECOND).is_empty());
+        let effects = app.xpire_auto_tick(now + 61 * SECOND);
+        assert_eq!(effects.len(), 1, "first heartbeat after the delay");
         // Progress credited; the next beat is a minute from the send.
         let seq = app.state.xpire_auto.seq;
         app.xpire_auto_answer(
@@ -1594,9 +1875,22 @@ mod tests {
         );
         assert!(app.state.xpire_auto.current.is_none());
         assert!(app.state.xpire_auto.quest_status.contains("Claim"));
+        // Completion rests globally for 15 to 25 minutes.
+        let rest_until = app.state.xpire_auto.quest_rest_until_ms;
+        assert!(rest_until >= now + 15 * MINUTE);
+        assert!(rest_until <= now + 25 * MINUTE + 5 * SECOND);
+        assert!(app.state.xpire_auto.quest_status.contains("Resting"));
+        assert!(app.state.xpire_auto.quest_status.contains("0 queued"));
+        assert!(
+            app.state
+                .xpire_auto
+                .quest_status
+                .contains("1 waiting to claim")
+        );
     }
+
     #[test]
-    fn achievement_quests_are_skipped_without_enrolling() {
+    fn achievement_quests_are_not_queued() {
         let mut app = Application::default();
         app.state.xpire2.risk_master = true;
         app.state.xpire2.risk_quest_auto = true;
@@ -1618,9 +1912,200 @@ mod tests {
                 body: body.to_string(),
             }),
         );
-        // No enroll goes out; the status says to do it in Discord.
+        // Dropped at discovery: not queued, not counted, no enroll.
         assert!(effects.is_empty());
         assert!(app.state.xpire_auto.current.is_none());
-        assert!(app.state.xpire_auto.quest_status.contains("can't be run"));
+        assert!(app.state.xpire_auto.queue.is_empty());
+        assert_eq!(app.state.xpire_auto.claimable, 0);
+        assert_eq!(
+            app.state.xpire_auto.quest_status,
+            "No quests to run right now."
+        );
+    }
+
+    #[test]
+    fn rest_blocks_the_next_quest_but_fetch_updates_the_queue() {
+        let expires = "2999-01-01T00:00:00+00:00";
+        let first = named_quest(
+            "1",
+            "First",
+            "WATCH_VIDEO",
+            expires,
+            enrolled("WATCH_VIDEO", 890),
+        );
+        let second = named_quest(
+            "2",
+            "Second",
+            "WATCH_VIDEO",
+            expires,
+            enrolled("WATCH_VIDEO", 0),
+        );
+        let (mut app, now, _) = quest_app(vec![first, second.clone()]);
+        assert_eq!(app.state.xpire_auto.current.as_ref().unwrap().name, "First");
+        assert!(app.state.xpire_auto.quest_status.contains("1 more queued"));
+        // First completes; Second must not chain in the same tick.
+        assert_eq!(app.xpire_auto_tick(now + 9 * SECOND).len(), 1);
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"user_status": {
+                "completed_at": "2026-12-28T01:00:00+00:00",
+                "progress": {"WATCH_VIDEO": {"value": 900}},
+            }}),
+        );
+        assert!(effects.is_empty(), "no zero-gap drain into Second");
+        assert!(app.state.xpire_auto.current.is_none());
+        assert_eq!(app.state.xpire_auto.queue.len(), 1);
+        let status = &app.state.xpire_auto.quest_status;
+        assert!(status.contains("Resting"), "{status}");
+        assert!(status.contains("1 queued"), "{status}");
+        assert!(status.contains("1 waiting to claim"), "{status}");
+        // A fetch during the rest updates the queue but starts nothing.
+        app.state.xpire_auto.next_fetch_ms = 0;
+        assert_eq!(app.xpire_auto_tick(now + MINUTE).len(), 1, "fetch goes out");
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"quests": [second], "quest_enrollment_blocked_until": null}),
+        );
+        assert!(effects.is_empty());
+        assert!(app.state.xpire_auto.current.is_none());
+        assert_eq!(app.state.xpire_auto.queue.len(), 1);
+        // Once the rest is over, Second may start.
+        let rest_until = app.state.xpire_auto.quest_rest_until_ms;
+        app.xpire_auto_tick(rest_until);
+        assert_eq!(
+            app.state.xpire_auto.current.as_ref().unwrap().name,
+            "Second"
+        );
+    }
+
+    #[test]
+    fn enrollment_refusal_rests_before_any_next_quest() {
+        let expires = "2999-01-01T00:00:00+00:00";
+        let first = named_quest("1", "First", "PLAY_ON_DESKTOP", expires, Value::Null);
+        let second = named_quest("2", "Second", "PLAY_ON_DESKTOP", expires, Value::Null);
+        let (mut app, now, effects) = quest_app(vec![first, second]);
+        assert_eq!(effects.len(), 1, "enroll goes out");
+        // Discord refuses with an hour to wait: the global rest is
+        // that long, before Second may start, and
+        // First itself keeps its longer per-quest rest.
+        let effects = answer(&mut app, 429, json!({"retry_after": 3600}));
+        assert!(effects.is_empty());
+        assert!(app.state.xpire_auto.current.is_none());
+        assert!(app.state.xpire_auto.quest_rest_until_ms >= now + 59 * MINUTE);
+        assert!(app.state.xpire_auto.skip_until["1"] >= now + 6 * 60 * MINUTE - SECOND);
+        app.state.xpire_auto.next_fetch_ms = now + 2 * 60 * MINUTE;
+        assert!(app.xpire_auto_tick(now + 31 * MINUTE).is_empty());
+        assert!(app.state.xpire_auto.current.is_none());
+        // A short retry_after still rests half an hour globally.
+        let (mut app, now, _) = quest_app(vec![named_quest(
+            "1",
+            "First",
+            "PLAY_ON_DESKTOP",
+            expires,
+            Value::Null,
+        )]);
+        answer(&mut app, 400, json!({"retry_after": 5}));
+        assert!(app.state.xpire_auto.quest_rest_until_ms >= now + 30 * MINUTE - SECOND);
+    }
+
+    #[test]
+    fn expired_current_quest_rests() {
+        let expires = "2999-01-01T00:00:00+00:00";
+        let quest = named_quest(
+            "1",
+            "Old",
+            "PLAY_ON_DESKTOP",
+            expires,
+            enrolled("PLAY_ON_DESKTOP", 0),
+        );
+        let next = named_quest(
+            "2",
+            "Next",
+            "PLAY_ON_DESKTOP",
+            expires,
+            enrolled("PLAY_ON_DESKTOP", 0),
+        );
+        let (mut app, now, _) = quest_app(vec![quest, next]);
+        assert!(app.state.xpire_auto.current.is_some());
+        app.state.xpire_auto.in_flight = None;
+        app.state.xpire_auto.current.as_mut().unwrap().expires_ms = now;
+        app.state.xpire_auto.next_fetch_ms = now + 60 * MINUTE;
+        assert!(app.xpire_auto_tick(now + SECOND).is_empty());
+        assert!(app.state.xpire_auto.current.is_none());
+        // The failure rest, 10 to 15 minutes, before Next may start.
+        let rest_until = app.state.xpire_auto.quest_rest_until_ms;
+        assert!(rest_until >= now + 10 * MINUTE);
+        assert!(rest_until <= now + 16 * MINUTE);
+        let status = &app.state.xpire_auto.quest_status;
+        assert!(status.contains("expired"), "{status}");
+        assert!(status.contains("Resting"), "{status}");
+        assert!(status.contains("1 queued"), "{status}");
+    }
+
+    #[test]
+    fn toggling_the_switch_does_not_clear_the_rest() {
+        let mut app = Application::default();
+        app.state.xpire2.risk_master = true;
+        let now = crate::clock::now_ms();
+        let rest_until = now + 20 * MINUTE;
+        app.state.xpire_auto.quest_rest_until_ms = rest_until;
+        app.state.xpire_auto.quest_completions = 2;
+        // Off, then on: the rest stands, the completion count for
+        // the new session starts over.
+        app.xpire_auto_tick(now);
+        app.state.xpire2.risk_quest_auto = true;
+        assert_eq!(app.xpire_auto_tick(now).len(), 1, "discovery goes out");
+        assert_eq!(app.state.xpire_auto.quest_rest_until_ms, rest_until);
+        assert_eq!(app.state.xpire_auto.quest_completions, 0);
+        let quest = named_quest(
+            "1",
+            "Waiting",
+            "WATCH_VIDEO",
+            "2999-01-01T00:00:00+00:00",
+            enrolled("WATCH_VIDEO", 0),
+        );
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"quests": [quest], "quest_enrollment_blocked_until": null}),
+        );
+        assert!(effects.is_empty(), "the rest still blocks the start");
+        assert!(app.state.xpire_auto.current.is_none());
+        assert_eq!(app.state.xpire_auto.queue.len(), 1);
+        assert_eq!(app.state.xpire_auto.quest_rest_until_ms, rest_until);
+    }
+
+    #[test]
+    fn three_completions_rest_for_six_hours() {
+        let quest = named_quest(
+            "1",
+            "Third",
+            "WATCH_VIDEO",
+            "2999-01-01T00:00:00+00:00",
+            enrolled("WATCH_VIDEO", 890),
+        );
+        let (mut app, now, _) = quest_app(vec![quest]);
+        app.state.xpire_auto.quest_completions = 2;
+        assert_eq!(app.xpire_auto_tick(now + 9 * SECOND).len(), 1);
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"user_status": {
+                "completed_at": "2026-12-28T01:00:00+00:00",
+                "progress": {"WATCH_VIDEO": {"value": 900}},
+            }}),
+        );
+        assert!(effects.is_empty());
+        assert!(app.state.xpire_auto.quest_capped);
+        assert!(app.state.xpire_auto.quest_rest_until_ms >= now + 6 * 60 * MINUTE - SECOND);
+        assert_eq!(app.state.xpire_auto.quest_completions, 0);
+        let status = &app.state.xpire_auto.quest_status;
+        assert!(status.contains("three quests"), "{status}");
+        assert!(status.contains("Resting 6 hours"), "{status}");
+        app.state.xpire_auto.next_fetch_ms = now + 7 * 60 * MINUTE;
+        assert!(app.xpire_auto_tick(now + 60 * MINUTE).is_empty());
+        assert!(app.state.xpire_auto.current.is_none());
     }
 }

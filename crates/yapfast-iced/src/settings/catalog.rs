@@ -759,7 +759,7 @@ catalog! {
         "push to talk override";
     XpireRiskQuestAuto in XpireQol: later("Auto quests"),
         later("Accept and run Discord quests one at a time. Account risk."),
-        later("Video, play and activity quests run in real time, soonest to expire first. Achievement quests are left for Discord itself, and rewards are never claimed for you: claim them in Discord."),
+        later("Video, play and activity quests run one at a time in real time, enrolled quests first, with a rest between quests and a longer rest after three completions. Achievement quests are not run, and rewards are never claimed for you: claim them in Discord."),
         "quests auto complete rewards orbs";
     XpireRiskBadgeAuto in XpireQol: later("Complete badges"),
         later("Rotate detectable games as if playing them. Account risk."),
