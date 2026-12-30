@@ -48,6 +48,11 @@ pub struct Xpire2 {
     pub auto_spoiler: bool,
     pub remove_hidden_chars: bool,
     pub polish_wording: bool,
+    /// Polish wording's picks: what it tidies. The first two are how it
+    /// always behaved, so they start on.
+    pub polish_capitalize_first: bool,
+    pub polish_full_stop: bool,
+    pub polish_capitalize_sentences: bool,
     pub composer_tools: bool,
     pub text_shortcuts: bool,
     pub warn_personal_info: bool,
@@ -135,6 +140,9 @@ impl Default for Xpire2 {
             auto_spoiler: false,
             remove_hidden_chars: false,
             polish_wording: false,
+            polish_capitalize_first: true,
+            polish_full_stop: true,
+            polish_capitalize_sentences: false,
             composer_tools: false,
             text_shortcuts: false,
             warn_personal_info: false,
@@ -668,17 +676,72 @@ pub fn remove_hidden_chars(body: &str) -> String {
         .collect()
 }
 
-/// Capitalize the first letter and end with a full stop.
-pub fn polish_wording(body: &str) -> String {
+/// What polish wording tidies, as picked in its settings.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PolishOptions {
+    pub capitalize_first: bool,
+    pub full_stop: bool,
+    pub capitalize_sentences: bool,
+}
+
+impl Default for PolishOptions {
+    /// How polish wording behaved before it had picks.
+    fn default() -> Self {
+        PolishOptions {
+            capitalize_first: true,
+            full_stop: true,
+            capitalize_sentences: false,
+        }
+    }
+}
+
+impl Xpire2 {
+    pub fn polish_options(&self) -> PolishOptions {
+        PolishOptions {
+            capitalize_first: self.polish_capitalize_first,
+            full_stop: self.polish_full_stop,
+            capitalize_sentences: self.polish_capitalize_sentences,
+        }
+    }
+}
+
+/// Tidy a sent message as picked: capitalize its first letter, capitalize
+/// after a sentence ends, and end it with a full stop. Commands, quotes
+/// and code go as written, and with nothing picked so does everything.
+pub fn polish_wording(body: &str, options: PolishOptions) -> String {
     let trimmed = body.trim();
-    if trimmed.is_empty() || trimmed.starts_with(['/', '=', '<', '>', '|', '`']) {
+    if trimmed.is_empty()
+        || trimmed.starts_with(['/', '=', '<', '>', '|', '`'])
+        || !(options.capitalize_first || options.full_stop || options.capitalize_sentences)
+    {
         return body.to_owned();
     }
-    let mut chars = trimmed.chars();
-    let first = chars.next().unwrap_or_default();
-    let mut out: String = first.to_uppercase().collect();
-    out.push_str(chars.as_str());
-    if !out.ends_with(['.', '!', '?', '…']) {
+    let mut out = String::with_capacity(trimmed.len() + 1);
+    let mut sentence_start = false;
+    let mut after_end = false;
+    for (at, ch) in trimmed.chars().enumerate() {
+        if at == 0 && options.capitalize_first && ch.is_alphabetic() {
+            out.extend(ch.to_uppercase());
+            continue;
+        }
+        if sentence_start && ch.is_alphabetic() {
+            out.extend(ch.to_uppercase());
+            sentence_start = false;
+            after_end = false;
+            continue;
+        }
+        out.push(ch);
+        if matches!(ch, '.' | '!' | '?' | '…') {
+            after_end = true;
+        } else if after_end && ch.is_whitespace() {
+            if options.capitalize_sentences {
+                sentence_start = true;
+            }
+        } else if !ch.is_whitespace() {
+            after_end = false;
+        }
+    }
+    if options.full_stop && !out.ends_with(['.', '!', '?', '…']) {
         out.push('.');
     }
     out
@@ -1086,8 +1149,41 @@ mod tests {
         assert_eq!(auto_spoiler("hi"), "||hi||");
         assert_eq!(auto_spoiler("||hi||"), "||hi||");
         assert_eq!(remove_hidden_chars("a\u{200b}b\u{202e}c"), "abc");
-        assert_eq!(polish_wording("hello there"), "Hello there.");
-        assert_eq!(polish_wording("already done!"), "Already done!");
+        let polish = PolishOptions::default();
+        assert_eq!(polish_wording("hello there", polish), "Hello there.");
+        assert_eq!(polish_wording("already done!", polish), "Already done!");
+        // Each pick on its own, and none of them.
+        let only = |first, stop, sentences| PolishOptions {
+            capitalize_first: first,
+            full_stop: stop,
+            capitalize_sentences: sentences,
+        };
+        assert_eq!(
+            polish_wording("hello there", only(true, false, false)),
+            "Hello there"
+        );
+        assert_eq!(
+            polish_wording("hello there", only(false, true, false)),
+            "hello there."
+        );
+        assert_eq!(
+            polish_wording("hello there. how are you? fine", only(false, false, true)),
+            "hello there. How are you? Fine"
+        );
+        assert_eq!(
+            polish_wording("hello there. how are you", only(true, true, true)),
+            "Hello there. How are you."
+        );
+        assert_eq!(
+            polish_wording("  hello there  ", only(false, false, false)),
+            "  hello there  "
+        );
+        assert_eq!(polish_wording("/roll 2d6", polish), "/roll 2d6");
+        // A decimal point is not a sentence end.
+        assert_eq!(
+            polish_wording("it is 3.5 or so", only(false, false, true)),
+            "it is 3.5 or so"
+        );
         assert!(text_shortcuts("(shrug)").contains('ツ'));
         assert!(looks_personal("mail me at a@b.co"));
         assert!(looks_personal("call 5551234567"));

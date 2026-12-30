@@ -388,7 +388,7 @@ impl Application {
                 body = super::xpire2::text_shortcuts(&body);
             }
             if xp.polish_wording {
-                body = super::xpire2::polish_wording(&body);
+                body = super::xpire2::polish_wording(&body, xp.polish_options());
             }
             if xp.auto_spoiler {
                 body = super::xpire2::auto_spoiler(&body);

@@ -339,6 +339,12 @@ impl KeptSticker {
     }
 }
 
+/// Polish wording's first two picks start on, as it always behaved;
+/// an older layout.json without them loads with them on.
+fn polish_on() -> bool {
+    true
+}
+
 /// xpire switches, kept as one `xpire2` object in layout.json.
 /// Everything off except the character counter and copy suite rows.
 #[derive(Clone, Debug, PartialEq, serde::Deserialize, serde::Serialize)]
@@ -371,6 +377,12 @@ pub struct Xpire2Prefs {
     pub auto_spoiler: bool,
     pub remove_hidden_chars: bool,
     pub polish_wording: bool,
+    #[serde(default = "polish_on")]
+    pub polish_capitalize_first: bool,
+    #[serde(default = "polish_on")]
+    pub polish_full_stop: bool,
+    #[serde(default)]
+    pub polish_capitalize_sentences: bool,
     pub composer_tools: bool,
     pub text_shortcuts: bool,
     pub warn_personal_info: bool,
@@ -458,6 +470,9 @@ impl Default for Xpire2Prefs {
             auto_spoiler: core.auto_spoiler,
             remove_hidden_chars: core.remove_hidden_chars,
             polish_wording: core.polish_wording,
+            polish_capitalize_first: core.polish_capitalize_first,
+            polish_full_stop: core.polish_full_stop,
+            polish_capitalize_sentences: core.polish_capitalize_sentences,
             composer_tools: core.composer_tools,
             text_shortcuts: core.text_shortcuts,
             warn_personal_info: core.warn_personal_info,
@@ -545,6 +560,9 @@ pub enum Xpire2Field {
     AutoSpoiler,
     RemoveHiddenChars,
     PolishWording,
+    PolishCapitalizeFirst,
+    PolishFullStop,
+    PolishCapitalizeSentences,
     ComposerTools,
     TextShortcuts,
     WarnPersonalInfo,
@@ -616,6 +634,9 @@ impl Xpire2Prefs {
             Xpire2Field::AutoSpoiler => self.auto_spoiler,
             Xpire2Field::RemoveHiddenChars => self.remove_hidden_chars,
             Xpire2Field::PolishWording => self.polish_wording,
+            Xpire2Field::PolishCapitalizeFirst => self.polish_capitalize_first,
+            Xpire2Field::PolishFullStop => self.polish_full_stop,
+            Xpire2Field::PolishCapitalizeSentences => self.polish_capitalize_sentences,
             Xpire2Field::ComposerTools => self.composer_tools,
             Xpire2Field::TextShortcuts => self.text_shortcuts,
             Xpire2Field::WarnPersonalInfo => self.warn_personal_info,
@@ -687,6 +708,9 @@ impl Xpire2Prefs {
             Xpire2Field::AutoSpoiler => self.auto_spoiler = on,
             Xpire2Field::RemoveHiddenChars => self.remove_hidden_chars = on,
             Xpire2Field::PolishWording => self.polish_wording = on,
+            Xpire2Field::PolishCapitalizeFirst => self.polish_capitalize_first = on,
+            Xpire2Field::PolishFullStop => self.polish_full_stop = on,
+            Xpire2Field::PolishCapitalizeSentences => self.polish_capitalize_sentences = on,
             Xpire2Field::ComposerTools => self.composer_tools = on,
             Xpire2Field::TextShortcuts => self.text_shortcuts = on,
             Xpire2Field::WarnPersonalInfo => self.warn_personal_info = on,
@@ -758,6 +782,9 @@ impl Xpire2Prefs {
             auto_spoiler: self.auto_spoiler,
             remove_hidden_chars: self.remove_hidden_chars,
             polish_wording: self.polish_wording,
+            polish_capitalize_first: self.polish_capitalize_first,
+            polish_full_stop: self.polish_full_stop,
+            polish_capitalize_sentences: self.polish_capitalize_sentences,
             composer_tools: self.composer_tools,
             text_shortcuts: self.text_shortcuts,
             warn_personal_info: self.warn_personal_info,
@@ -1995,5 +2022,22 @@ pub(crate) mod tests {
         let held = Held(lock());
         HOLDING.set(true);
         held
+    }
+}
+
+#[cfg(test)]
+mod xpire2_prefs_tests {
+    use super::Xpire2Prefs;
+
+    /// An older layout.json has none of polish wording's picks: the two
+    /// that were its whole behaviour load on, the new one off.
+    #[test]
+    fn older_xpire2_prefs_load_with_polish_defaults() {
+        let prefs: Xpire2Prefs =
+            serde_json::from_str(r#"{"polish_wording": true}"#).expect("older prefs load");
+        assert!(prefs.polish_wording);
+        assert!(prefs.polish_capitalize_first);
+        assert!(prefs.polish_full_stop);
+        assert!(!prefs.polish_capitalize_sentences);
     }
 }

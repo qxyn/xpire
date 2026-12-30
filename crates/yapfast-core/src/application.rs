@@ -132,7 +132,7 @@ pub use threads::{
 };
 pub use xpire::FakeAct;
 pub use xpire2::{
-    Act as Xpire2Act, Archived, Observed, Scheduled, Xpire2,
+    Act as Xpire2Act, Archived, Observed, PolishOptions, Scheduled, Xpire2,
     clean_channel_name as xpire_clean_channel_name,
 };
 pub use xpire3::{endpoint_ok as xpire_endpoint_ok, post_external as xpire_post_external};
