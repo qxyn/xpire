@@ -176,6 +176,19 @@ impl App {
     /// the camera being tried changed, and keybinds rest while one is
     /// recorded. It touches nothing while nothing was asked.
     pub fn settle(&mut self) -> Task<Message> {
+        // xpire settings a command changed in the core land in the
+        // preferences the window owns, so Settings shows them and
+        // the next whole-struct push doesn't undo them. The core
+        // already has them; nothing is dispatched back.
+        for changed in self.client.take_xpire_settings() {
+            self.layout.prefs.xpire2.apply_core(&changed.settings);
+            self.layout.prefs.xpire_keep_deleted = changed.keep_deleted;
+            self.layout.prefs.xpire_fake_suite = changed.fake_suite;
+            let root = self.client.root().to_owned();
+            crate::layout::store(&root, "xpire2", &self.layout.prefs.xpire2);
+            crate::layout::store(&root, "xpire_keep_deleted", changed.keep_deleted);
+            crate::layout::store(&root, "xpire_fake_suite", changed.fake_suite);
+        }
         let mut tasks = Vec::new();
         self.follow_protected();
         // A sync may close a screen the core closed, whose close asks

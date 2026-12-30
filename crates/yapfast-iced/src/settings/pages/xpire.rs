@@ -1387,10 +1387,10 @@ impl<'a> Page<'a> {
                 ),
             ],
             Modal::Mimic => vec![self.text_row(
-                later("Mimic user"),
-                later("A user id or exact author name. Their new messages in the open room are sent as yours. Account risk."),
+                later("Mimic users"),
+                later("User ids or exact author names, comma or space separated. Their new messages in the open room are sent as yours. Account risk."),
                 "settings-xpire-mimic-user",
-                later("Mimic user"),
+                later("Mimic users"),
                 &xp.mimic_user,
                 "mimic_user",
             )],

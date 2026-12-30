@@ -211,6 +211,13 @@ fn number(value: &Value) -> String {
 }
 
 impl AppState {
+    /// The `/` picker closes, as an xpire command draft takes the
+    /// composer over from it.
+    pub(super) fn close_slash_picker(&mut self) {
+        self.slash.query = None;
+        self.slash.dismissed = false;
+    }
+
     /// The command being written in the selected room's composer.
     pub fn command_draft(&self) -> Option<&CommandDraft> {
         let room = self.selected.as_deref()?;

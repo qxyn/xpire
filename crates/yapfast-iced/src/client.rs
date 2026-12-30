@@ -54,6 +54,9 @@ pub struct Client {
     sounds: Vec<(yapfast_core::sounds::Sound, f32)>,
     alerts: Vec<yapfast_core::chat::Alert>,
     copied_picture: Option<Vec<u8>>,
+    /// xpire settings a command changed in the core, for the window
+    /// to write back to its preferences (`take_xpire_settings`).
+    xpire_settings: Vec<yapfast_core::application::XpireSettings>,
     /// An address outside Yapfast to ask before opening, as a masked link
     /// does: a Rich Presence button's.
     leaving: Option<String>,
@@ -91,6 +94,7 @@ impl Client {
             sounds: Vec::new(),
             alerts: Vec::new(),
             copied_picture: None,
+            xpire_settings: Vec::new(),
             leaving: None,
             share_typing: true,
             #[cfg(test)]
@@ -224,6 +228,12 @@ impl Client {
         self.copied_picture.take()
     }
 
+    /// xpire settings commands changed since this was last asked.
+    /// The core already has them; the window only keeps them.
+    pub fn take_xpire_settings(&mut self) -> Vec<yapfast_core::application::XpireSettings> {
+        std::mem::take(&mut self.xpire_settings)
+    }
+
     /// The address to ask before opening, since this was last asked.
     pub fn take_leaving(&mut self) -> Option<String> {
         self.leaving.take()
@@ -262,6 +272,10 @@ impl Client {
                 }
                 Effect::Backend(yapfast_core::chat::Command::Typing { force, .. })
                     if !self.share_typing && !force => {}
+                // A command changed xpire's settings in the core:
+                // queue them for the window's preferences. Nothing
+                // is dispatched back, so there is no loop.
+                Effect::XpireSettings(settings) => self.xpire_settings.push(*settings),
                 Effect::Backend(command) => {
                     #[cfg(test)]
                     self.sent.push(command.clone());

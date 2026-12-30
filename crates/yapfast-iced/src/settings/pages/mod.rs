@@ -521,7 +521,11 @@ impl Settings {
                 match which {
                     "hide_words" => prefs.xpire2.hide_words = text,
                     "secret_passphrase" => prefs.xpire2.secret_passphrase = text,
-                    "mimic_user" => prefs.xpire2.mimic_user = text,
+                    "mimic_user" => {
+                        prefs.xpire2.mimic_users =
+                            yapfast_core::application::xpire_parse_mimic_users(&text);
+                        prefs.xpire2.mimic_user = text;
+                    }
                     "follow_user" => prefs.xpire2.follow_user = text,
                     "watermark_text" => prefs.xpire2.watermark_text = text,
                     "ping_url" => prefs.xpire2.ping_url = text,

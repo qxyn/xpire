@@ -968,3 +968,33 @@ fn the_typing_line_has_its_own_strip_over_the_composer_and_never_covers_a_messag
         "on the line's strip: {note:?} {words:?}"
     );
 }
+
+#[test]
+fn an_xpire_command_runs_locally_and_writes_its_setting_back() {
+    let (mut app, folder) = preview();
+    let before = app.client.state().messages.len();
+    interact(&mut app, |ui| {
+        ui.click(Id::new(COMPOSER)).expect("the composer");
+        ui.typewrite("/mimic on");
+        ui.tap_key(keyboard::Key::Named(key::Named::Enter));
+    });
+    // Nothing was posted, the composer is empty, the notice answers.
+    assert_eq!(app.client.state().messages.len(), before);
+    assert!(app.composer.draft.is_empty());
+    assert!(
+        app.client
+            .state()
+            .notice
+            .as_deref()
+            .is_some_and(|notice| notice.contains("Mimic is on")),
+        "{:?}",
+        app.client.state().notice
+    );
+    // The core's change landed in the preferences Settings reads,
+    // and in layout.json, without being dispatched back.
+    assert!(app.client.state().xpire2.risk_mimic);
+    assert!(app.layout.prefs.xpire2.risk_mimic);
+    crate::layout::flush(folder.path());
+    let kept = std::fs::read_to_string(folder.path().join("layout.json")).expect("layout kept");
+    assert!(kept.contains("\"risk_mimic\":true"), "{kept}");
+}

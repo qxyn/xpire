@@ -68,6 +68,7 @@ mod xpire;
 mod xpire2;
 mod xpire3;
 mod xpire_auto;
+mod xpire_commands;
 
 pub use arrange::{Landing, MoveSync};
 pub use browse::{BrowseChannels, BrowsedChannel, BrowsedKind};
@@ -132,8 +133,8 @@ pub use threads::{
 };
 pub use xpire::FakeAct;
 pub use xpire2::{
-    Act as Xpire2Act, Archived, Observed, PolishOptions, Scheduled, Xpire2,
-    clean_channel_name as xpire_clean_channel_name,
+    Act as Xpire2Act, Archived, Observed, PolishOptions, Scheduled, Xpire2, XpireSettings,
+    clean_channel_name as xpire_clean_channel_name, parse_mimic_users as xpire_parse_mimic_users,
 };
 pub use xpire3::{endpoint_ok as xpire_endpoint_ok, post_external as xpire_post_external};
 
@@ -873,6 +874,11 @@ pub struct AppState {
     pub xpire_warned: Option<String>,
     /// When a local reminder falls due, in ms.
     pub xpire_reminder: Option<u64>,
+    /// What that reminder says, when it was given words.
+    pub xpire_reminder_text: String,
+    /// A bulk delete armed by command and waiting for its confirm:
+    /// room, most messages it may take, when the arm lapses (ms).
+    pub xpire_bulk_armed: Option<(String, usize, u64)>,
     /// Senders wearing a fake local tag.
     pub xpire_fake_tags: std::collections::HashSet<String>,
     /// The last voice room joined, for sticky voice.
@@ -3361,6 +3367,10 @@ pub struct ActivityButtonPress {
 pub enum Effect {
     Start(chat::Start),
     Backend(Command),
+    /// xpire settings a command changed in the core: the window
+    /// writes them back to its own preferences and keeps them,
+    /// without telling the core again (it already has them).
+    XpireSettings(Box<XpireSettings>),
     /// Notify the person of a new message, if they aren't looking at Yapfast.
     Notify(chat::Alert),
     /// Play one of Yapfast's sounds, as the person set them.
@@ -5991,7 +6001,9 @@ impl Application {
                 self.state.xpire_scheduled = Some(scheduled);
                 if self.state.xpire2.drafts_persist {
                     for (room, text) in xpire2::read_drafts(&root.join("xpire-drafts.json")) {
-                        self.state.drafts.entry(room).or_insert(text);
+                        if !xpire_commands::is_command_draft(&text) {
+                            self.state.drafts.entry(room).or_insert(text);
+                        }
                     }
                 }
                 self.state.xpire_data_dir = Some(root);

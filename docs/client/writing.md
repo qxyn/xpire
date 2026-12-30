@@ -111,6 +111,22 @@ command's name back. What they show and do is the core's
 (`application/slash.rs`): the draft carries the query and each option's
 text, and `Action::Send` runs the command.
 
+xpire's own commands (`application/xpire_commands.rs`) are typed the
+same way and run locally: a defined name (`/mimic`, `/secret`,
+`/help`, …) or anything under `/x` is intercepted at the top of
+sending, before the room has to be postable, and is never sent,
+never shows typing and is never kept as a draft; the notice strip
+answers. An unknown bare `/foo` is left to apps' and plugins'
+commands, and an unknown `/x foo` is an error notice, never posted.
+A bare command only reports; switches take an explicit value
+(`/mimic toggle:on`), and only `/risk on|off` touches the
+account-risk master. What a command changes in the core comes back
+as `Effect::XpireSettings`, which the window writes into its
+preferences without dispatching it again, so Settings shows the
+same state. The feature itself is the real one: mimic targets
+added by command copy through the same queue and send as the
+Settings switch.
+
 The expression picker (`picker/`): in a Discord
 room the composer's GIF, sticker and emoji buttons open one panel of three
 tabs over them (498 by 486; its left edge drags it wider, up to 8 px

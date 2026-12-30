@@ -97,8 +97,8 @@ pub struct Xpire2 {
     pub risk_quest_auto: bool,
     pub risk_badge_auto: bool,
     pub secret_passphrase: String,
-    /// Who mimic copies: a user id or an exact author name.
-    pub mimic_user: String,
+    /// Who mimic copies: user ids or exact author names.
+    pub mimic_users: Vec<String>,
     /// Who follow-voice follows, by user id.
     pub follow_user: String,
     pub watermark_text: String,
@@ -185,7 +185,7 @@ impl Default for Xpire2 {
             risk_quest_auto: false,
             risk_badge_auto: false,
             secret_passphrase: String::new(),
-            mimic_user: String::new(),
+            mimic_users: Vec::new(),
             follow_user: String::new(),
             watermark_text: String::new(),
             ping_url: String::new(),
@@ -193,6 +193,16 @@ impl Default for Xpire2 {
             translate_url: String::new(),
         }
     }
+}
+
+/// xpire settings as a command left them, for the window to write
+/// back to the preferences it owns: the switches, plus the two
+/// xpire toggles that live beside them there.
+#[derive(Clone, Debug, PartialEq)]
+pub struct XpireSettings {
+    pub settings: Xpire2,
+    pub keep_deleted: bool,
+    pub fake_suite: bool,
 }
 
 impl Xpire2 {
@@ -583,6 +593,20 @@ pub fn mimic_matches(who: &str, sender: &str, author: &str) -> bool {
         value.strip_prefix("discord:").unwrap_or(value)
     }
     !bare(who).is_empty() && bare(who) == bare(sender)
+}
+
+/// Mimic targets as typed in Settings: ids or exact names, comma or
+/// space separated, duplicates and blanks dropped. A name with a
+/// space in it is set with `/mimic add:` instead, which keeps it whole.
+pub fn parse_mimic_users(text: &str) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for part in text.split([',', ' ', '\t', '\n']) {
+        let part = part.trim();
+        if !part.is_empty() && !out.iter().any(|kept| kept == part) {
+            out.push(part.to_owned());
+        }
+    }
+    out
 }
 
 /// A copied body with its pings defused: `@everyone`, `@here` and
@@ -1218,7 +1242,7 @@ mod tests {
         app.state.xpire2.risk_auto_react = true;
         app.state.xpire2.risk_mimic = true;
         app.state.xpire2.risk_ghost_messages = true;
-        app.state.xpire2.mimic_user = "12345".into();
+        app.state.xpire2.mimic_users = vec!["12345".into()];
         app.state.selected = Some("room".into());
         // As turning the switches on seeds it.
         app.state.xpire_seen_room = Some("room".into());
@@ -1287,7 +1311,7 @@ mod tests {
         app.state.xpire2.risk_auto_react = true;
         app.state.xpire2.risk_mimic = true;
         app.state.xpire2.risk_ghost_messages = true;
-        app.state.xpire2.mimic_user = "12345".into();
+        app.state.xpire2.mimic_users = vec!["12345".into()];
         app.state.selected = Some("room".into());
         app.state.xpire_seen_room = Some("room".into());
         let now = crate::clock::now_ms() / 1_000;
@@ -1548,7 +1572,10 @@ impl Application {
         }
         if now.drafts_persist && !was.drafts_persist {
             if let Some(root) = self.state.xpire_data_dir.clone() {
-                for (room, text) in read_drafts(&root.join("xpire-drafts.json")) {
+                for (room, text) in read_drafts(&root.join("xpire-drafts.json"))
+                    .into_iter()
+                    .filter(|(_, text)| !super::xpire_commands::is_command_draft(text))
+                {
                     self.state.drafts.entry(room).or_insert(text);
                 }
             }
@@ -1650,7 +1677,7 @@ impl Application {
         let was_react = was.risk_master && was.risk_auto_react;
         let was_mimic = was.risk_master && was.risk_mimic;
         if (react_on && !was_react)
-            || (mimic_on && (!was_mimic || now.mimic_user != was.mimic_user))
+            || (mimic_on && (!was_mimic || now.mimic_users != was.mimic_users))
         {
             self.state.xpire_seen_items = self
                 .state
@@ -1842,10 +1869,11 @@ impl Application {
                     .xpire_react_queue
                     .push((room.to_owned(), message.item.clone(), due));
             }
-            let who = xp.mimic_user.trim();
             if mimic_on
-                && !who.is_empty()
-                && mimic_matches(who, &message.sender, &message.author)
+                && xp
+                    .mimic_users
+                    .iter()
+                    .any(|who| mimic_matches(who.trim(), &message.sender, &message.author))
                 && !message.body.trim().is_empty()
                 && message.body.len() <= 2_000
                 && !super::xpire3::is_secret(&message.body)
@@ -2138,6 +2166,7 @@ impl Application {
             }
             Act::RemindMe(minutes) => {
                 self.state.xpire_reminder = Some(crate::clock::now_ms() + minutes * 60_000);
+                self.state.xpire_reminder_text.clear();
                 self.state.notice = Some(format!("Reminder set for {minutes} minutes from now."));
                 vec![]
             }
@@ -2290,6 +2319,11 @@ impl Application {
             self.state.notice = Some("Write the message first, then schedule it.".into());
             return vec![];
         }
+        if super::xpire_commands::is_command_draft(&text) {
+            self.state.notice =
+                Some("That's an xpire command; it runs locally and can't be scheduled.".into());
+            return vec![];
+        }
         if self.secret_blocked(&text) {
             self.state.notice = Some(super::compose::secret_notice());
             return vec![];
@@ -2342,7 +2376,15 @@ impl Application {
         }
         self.state.xpire_drafts_written = now;
         if let Some(root) = self.state.xpire_data_dir.clone() {
-            write_drafts(&root.join("xpire-drafts.json"), &self.state.drafts);
+            // A command draft is never kept: it may hold a passphrase.
+            let kept: std::collections::HashMap<String, String> = self
+                .state
+                .drafts
+                .iter()
+                .filter(|(_, text)| !super::xpire_commands::is_command_draft(text))
+                .map(|(room, text)| (room.clone(), text.clone()))
+                .collect();
+            write_drafts(&root.join("xpire-drafts.json"), &kept);
         }
     }
 
@@ -2411,7 +2453,12 @@ impl Application {
         }
         if self.state.xpire_reminder.is_some_and(|due| now >= due) {
             self.state.xpire_reminder = None;
-            self.state.notice = Some("Reminder: the time you set has passed.".into());
+            let words = std::mem::take(&mut self.state.xpire_reminder_text);
+            self.state.notice = Some(if words.is_empty() {
+                "Reminder: the time you set has passed.".into()
+            } else {
+                format!("Reminder: {words}")
+            });
         }
         // The risk switches are rechecked every tick: turning either
         // off stops the queue where it is.

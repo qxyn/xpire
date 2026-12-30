@@ -425,7 +425,12 @@ pub struct Xpire2Prefs {
     pub risk_quest_auto: bool,
     pub risk_badge_auto: bool,
     pub secret_passphrase: String,
+    /// Mimic targets as the Settings field shows them, comma or
+    /// space separated; an older layout's single target lives here.
     pub mimic_user: String,
+    /// The same targets as a list, as commands keep them.
+    #[serde(default)]
+    pub mimic_users: Vec<String>,
     pub follow_user: String,
     pub watermark_text: String,
     pub ping_url: String,
@@ -441,7 +446,15 @@ pub struct Xpire2Prefs {
 
 impl Default for Xpire2Prefs {
     fn default() -> Self {
-        let core = yapfast_core::application::Xpire2::default();
+        Self::from_core(&yapfast_core::application::Xpire2::default())
+    }
+}
+
+impl Xpire2Prefs {
+    /// These preferences as the core's switches say, for a command
+    /// that changed them there: the window's own extras (the custom
+    /// activity text, GIF collections) are not the core's to set.
+    pub fn from_core(core: &yapfast_core::application::Xpire2) -> Self {
         Xpire2Prefs {
             archive_messages: core.archive_messages,
             profile_history: core.profile_history,
@@ -515,18 +528,28 @@ impl Default for Xpire2Prefs {
             risk_quest_auto: core.risk_quest_auto,
             risk_badge_auto: core.risk_badge_auto,
             secret_passphrase: core.secret_passphrase.clone(),
-            mimic_user: core.mimic_user.clone(),
+            mimic_user: core.mimic_users.join(", "),
+            mimic_users: core.mimic_users.clone(),
             follow_user: core.follow_user.clone(),
             watermark_text: core.watermark_text.clone(),
             ping_url: core.ping_url.clone(),
             upload_url: core.upload_url.clone(),
             translate_url: core.translate_url.clone(),
             custom_activity_text: String::new(),
-            rpc: Default::default(),
-            custom_idle_minutes: 5,
-            observation_cap: 2000,
+            rpc: core.rpc.clone(),
+            custom_idle_minutes: core.custom_idle_minutes,
+            observation_cap: core.observation_cap,
             gif_collections_map: Default::default(),
         }
+    }
+
+    /// Takes the core's switches in, keeping the window's extras.
+    pub fn apply_core(&mut self, core: &yapfast_core::application::Xpire2) {
+        let text = std::mem::take(&mut self.custom_activity_text);
+        let gifs = std::mem::take(&mut self.gif_collections_map);
+        *self = Self::from_core(core);
+        self.custom_activity_text = text;
+        self.gif_collections_map = gifs;
     }
 }
 
@@ -827,7 +850,18 @@ impl Xpire2Prefs {
             risk_quest_auto: self.risk_quest_auto,
             risk_badge_auto: self.risk_badge_auto,
             secret_passphrase: self.secret_passphrase.clone(),
-            mimic_user: self.mimic_user.clone(),
+            mimic_users: {
+                // The field's text is what Settings edits, and an
+                // older layout's single target is only there; the
+                // list is what commands keep. Either way the same
+                // targets reach the core.
+                let parsed = yapfast_core::application::xpire_parse_mimic_users(&self.mimic_user);
+                if parsed.is_empty() && self.mimic_user.trim().is_empty() {
+                    self.mimic_users.clone()
+                } else {
+                    parsed
+                }
+            },
             follow_user: self.follow_user.clone(),
             watermark_text: self.watermark_text.clone(),
             ping_url: self.ping_url.clone(),
@@ -2028,6 +2062,37 @@ pub(crate) mod tests {
 #[cfg(test)]
 mod xpire2_prefs_tests {
     use super::Xpire2Prefs;
+
+    #[test]
+    fn an_older_single_mimic_target_migrates_to_the_list() {
+        let prefs: Xpire2Prefs =
+            serde_json::from_str(r#"{"mimic_user": "12345"}"#).expect("older prefs load");
+        assert_eq!(prefs.to_core().mimic_users, ["12345"]);
+        // The Settings field holds the whole list, comma or space split.
+        let prefs: Xpire2Prefs =
+            serde_json::from_str(r#"{"mimic_user": "12345, sam 67890"}"#).unwrap();
+        assert_eq!(prefs.to_core().mimic_users, ["12345", "sam", "67890"]);
+    }
+
+    #[test]
+    fn a_command_write_back_keeps_the_windows_extras() {
+        let mut prefs = Xpire2Prefs::default();
+        prefs.custom_activity_text = "mine".into();
+        prefs
+            .gif_collections_map
+            .insert("cats".into(), vec!["https://example.com/cat".into()]);
+        let mut core = prefs.to_core();
+        core.risk_mimic = true;
+        core.mimic_users = vec!["12345".into(), "67890".into()];
+        prefs.apply_core(&core);
+        assert!(prefs.risk_mimic);
+        assert_eq!(prefs.mimic_users, ["12345", "67890"]);
+        assert_eq!(prefs.mimic_user, "12345, 67890");
+        assert_eq!(prefs.custom_activity_text, "mine");
+        assert!(prefs.gif_collections_map.contains_key("cats"));
+        // And back to the core unchanged, so the next push agrees.
+        assert_eq!(prefs.to_core(), core);
+    }
 
     /// An older layout.json has none of polish wording's picks: the two
     /// that were its whole behaviour load on, the new one off.

@@ -136,6 +136,12 @@ impl Application {
         let Some(id) = self.state.selected.clone() else {
             return vec![];
         };
+        // An xpire command is the composer's own: no app picker over
+        // it, whatever apps offer a name like it.
+        if self.state.command_draft().is_none() && super::xpire_commands::is_command_draft(&body) {
+            self.state.close_slash_picker();
+            return self.set_draft_in(id, body);
+        }
         // `/` opens the app command picker; with a command being written,
         // the text is its focused option's. See application/slash.rs.
         match self.slash_draft(&id, &body) {
@@ -160,6 +166,11 @@ impl Application {
             return vec![];
         }
         self.state.drafts.insert(id.clone(), body.clone());
+        // A command draft is local only: no typing, no SaveDraft, no
+        // draft file, no plugin sees it. It may hold a passphrase.
+        if super::xpire_commands::is_command_draft(&body) {
+            return vec![];
+        }
         self.xpire2_persist_drafts();
         #[cfg(feature = "plugins")]
         self.plugins_composer(&id, &body);
@@ -517,6 +528,14 @@ impl Application {
 
     pub(super) fn send(&mut self) -> Vec<Effect> {
         match self.state.selected.clone() {
+            // An xpire command runs at once, even while the room's
+            // app commands are still loading.
+            Some(id)
+                if self.state.command_draft().is_none()
+                    && super::xpire_commands::is_command_draft(self.state.draft_in(&id)) =>
+            {
+                self.send_in(id)
+            }
             Some(id) if self.state.command_draft().is_some() => self.run_written_command(&id),
             // Until the room's commands come, `/` and what follows may be one
             // of them: it isn't sent as a message.
@@ -553,6 +572,14 @@ impl Application {
     /// Sends what the composer of a room on screen holds: the selected
     /// room's, or the thread's beside it.
     pub(super) fn send_in(&mut self, id: String) -> Vec<Effect> {
+        // xpire's commands first, before can_send_in: they work in a
+        // room this account can't post in, and they are never sent.
+        // An app command being written in this room keeps its text.
+        let writing_app_command = self.state.selected.as_deref() == Some(id.as_str())
+            && self.state.command_draft().is_some();
+        if !writing_app_command && let Some(effects) = self.xpire_command_in(&id) {
+            return effects;
+        }
         if !self.state.can_send_in(&id) {
             return vec![];
         }
