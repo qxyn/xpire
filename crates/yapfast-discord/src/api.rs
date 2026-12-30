@@ -73,59 +73,240 @@ pub struct XpireAutoAnswer {
     pub body: String,
 }
 
-/// The games the badge rotation can show, out of Discord's
-/// detectable-games list: real games with a Windows executable that
-/// is not a launcher, an icon, and a distributor to name.
-fn badge_games(list: &Value) -> Vec<Value> {
+/// The distributors a badge game may name, as Discord's list spells
+/// them. A game whose list entry names none of these still shows,
+/// with no distributor.
+const BADGE_DISTRIBUTORS: [&str; 9] = [
+    "steam",
+    "epic",
+    "battlenet",
+    "riot",
+    "gog",
+    "origin",
+    "uplay",
+    "discord",
+    "microsoft",
+];
+/// The fewest showable games a list must hold to be worth using; the
+/// core asks for the same before it rotates.
+const BADGE_GAMES_MIN: usize = 20;
+/// How long the kept badge games list is used before it is asked for
+/// again.
+const BADGE_GAMES_TTL: std::time::Duration = std::time::Duration::from_secs(18 * 60 * 60);
+/// The most a games list download may take, as the detectable list
+/// the game detection streams is capped.
+const BADGE_GAMES_LIMIT: u64 = 32 * 1024 * 1024;
+
+/// One game the badge rotation can show, out of Discord's
+/// detectable-games list, compact: a real game with a Windows
+/// executable that is not a launcher. The list's entries carry no
+/// `type` in practice, so one is only skipped when a type is present
+/// and is not a game type. `require_icon` is dropped for the
+/// games-v1 list, whose entries have no icon hash.
+fn badge_game(game: &Value, require_icon: bool) -> Option<Value> {
     const AVOID: [&str; 9] = [
         "test", "launcher", "crash", "helper", "setup", "update", "install", "unins", "redist",
     ];
+    match game.get("type") {
+        None | Some(Value::Null) => {}
+        Some(kind) if matches!(kind.as_u64(), Some(0) | Some(5)) => {}
+        Some(_) => return None,
+    }
+    let id = game["id"].as_str()?;
+    if !(17..=20).contains(&id.len()) || !id.bytes().all(|byte| byte.is_ascii_digit()) {
+        return None;
+    }
+    let name = game["name"].as_str().filter(|name| !name.is_empty())?;
+    if require_icon
+        && game["icon_hash"]
+            .as_str()
+            .is_none_or(|hash| hash.is_empty())
+    {
+        return None;
+    }
+    // The executable as its last two path parts, lowercase. A helper
+    // or installer name ranks below a plain one rather than ruling
+    // the game out: some games only list such a name.
+    let mut chosen = None;
+    let mut fallback = None;
+    for exe in game["executables"].as_array().into_iter().flatten() {
+        if exe["os"].as_str() != Some("win32") || exe["is_launcher"].as_bool() == Some(true) {
+            continue;
+        }
+        let Some(path) = exe["name"].as_str() else {
+            continue;
+        };
+        let lower = path.to_lowercase().replace('\\', "/");
+        let parts: Vec<&str> = lower
+            .split('/')
+            .map(|part| part.trim_start_matches('>'))
+            .filter(|part| !part.is_empty())
+            .collect();
+        let Some(file) = parts.last() else {
+            continue;
+        };
+        if !file.ends_with(".exe") {
+            continue;
+        }
+        let shown = if parts.len() >= 2 {
+            format!("{}/{}", parts[parts.len() - 2], file)
+        } else {
+            file.to_string()
+        };
+        if AVOID.iter().any(|word| file.contains(word)) {
+            fallback.get_or_insert(shown);
+            continue;
+        }
+        chosen = Some(shown);
+        break;
+    }
+    let exe = chosen.or(fallback)?;
+    // Steam preferred, else the first known distributor the list
+    // names, else none: the game shows either way.
+    let sku = game["third_party_skus"].as_array().and_then(|skus| {
+        let known = |sku: &&Value| {
+            sku["distributor"]
+                .as_str()
+                .is_some_and(|distributor| BADGE_DISTRIBUTORS.contains(&distributor))
+        };
+        skus.iter()
+            .filter(known)
+            .find(|sku| sku["distributor"].as_str() == Some("steam"))
+            .or_else(|| skus.iter().find(known))
+    });
+    Some(json!({
+        "id": id,
+        "name": name,
+        "exe": exe,
+        "distributor": sku.and_then(|sku| sku["distributor"].as_str()),
+        "distributor_id": sku.and_then(|sku| sku["id"].as_str()),
+    }))
+}
+
+/// The games the badge rotation can show, out of a whole list.
+#[cfg(test)]
+fn badge_games(list: &Value, require_icon: bool) -> Vec<Value> {
     let Some(list) = list.as_array() else {
         return Vec::new();
     };
-    let mut games = Vec::new();
-    for game in list {
-        if !matches!(game["type"].as_u64(), Some(0) | Some(5)) {
-            continue;
+    list.iter()
+        .filter_map(|game| badge_game(game, require_icon))
+        .collect()
+}
+
+/// [`badge_games`] read from a stream, one entry at a time, so the
+/// whole list never sits in memory.
+fn parse_badge_list(
+    reader: impl std::io::Read,
+    require_icon: bool,
+) -> Result<Vec<Value>, serde_json::Error> {
+    struct Visitor(bool);
+    impl<'de> serde::de::Visitor<'de> for Visitor {
+        type Value = Vec<Value>;
+
+        fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            formatter.write_str("a list of games")
         }
-        let (Some(id), Some(name)) = (game["id"].as_str(), game["name"].as_str()) else {
-            continue;
-        };
-        if game["icon"].is_null() && game["icon_hash"].is_null() {
-            continue;
-        }
-        let exe = game["executables"].as_array().and_then(|executables| {
-            executables.iter().find_map(|exe| {
-                if exe["os"].as_str() != Some("win32") || exe["is_launcher"].as_bool() == Some(true)
-                {
-                    return None;
+
+        fn visit_seq<A: serde::de::SeqAccess<'de>>(
+            self,
+            mut seq: A,
+        ) -> Result<Vec<Value>, A::Error> {
+            let mut games = Vec::new();
+            while let Some(game) = seq.next_element::<Value>()? {
+                if let Some(game) = badge_game(&game, self.0) {
+                    games.push(game);
                 }
-                let name = exe["name"].as_str()?.to_lowercase().replace('\\', "/");
-                let file = name.rsplit('/').next()?;
-                (file.ends_with(".exe") && !AVOID.iter().any(|word| file.contains(word)))
-                    .then_some(name.trim_start_matches('>').to_owned())
-            })
-        });
-        let Some(exe) = exe else {
-            continue;
-        };
-        let sku = game["third_party_skus"].as_array().and_then(|skus| {
-            skus.iter()
-                .find(|sku| sku["distributor"].as_str() == Some("steam"))
-                .or_else(|| skus.first())
-        });
-        let Some(distributor) = sku.and_then(|sku| sku["distributor"].as_str()) else {
-            continue;
-        };
-        games.push(json!({
-            "id": id,
-            "name": name,
-            "exe": exe,
-            "distributor": distributor,
-            "distributor_id": sku.and_then(|sku| sku["id"].as_str()),
-        }));
+            }
+            Ok(games)
+        }
     }
-    games
+    let mut deserializer = serde_json::Deserializer::from_reader(std::io::BufReader::new(reader));
+    let games = serde::Deserializer::deserialize_seq(&mut deserializer, Visitor(require_icon))?;
+    deserializer.end()?;
+    Ok(games)
+}
+
+/// What one games list download gave.
+enum BadgeFetch {
+    Games(Vec<Value>, Option<String>),
+    /// The CDN's ETag still names the kept list.
+    Unchanged,
+}
+
+/// Which way a games list download failed.
+enum BadgeError {
+    /// No answer at all.
+    Offline,
+    Http(u16),
+    /// An answer came, but no usable list was in it.
+    Unusable,
+}
+
+/// The compact badge games list as the core is given it, with where
+/// it came from and whether it is the kept list after a failed
+/// refresh.
+fn badge_games_answer(games: Vec<Value>, source: &str, cached: bool) -> XpireAutoAnswer {
+    XpireAutoAnswer {
+        status: 200,
+        body: json!({"games": games, "source": source, "cached": cached}).to_string(),
+    }
+}
+
+/// The kept compact badge games list and its ETag.
+struct BadgeCache {
+    games: Vec<Value>,
+    fresh: bool,
+    etag: Option<String>,
+}
+
+/// Reads the kept list at `path`; none when there is no usable one.
+/// It reads the disk, so the async side calls it off its threads.
+fn read_badge_cache(path: &Path) -> Option<BadgeCache> {
+    let fresh = std::fs::metadata(path)
+        .and_then(|metadata| metadata.modified())
+        .ok()
+        .and_then(|modified| std::time::SystemTime::now().duration_since(modified).ok())
+        .is_some_and(|age| age < BADGE_GAMES_TTL);
+    let file = std::fs::File::open(path).ok()?;
+    let games: Vec<Value> = serde_json::from_reader(std::io::BufReader::new(file)).ok()?;
+    let usable = games.len() >= BADGE_GAMES_MIN
+        && games.iter().all(|game| {
+            game["id"].is_string() && game["name"].is_string() && game["exe"].is_string()
+        });
+    if !usable {
+        return None;
+    }
+    let etag = std::fs::read_to_string(path.with_extension("etag"))
+        .ok()
+        .filter(|etag| etag.len() <= 256);
+    Some(BadgeCache { games, fresh, etag })
+}
+
+/// Keeps the compact list at `path`, with the CDN's ETag beside it.
+/// A failure leaves the earlier list where it was.
+fn write_badge_cache(path: &Path, games: &[Value], etag: Option<&str>) {
+    let Ok(text) = serde_json::to_vec(games) else {
+        return;
+    };
+    if let Err(error) = crate::cache::write_bytes(path, &text) {
+        tracing::debug!(%error, "could not keep the badge games list");
+        return;
+    }
+    let etag_file = path.with_extension("etag");
+    let kept = match etag {
+        Some(etag) => crate::cache::write_bytes(&etag_file, etag.as_bytes()),
+        None => std::fs::remove_file(&etag_file).or_else(|error| {
+            if error.kind() == std::io::ErrorKind::NotFound {
+                Ok(())
+            } else {
+                Err(error.into())
+            }
+        }),
+    };
+    if let Err(error) = kept {
+        tracing::debug!(%error, "could not keep the badge games list's version");
+    }
 }
 
 /// How a message goes, besides what it says.
@@ -1110,7 +1291,7 @@ impl Api {
     ) -> Result<XpireAutoAnswer> {
         // Only the automation's own paths, so a core bug cannot turn
         // this into a general request as the account.
-        const PATHS: [&str; 3] = ["/quests/", "/applications/public", "/games/detectable"];
+        const PATHS: [&str; 2] = ["/quests/", "/applications/public"];
         if !(PATHS.iter().any(|prefix| path.starts_with(prefix)) || path == "/activities")
             || path.contains("..")
             || !matches!(method, "GET" | "POST")
@@ -1208,28 +1389,167 @@ impl Api {
     }
 
     /// The detectable-games list, filtered to the games the badge
-    /// rotation can show and given back compact: the whole list is
-    /// megabytes and only this much of it is ever used.
+    /// rotation can show and given back compact in an envelope that
+    /// says where the list came from: the whole list is megabytes and
+    /// only this much of it is ever used.
+    ///
+    /// The list is public, so it is fetched without the account: no
+    /// authorization and no super-properties go with these requests.
+    /// A fresh kept list is used as it is; past its TTL the CDN's
+    /// games.json is asked first, with the kept list's ETag, then the
+    /// detectable endpoint, then the CDN's games-v1.json with the
+    /// icon requirement dropped. A failure at every source keeps the
+    /// old list, and the envelope says so; with no kept list, the
+    /// answer says which way it failed instead of blaming a status
+    /// Discord never sent.
     async fn xpire_games(&self) -> Result<XpireAutoAnswer> {
-        let answer = self
-            .xpire_request("GET", "/games/detectable", None, false)
-            .await?;
-        if !(200..300).contains(&answer.status) {
-            return Ok(answer);
+        let cache_path = crate::cache::badge_games_file();
+        let cache = match cache_path.clone() {
+            Some(path) => tokio::task::spawn_blocking(move || read_badge_cache(&path))
+                .await
+                .ok()
+                .flatten(),
+            None => None,
+        };
+        if let Some(cache) = &cache
+            && cache.fresh
+        {
+            return Ok(badge_games_answer(cache.games.clone(), "cache", false));
         }
-        let list: Value =
-            serde_json::from_str(&answer.body).context("could not understand Discord's answer")?;
-        let games = badge_games(&list);
-        if list.as_array().is_none_or(|list| list.len() <= 100) || games.is_empty() {
+        let cdn = crate::ready::cdn();
+        let sources = [
+            (format!("{cdn}/detectables/games.json"), true, "cdn"),
+            (
+                format!("{}/games/detectable", self.base),
+                true,
+                "detectable",
+            ),
+            (
+                format!("{cdn}/detectables/games-v1.json"),
+                false,
+                "games-v1",
+            ),
+        ];
+        let mut errors = Vec::new();
+        for (index, (url, require_icon, source)) in sources.into_iter().enumerate() {
+            let etag = (index == 0)
+                .then(|| cache.as_ref().and_then(|cache| cache.etag.as_deref()))
+                .flatten();
+            match self.fetch_badge_games(url, etag, require_icon).await {
+                Ok(BadgeFetch::Unchanged) => {
+                    // The CDN says the kept list is still its list:
+                    // its age starts over.
+                    if let Some(cache) = cache {
+                        if let Some(path) = cache_path.clone() {
+                            let _ = tokio::task::spawn_blocking(move || {
+                                if let Ok(file) = std::fs::File::options().write(true).open(&path) {
+                                    let _ = file.set_modified(std::time::SystemTime::now());
+                                }
+                            })
+                            .await;
+                        }
+                        return Ok(badge_games_answer(cache.games, "cache", false));
+                    }
+                    errors.push(BadgeError::Unusable);
+                }
+                Ok(BadgeFetch::Games(games, etag)) => {
+                    if let Some(path) = cache_path.clone() {
+                        let kept = games.clone();
+                        // Only the CDN's list carries an ETag worth
+                        // keeping; a fallback list clears it, so the
+                        // next ask cannot be told it is unchanged.
+                        let etag = (index == 0).then_some(etag).flatten();
+                        let _ = tokio::task::spawn_blocking(move || {
+                            write_badge_cache(&path, &kept, etag.as_deref())
+                        })
+                        .await;
+                    }
+                    return Ok(badge_games_answer(games, source, false));
+                }
+                Err(error) => errors.push(error),
+            }
+        }
+        if let Some(cache) = cache {
+            return Ok(badge_games_answer(cache.games, "cache", true));
+        }
+        if errors
+            .iter()
+            .any(|error| matches!(error, BadgeError::Unusable))
+        {
             return Ok(XpireAutoAnswer {
-                status: 502,
-                body: String::new(),
+                status: 200,
+                body: json!({"games": [], "error": "unusable"}).to_string(),
             });
         }
-        Ok(XpireAutoAnswer {
-            status: 200,
-            body: Value::Array(games).to_string(),
-        })
+        if let Some(code) = errors.iter().rev().find_map(|error| match error {
+            BadgeError::Http(code) => Some(*code),
+            _ => None,
+        }) {
+            return Ok(XpireAutoAnswer {
+                status: code,
+                body: json!({"games": [], "error": "http", "http_status": code}).to_string(),
+            });
+        }
+        bail!("couldn't reach Discord for the games list")
+    }
+
+    /// One games list download, unauthenticated, streamed to a file
+    /// under the size cap and filtered as it is read back.
+    async fn fetch_badge_games(
+        &self,
+        url: String,
+        etag: Option<&str>,
+        require_icon: bool,
+    ) -> Result<BadgeFetch, BadgeError> {
+        use tokio::io::AsyncWriteExt as _;
+        let fetch = async {
+            let mut request = self.http.get(url);
+            if let Some(etag) = etag {
+                request = request.header(header::IF_NONE_MATCH, etag);
+            }
+            let mut response = request.send().await.map_err(|_| BadgeError::Offline)?;
+            if response.status() == StatusCode::NOT_MODIFIED {
+                return Ok(BadgeFetch::Unchanged);
+            }
+            if !response.status().is_success() {
+                return Err(BadgeError::Http(response.status().as_u16()));
+            }
+            let etag = response
+                .headers()
+                .get(header::ETAG)
+                .and_then(|etag| etag.to_str().ok())
+                .map(str::to_owned);
+            let temp = tempfile::NamedTempFile::new().map_err(|_| BadgeError::Unusable)?;
+            let mut file =
+                tokio::fs::File::from_std(temp.reopen().map_err(|_| BadgeError::Unusable)?);
+            let mut size = 0;
+            while let Some(chunk) = response.chunk().await.map_err(|_| BadgeError::Offline)? {
+                size += chunk.len() as u64;
+                if size > BADGE_GAMES_LIMIT {
+                    return Err(BadgeError::Unusable);
+                }
+                file.write_all(&chunk)
+                    .await
+                    .map_err(|_| BadgeError::Unusable)?;
+            }
+            file.flush().await.map_err(|_| BadgeError::Unusable)?;
+            drop(file);
+            let games = tokio::task::spawn_blocking(move || {
+                let file = temp.reopen().ok()?;
+                parse_badge_list(file, require_icon).ok()
+            })
+            .await
+            .ok()
+            .flatten()
+            .ok_or(BadgeError::Unusable)?;
+            if games.len() < BADGE_GAMES_MIN {
+                return Err(BadgeError::Unusable);
+            }
+            Ok(BadgeFetch::Games(games, etag))
+        };
+        tokio::time::timeout(std::time::Duration::from_secs(30), fetch)
+            .await
+            .unwrap_or(Err(BadgeError::Offline))
     }
 
     /// Records a Spotify track the account played for Discord's
@@ -4019,31 +4339,156 @@ mod tests {
         );
     }
 
+    fn badge_fixture(id: &str, extra: serde_json::Value) -> serde_json::Value {
+        let mut game = serde_json::json!({
+            "id": id,
+            "name": "Game",
+            "icon_hash": "abc",
+            "executables": [{"name": "game/game.exe", "os": "win32"}],
+            "third_party_skus": [{"distributor": "steam", "id": "s1"}],
+        });
+        if let (Some(game), Some(extra)) = (game.as_object_mut(), extra.as_object()) {
+            for (key, value) in extra {
+                if value.is_null() && key == "icon_hash" {
+                    game.remove(key);
+                } else {
+                    game.insert(key.clone(), value.clone());
+                }
+            }
+        }
+        game
+    }
+
     #[test]
     fn badge_games_keeps_showable_games_only() {
+        // The real shape: no `type` field at all.
         let list = serde_json::json!([
-            {"id": "1", "name": "Game", "type": 0, "icon_hash": "abc",
-             "executables": [
-                 {"name": "game/launcher.exe", "os": "win32", "is_launcher": true},
-                 {"name": "Game/Game.exe", "os": "win32"}],
-             "third_party_skus": [
-                 {"distributor": "epic", "id": "e1"},
-                 {"distributor": "steam", "id": "s1"}]},
-            {"id": "2", "name": "No icon", "type": 0,
-             "executables": [{"name": "game.exe", "os": "win32"}],
-             "third_party_skus": [{"distributor": "steam", "id": "s2"}]},
-            {"id": "3", "name": "Not a game", "type": 1, "icon_hash": "abc",
-             "executables": [{"name": "game.exe", "os": "win32"}],
-             "third_party_skus": [{"distributor": "steam", "id": "s3"}]},
-            {"id": "4", "name": "No distributor", "type": 5, "icon": "abc",
-             "executables": [{"name": "game.exe", "os": "win32"}],
-             "third_party_skus": []},
+            badge_fixture(
+                "123456789012345678",
+                serde_json::json!({
+                    "executables": [
+                        {"name": "game/launcher.exe", "os": "win32", "is_launcher": true},
+                        {"name": "Game/Binaries/Win64/Game.exe", "os": "win32"}],
+                    "third_party_skus": [
+                        {"distributor": "epic", "id": "e1"},
+                        {"distributor": "steam", "id": "s1"}],
+                })
+            ),
+            // No icon hash.
+            badge_fixture("123456789012345679", serde_json::json!({"icon_hash": null})),
+            // A type that is present and not a game type.
+            badge_fixture("123456789012345680", serde_json::json!({"type": 1})),
+            // Too short to be a game id, and not digits at all.
+            badge_fixture("123", serde_json::json!({})),
+            badge_fixture("12345678901234567x", serde_json::json!({})),
+            // No Windows executable.
+            badge_fixture(
+                "123456789012345681",
+                serde_json::json!({
+                    "executables": [{"name": "game", "os": "linux"}],
+                })
+            ),
         ]);
-        let games = super::badge_games(&list);
+        let games = super::badge_games(&list, true);
         assert_eq!(games.len(), 1);
-        assert_eq!(games[0]["exe"], "game/game.exe");
+        assert_eq!(games[0]["exe"], "win64/game.exe");
+        // Steam is preferred over the other distributors listed.
         assert_eq!(games[0]["distributor"], "steam");
         assert_eq!(games[0]["distributor_id"], "s1");
+    }
+
+    #[test]
+    fn badge_games_type_and_icon_rules() {
+        let list = serde_json::json!([
+            badge_fixture("123456789012345678", serde_json::json!({"type": 0})),
+            badge_fixture("123456789012345679", serde_json::json!({"type": 5})),
+            badge_fixture("123456789012345680", serde_json::json!({"type": null})),
+            badge_fixture("123456789012345681", serde_json::json!({"icon_hash": null})),
+        ]);
+        // The icon hash is required where the source carries one.
+        assert_eq!(super::badge_games(&list, true).len(), 3);
+        // The games-v1 list drops that requirement.
+        assert_eq!(super::badge_games(&list, false).len(), 4);
+    }
+
+    #[test]
+    fn badge_games_distributor_is_optional() {
+        let list = serde_json::json!([
+            badge_fixture(
+                "123456789012345678",
+                serde_json::json!({
+                    "third_party_skus": [],
+                })
+            ),
+            badge_fixture(
+                "123456789012345679",
+                serde_json::json!({
+                    "third_party_skus": [{"distributor": "somewhere", "id": "x1"}],
+                })
+            ),
+            badge_fixture(
+                "123456789012345680",
+                serde_json::json!({
+                    "third_party_skus": [{"distributor": "epic", "id": "e1"}],
+                })
+            ),
+        ]);
+        let games = super::badge_games(&list, true);
+        assert_eq!(games.len(), 3, "no distributor still shows");
+        assert!(games[0]["distributor"].is_null());
+        assert!(games[0]["distributor_id"].is_null());
+        assert!(games[1]["distributor"].is_null(), "unknown distributor");
+        assert_eq!(games[2]["distributor"], "epic");
+        assert_eq!(games[2]["distributor_id"], "e1");
+    }
+
+    #[test]
+    fn badge_games_executable_ranking() {
+        let list = serde_json::json!([
+            // A helper name ranks below a plain one, in any order.
+            badge_fixture(
+                "123456789012345678",
+                serde_json::json!({
+                    "executables": [
+                        {"name": "game/crashhelper.exe", "os": "win32"},
+                        {"name": ">game/game.exe", "os": "win32"}],
+                })
+            ),
+            // Only a helper name: kept, as the fallback.
+            badge_fixture(
+                "123456789012345679",
+                serde_json::json!({
+                    "executables": [{"name": "game/setup.exe", "os": "win32"}],
+                })
+            ),
+            // Only a launcher: not showable.
+            badge_fixture(
+                "123456789012345680",
+                serde_json::json!({
+                    "executables": [
+                        {"name": "game/launcher.exe", "os": "win32", "is_launcher": true}],
+                })
+            ),
+        ]);
+        let games = super::badge_games(&list, true);
+        assert_eq!(games.len(), 2);
+        assert_eq!(games[0]["exe"], "game/game.exe");
+        assert_eq!(games[1]["exe"], "game/setup.exe");
+    }
+
+    #[test]
+    fn badge_list_parses_from_a_stream() {
+        let list = serde_json::json!([
+            badge_fixture("123456789012345678", serde_json::json!({})),
+            badge_fixture("123456789012345679", serde_json::json!({"type": 2})),
+        ]);
+        let games = super::parse_badge_list(std::io::Cursor::new(list.to_string()), true).unwrap();
+        assert_eq!(games.len(), 1);
+        assert!(super::parse_badge_list(std::io::Cursor::new("not json"), true).is_err());
+        assert!(
+            super::parse_badge_list(std::io::Cursor::new("{}"), true).is_err(),
+            "an object is not a list"
+        );
     }
 
     #[test]

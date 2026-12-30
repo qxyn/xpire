@@ -21,7 +21,9 @@
 //!
 //! Badges rotate one detectable game at a time, reporting it the way
 //! the desktop client reports a running game, then rest between games.
-//! Only live rotation: no backdated play time is ever reported.
+//! Only live rotation: no backdated play time is ever reported. The
+//! games list itself is downloaded without the account token; see the
+//! Discord side.
 
 use std::collections::{HashMap, HashSet};
 
@@ -145,7 +147,8 @@ struct Game {
     id: String,
     name: String,
     exe: String,
-    distributor: String,
+    /// The store the game is from, when the list names a known one.
+    distributor: Option<String>,
     distributor_id: Option<String>,
 }
 
@@ -213,6 +216,9 @@ pub struct Auto {
     quest_was_on: bool,
     games: Vec<Game>,
     games_ready: bool,
+    /// A note on where the games list came from, when that is worth
+    /// saying beside the badge status.
+    badge_list_note: String,
     played: HashSet<String>,
     badge: Option<BadgeRun>,
     badge_next_ms: u64,
@@ -242,6 +248,7 @@ impl Default for Auto {
             quest_was_on: false,
             games: Vec::new(),
             games_ready: false,
+            badge_list_note: String::new(),
             played: HashSet::new(),
             badge: None,
             badge_next_ms: 0,
@@ -314,6 +321,15 @@ impl Auto {
             .iter()
             .filter(|quest| quest.expires_ms > now)
             .count()
+    }
+
+    /// The games-list note as a status suffix, or nothing.
+    fn badge_note(&self) -> String {
+        if self.badge_list_note.is_empty() {
+            String::new()
+        } else {
+            format!(" {}", self.badge_list_note)
+        }
     }
 
     /// Whether `quest` may start now, apart from the global rest.
@@ -775,7 +791,7 @@ impl Application {
             let cycle_ms = BADGE_CYCLE * auto.jitter(now, 850, 1250) / 1000;
             let session_id = uuid(auto.random(now), auto.random(now));
             let launch_signature = uuid(auto.random(now), auto.random(now));
-            auto.badge_status = format!("Starting {}.", game.name);
+            auto.badge_status = format!("Starting {}.{}", game.name, auto.badge_note());
             auto.badge = Some(BadgeRun {
                 game,
                 session_id,
@@ -1034,10 +1050,28 @@ impl Application {
                     auto.games = games;
                     auto.games_ready = true;
                     auto.badge_next_ms = now;
+                    auto.badge_list_note = if body["cached"].as_bool() == Some(true) {
+                        "Using the cached games list.".into()
+                    } else {
+                        String::new()
+                    };
                 } else {
                     auto.badge_next_ms = now + RUN_FAIL_REST;
-                    auto.badge_status =
-                        "Discord didn't give the games list. Trying again later.".into();
+                    auto.badge_list_note.clear();
+                    // Say which way it failed: no answer at all, an
+                    // HTTP refusal, or a list that couldn't be used.
+                    auto.badge_status = match (status, body["error"].as_str()) {
+                        (None, _) => {
+                            "Couldn't reach Discord for the games list. Trying again later.".into()
+                        }
+                        (_, Some("unusable")) => {
+                            "Discord's games list couldn't be used. Trying again later.".into()
+                        }
+                        (Some(code), _) if !(200..300).contains(&code) => format!(
+                            "Discord's games list answered HTTP {code}. Trying again later."
+                        ),
+                        _ => "Discord's games list couldn't be used. Trying again later.".into(),
+                    };
                 }
                 self.xpire_auto_tick(now)
             }
@@ -1071,6 +1105,7 @@ impl Application {
             }
             Pending::ActivityOpen | Pending::ActivityBeat => {
                 let auto = &mut self.state.xpire_auto;
+                let note = auto.badge_note();
                 if let Some(badge) = &mut auto.badge {
                     if ok && let Some(token) = body["token"].as_str() {
                         badge.activity_token = Some(token.to_owned());
@@ -1078,7 +1113,7 @@ impl Application {
                     badge.last_activity_ms = now;
                     badge.next_activity_ms = now + BADGE_ACTIVITY;
                     if badge.stop_stage == 0 {
-                        auto.badge_status = format!("Showing {}.", badge.game.name);
+                        auto.badge_status = format!("Showing {}.{}", badge.game.name, note);
                     }
                 }
                 self.xpire_auto_tick(now)
@@ -1115,7 +1150,7 @@ impl Application {
                 let gap = BADGE_GAP * auto.jitter(now, 500, 1500) / 1000;
                 auto.badge_next_ms = now + gap;
                 if badge_on {
-                    auto.badge_status = "Resting between games.".into();
+                    auto.badge_status = format!("Resting between games.{}", auto.badge_note());
                 }
                 self.xpire_auto_tick(now)
             }
@@ -1148,7 +1183,9 @@ fn activity_body(badge: &BadgeRun, now: u64, closed: bool) -> Value {
         / SECOND;
     json!({
         "application_id": badge.game.id,
-        "distributor": badge.game.distributor,
+        // The activity session names a distributor even when the
+        // list didn't; the analytics events below say null instead.
+        "distributor": badge.game.distributor.as_deref().unwrap_or("steam"),
         "share_activity": true,
         "token": badge.activity_token,
         "duration": duration,
@@ -1421,9 +1458,10 @@ fn pick_executable(body: &Value) -> Option<String> {
     fallback
 }
 
-/// The compact games list the Discord side filtered down.
+/// The compact games list the Discord side filtered down, in its
+/// envelope with where the list came from.
 fn parse_games(body: &Value) -> Vec<Game> {
-    let Some(list) = body.as_array() else {
+    let Some(list) = body.as_array().or_else(|| body["games"].as_array()) else {
         return Vec::new();
     };
     list.iter()
@@ -1432,7 +1470,7 @@ fn parse_games(body: &Value) -> Vec<Game> {
                 id: game["id"].as_str()?.to_owned(),
                 name: game["name"].as_str()?.to_owned(),
                 exe: game["exe"].as_str()?.to_owned(),
-                distributor: game["distributor"].as_str()?.to_owned(),
+                distributor: game["distributor"].as_str().map(str::to_owned),
                 distributor_id: game["distributor_id"].as_str().map(str::to_owned),
             })
         })
@@ -1663,6 +1701,106 @@ mod tests {
         assert_eq!(progress_value(&body, "PLAY_ON_DESKTOP"), Some(900));
         assert!(!completed(&json!({"user_status": {"completed_at": null}})));
         assert_eq!(retry_after_ms(&json!({"retry_after": 1.5})), Some(1500));
+    }
+
+    fn games_json(count: usize) -> Vec<Value> {
+        (0..count)
+            .map(|index| {
+                json!({
+                    "id": format!("{index}"),
+                    "name": format!("Game {index}"),
+                    "exe": "game.exe",
+                    "distributor": null,
+                    "distributor_id": null,
+                })
+            })
+            .collect()
+    }
+
+    #[test]
+    fn games_without_a_distributor_report_null_to_science() {
+        let games = parse_games(&json!({"games": games_json(1), "cached": true}));
+        assert_eq!(games.len(), 1);
+        assert_eq!(games[0].distributor, None);
+        let badge = BadgeRun {
+            game: games[0].clone(),
+            session_id: "session".into(),
+            launch_signature: "signature".into(),
+            sequence: 1,
+            opened_ms: 0,
+            ends_ms: 0,
+            next_science_ms: 0,
+            next_activity_ms: 0,
+            last_activity_ms: 0,
+            activity_token: None,
+            science_failures: 0,
+            stop_stage: 0,
+        };
+        // Analytics says null; the activity session still names one.
+        let events: Value =
+            serde_json::from_str(&science_events(&badge, 1_000, true, false, true)).unwrap();
+        assert!(events[0]["properties"]["game_distributor"].is_null());
+        assert!(events[1]["properties"]["distributor"].is_null());
+        assert_eq!(activity_body(&badge, 1_000, false)["distributor"], "steam");
+    }
+
+    #[test]
+    fn games_list_failures_say_which_way_they_failed() {
+        let mut app = Application::default();
+        app.state.xpire2.risk_master = true;
+        app.state.xpire2.risk_badge_auto = true;
+        let now = crate::clock::now_ms();
+        assert_eq!(app.xpire_auto_tick(now).len(), 1, "games list goes out");
+        // No answer at all: offline.
+        let seq = app.state.xpire_auto.seq;
+        app.xpire_auto_answer(seq, Err("offline".into()));
+        assert!(
+            app.state.xpire_auto.badge_status.contains("Couldn't reach"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        // An HTTP refusal, with its code.
+        app.state.xpire_auto.badge_next_ms = 0;
+        assert_eq!(app.xpire_auto_tick(now).len(), 1);
+        answer(
+            &mut app,
+            503,
+            json!({"games": [], "error": "http", "http_status": 503}),
+        );
+        assert!(
+            app.state.xpire_auto.badge_status.contains("HTTP 503"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        // A list that came back but couldn't be used.
+        app.state.xpire_auto.badge_next_ms = 0;
+        assert_eq!(app.xpire_auto_tick(now).len(), 1);
+        answer(&mut app, 200, json!({"games": [], "error": "unusable"}));
+        assert!(
+            app.state
+                .xpire_auto
+                .badge_status
+                .contains("couldn't be used"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
+        // The cached list, said out loud beside the game starting.
+        app.state.xpire_auto.badge_next_ms = 0;
+        assert_eq!(app.xpire_auto_tick(now).len(), 1);
+        let effects = answer(
+            &mut app,
+            200,
+            json!({"games": games_json(30), "source": "cache", "cached": true}),
+        );
+        assert_eq!(effects.len(), 1, "a game starts");
+        assert!(
+            app.state
+                .xpire_auto
+                .badge_status
+                .contains("Using the cached games list"),
+            "{}",
+            app.state.xpire_auto.badge_status
+        );
     }
 
     #[test]

@@ -9676,7 +9676,7 @@ const server = Bun.serve<SocketData>({
     }
     // The games Discord detects, from its CDN as the desktop client asks:
     // with the version it has, the answer is that it's unchanged.
-    if (req.method === "GET" && path === "/detectables/games-v1.json") {
+    if (req.method === "GET" && (path === "/detectables/games.json" || path === "/detectables/games-v1.json")) {
       const etag = 'W/"fixture-games"';
       if (req.headers.get("if-none-match") === etag) return new Response(null, { status: 304, headers: { etag } });
       return Response.json(DETECTABLE_GAMES, { headers: { etag } });

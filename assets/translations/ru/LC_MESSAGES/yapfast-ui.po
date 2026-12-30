@@ -3836,7 +3836,7 @@ msgid "For new messages while xpire isn't in front. Clicking one opens the conve
 msgstr "Для новых сообщений, когда xpire неактивен. Нажатие на одно откроет разговор."
 
 #: crates/yapfast-iced/src/settings/catalog.rs
-msgid "For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported."
+msgid "For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported. The games list downloads from cdn.discordapp.com, and no account token is sent with that download."
 msgstr ""
 
 #: crates/yapfast-iced/src/members.rs

@@ -763,7 +763,7 @@ catalog! {
         "quests auto complete rewards orbs";
     XpireRiskBadgeAuto in XpireQol: later("Complete badges"),
         later("Rotate detectable games as if playing them. Account risk."),
-        later("For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported."),
+        later("For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported. The games list downloads from cdn.discordapp.com, and no account token is sent with that download."),
         "badges profile games play time variety";
 }
 

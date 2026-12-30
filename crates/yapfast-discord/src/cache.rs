@@ -33,6 +33,9 @@
 //! - `discord-gif-home.json`: the home as Discord last answered it, with when,
 //!   so a start within [`GIF_HOME_FRESH`] shows it without asking Discord. It
 //!   is public — nobody's data — so it is not sealed.
+//! - `discord-badge-games.json`: the badge rotation's compact games list,
+//!   filtered from Discord's public detectable-games list, with its CDN
+//!   ETag in `discord-badge-games.etag`. Public, so it is not sealed.
 //! - `discord-server-stickers.json`: each server's own stickers, by its id, as
 //!   the picker last had them, so it lists them at once next time.
 //! - `discord-sticker-packs.json`: Discord's default sticker packs, as the
@@ -254,6 +257,13 @@ pub(crate) fn logins_file() -> Option<PathBuf> {
 /// Public, account-independent game catalogue, stored beside the account cache.
 pub(crate) fn games_file() -> Option<PathBuf> {
     Some(file()?.with_file_name("discord-games.json"))
+}
+
+/// The badge rotation's compact games list, public and
+/// account-independent like the catalogue, beside it. Its CDN ETag
+/// is kept in `discord-badge-games.etag`.
+pub(crate) fn badge_games_file() -> Option<PathBuf> {
+    Some(file()?.with_file_name("discord-badge-games.json"))
 }
 
 /// The web client's build number as its page last gave it, public and the
@@ -1271,7 +1281,7 @@ fn save(
 
 /// Writes beside `file`, readable only by this user, then swaps it in, so
 /// it's never seen half written.
-fn write_bytes(file: &Path, data: &[u8]) -> anyhow::Result<()> {
+pub(crate) fn write_bytes(file: &Path, data: &[u8]) -> anyhow::Result<()> {
     write_with(file, |writer| Ok(writer.write_all(data)?))
 }
 
