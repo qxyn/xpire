@@ -1,6 +1,6 @@
 # Persistent voice channels
 
-Yapfast can join one encrypted voice channel at a time, wait alone, and keep
+xpire can join one encrypted voice channel at a time, wait alone, and keep
 the connection while browsing text channels, other servers and DMs. Each join
 starts muted and turns the microphone on as the call connects, unless Settings
 › Voice & video turns that off. The dock under the rail and sidebar exposes
@@ -18,7 +18,7 @@ The voice view shows the participants and their mute, deafen and speaking state;
 deafened person shows crossed-out
 microphone and headphones in the channel list, and only the red crossed-out
 headphones on their tile in the call. MatrixRTC doesn't share deafening, so in
-Yapfast calls only your own shows. Clicking a voice channel joins it and leaves
+xpire calls only your own shows. Clicking a voice channel joins it and leaves
 what's on screen as it was, as Discord's client does: the call shows in the
 dock, and clicking the channel again, or the channel's line in the dock, opens
 it. A voice channel whose chat mentions you opens on its chat as it joins, as
@@ -29,11 +29,11 @@ channel selected shows it without joining.
 
 The native LiveKit audio engine captures and plays audio through system
 devices. Settings › Voice & video selects the microphone and speakers too.
-Yapfast remembers the choice in `devices.json` in its data folder; it never
+xpire remembers the choice in `devices.json` in its data folder; it never
 leaves the machine. A remembered device that is unplugged gives way to the
 system default until it returns. Refresh devices in Settings after plugging in
 hardware. No microphone track is created until Unmute. Leaving releases the
-audio handle, and restarting Yapfast requires joining again. Preview calls are
+audio handle, and restarting xpire requires joining again. Preview calls are
 simulated, but the preview lists and chooses real devices without remembering
 them.
 
@@ -79,10 +79,10 @@ preview there until stopped, or until settings close. An unplugged camera
 gives way to the first one listed until it returns, as audio devices do.
 `--audio-devices` lists cameras too.
 
-Yapfast films through libwebrtc's own capture module, which its libwebrtc
+xpire films through libwebrtc's own capture module, which its libwebrtc
 archive already holds (`crates/yapfast-core/native/camera.cc`), through V4L2 on
 Linux and DirectShow on Windows. The module reads the device on a thread of its
-own. Yapfast registers for the device's raw frames, so the module hands over
+own. xpire registers for the device's raw frames, so the module hands over
 the driver's buffer without converting it, and libyuv converts each one (YUY2,
 MJPEG, NV12, RGB and the rest) into the same I420 buffer, frame after frame. It
 asks for 1280×720 at 30 frames a second, as Discord's client films without
@@ -134,9 +134,9 @@ off again with the reason. Choosing another camera while filming opens it the
 same way, after the old one closes. Listing the cameras looks at the devices
 once, rather than once for each camera listed.
 
-In a Matrix call, Yapfast publishes the camera to LiveKit as a simulcast VP8
+In a Matrix call, xpire publishes the camera to LiveKit as a simulcast VP8
 track, asking for 1280×720, so each receiver can take the layer its tile needs.
-Each picture goes to WebRTC through `capture_i420`, a Yapfast patch to
+Each picture goes to WebRTC through `capture_i420`, a xpire patch to
 `webrtc-sys` that copies it into one of four pooled buffers rather than a new
 one each frame (`vendor/webrtc-sys/README.yapfast.md`). Turning the camera off
 mutes the track and closes the camera, as Element does. Unpublishing would
@@ -151,7 +151,7 @@ sight, or muted, is paused at the server: nothing arrives to decode, and its
 buffers go. `testing/measure_cameras.py` measures a five-person call as the
 others' cameras and then Alice's turn on.
 
-In a Discord call, Yapfast encodes the camera in H264 itself and sends it over
+In a Discord call, xpire encodes the camera in H264 itself and sends it over
 the call's own voice connection, and decodes each remote camera on one
 thread, into its tile's feed; [Camera video](discord/voice.md#camera-video)
 has the details.
@@ -161,7 +161,7 @@ and nokhwa: it adds no dependency, converts once into a reused buffer where
 nokhwa makes a new one each frame, and films on Windows too.
 
 The portal is in the same module: `VideoCaptureOptions` with PipeWire allowed
-asks it over D-Bus, as screen sharing asks its own portal. Yapfast will turn it
+asks it over D-Bus, as screen sharing asks its own portal. xpire will turn it
 on when it ships in a sandbox; until then V4L2 needs no dialog.
 
 On Windows the same module films through DirectShow (`VideoCaptureDS`), from
@@ -188,7 +188,7 @@ v4l2 /dev/videoN` works as one.
 
 ## Sounds
 
-Yapfast plays its own short sounds when this account joins or leaves a call or is
+xpire plays its own short sounds when this account joins or leaves a call or is
 moved to another, and when others connect or go while it's there. It also plays
 them on mute, unmute, deafen and undeafen, as this account's camera comes on or
 goes off, and for messages that notify, with a brighter one for mentions. People arriving together make one sound. Reconnecting makes none, and
@@ -206,9 +206,9 @@ the one it watches, plays the call's join or leave an octave higher, quicker
 and quieter, as Discord's client sounds a stream's viewers; a call sound at the
 same moment wins, and a stream starting or ending makes no viewer sound.
 
-Discord's client is where most of these come from, and Yapfast sounds when it
+Discord's client is where most of these come from, and xpire sounds when it
 does. Its Invited to Speak and Activity sounds for those in an Activity have no
-place here, as Yapfast has neither. Some events had no sound of their own at
+place here, as xpire has neither. Some events had no sound of their own at
 first: leaving a call, being moved, and a message in the conversation in front.
 A theme, a plugin, a file or a volume set for the sound that played for them
 before (`Sound::follows`) still does until they're given their own.
@@ -227,11 +227,11 @@ Windows, like ringing. Settings › Sounds chooses the set and the volume, from
 the quiet settings along more of it. At 100%, the default, the loudest sounds
 peak 12 dB under full scale, and at 200% they reach it. Each sound can also
 have its own volume up to 100%, as a share of that one. `layout.json` remembers
-them. Desktop notifications ask the desktop to stay quiet, since Yapfast sounds
+them. Desktop notifications ask the desktop to stay quiet, since xpire sounds
 itself; someone who had turned the desktop's sound off starts with messages and
 mentions at 0%.
 
-Discord's sounds can be the set too. Yapfast ships none of them. Download, under
+Discord's sounds can be the set too. xpire ships none of them. Download, under
 Discord's sounds in the same place, fetches its web client's files from
 `discord.com/assets` to this device, without the account's login, and chooses
 them as the set; Remove takes them away, and the instrument chosen before is
@@ -240,16 +240,21 @@ doesn't. `client_sounds.rs` lists the file for each sound, named by a hash of
 its contents, so a sound Discord changes needs its new name there (the web
 bundle has it by the sound's name). They're kept as loud as Discord's client
 plays them: 40% of the file for events, lowered where one would peak over
-Yapfast's own, and all of it for ringing, which repeats without a gap.
+xpire's own, and all of it for ringing, which repeats without a gap.
 
 Custom sound set, in the same place, plays the person's own files over any
 set's sounds. They and Discord's are kept decoded under `custom-sounds/` and
 read as they play, so none is held in memory between plays.
 
 WebRTC's PulseAudio devices report no GUID, and LiveKit selects devices only by
-GUID, which would always choose the first device. Yapfast names such devices
+GUID, which would always choose the first device. xpire names such devices
 `name:` and their reported name, and selects them by their current index
 instead.
+
+On macOS, LiveKit names a device `default` or CoreAudio's device number, which
+CoreAudio may give a device anew after a reboot or reconnect. xpire lists and
+saves each device by its UID instead, which survives replugs and reboots, and
+points an audio queue at that UID.
 
 A call's own speakers and microphone, and a watched stream's sound, outlast
 their device (`audio_io::LastingOutput` and `LastingInput`). Bluetooth
@@ -267,7 +272,7 @@ show a chosen device that isn't connected last in its list, as "(not
 connected)", by the name it was last listed with; the call plays on the
 default meanwhile. Each picker's selection is bound both ways, since a
 ComboBox sets its own index as it's used, which undoes a one-way binding
-and left it showing another device once the list changed. Yapfast calls'
+and left it showing another device once the list changed. xpire calls'
 own audio goes through WebRTC's device module, which these don't cover.
 
 Right-clicking someone in a call, in the sidebar or on their tile, sets how
@@ -278,11 +283,11 @@ web client. Below 100% the gain is `(slider / 100)^2.8`, so 50% is about −17 d
 and 40% a gain of 0.077; above it each 100% adds 6 dB (`volume::from_slider`).
 A linear slider had a music bot at 4% to sound as Discord's 40% did. A
 stream's sound plays at Discord's default gain of 0.18, about 54% on the
-slider, and voices at 1.0. Yapfast remembers the gains by Discord or Matrix
+slider, and voices at 1.0. xpire remembers the gains by Discord or Matrix
 user id in `layout.json`, so they hold in every call and after a restart. Discord
 voice scales each person as it mixes the call, and a watched stream's worker
-scales its sound. Yapfast calls play remote audio inside WebRTC, which LiveKit's
-Rust API can't adjust per track, so Yapfast's patch to `webrtc-sys` sets each
+scales its sound. xpire calls play remote audio inside WebRTC, which LiveKit's
+Rust API can't adjust per track, so xpire's patch to `webrtc-sys` sets each
 track's volume through WebRTC's `SetVolume` by track id.
 
 Settings › Voice & video has a volume under each device, as Discord's
@@ -291,29 +296,29 @@ volume" how loud every call plays, both from 0% to 400% on the same curve
 as a person's volume, with 100% at the center. Dragging plays each step at once,
 and letting go saves the value in `layout.json` (`microphone_volume`,
 `speaker_volume`). Everyone in a call, and their stream's sound, plays at
-their own volume times the speakers' (`volume::heard`), so Yapfast calls
+their own volume times the speakers' (`volume::heard`), so xpire calls
 set it on each track as above, up to WebRTC's gain limit of 10, and Discord
 voice mixes with it. The microphone's volume applies with leveling, as one
 gain ramped across each 10 ms block, and like leveling it never pushes a
 peak past 90% of full scale, so a boosted microphone doesn't clip on a shout.
 Leveling hears the voice before the volume, so changing it doesn't move your
 usual level.
-Yapfast's own sounds keep their volume in Settings › Sounds.
+xpire's own sounds keep their volume in Settings › Sounds.
 
 Settings' "Even out your voice", on unless turned off, levels the microphone
-after WebRTC's processing. Yapfast follows your usual speaking level over the last
+after WebRTC's processing. xpire follows your usual speaking level over the last
 half minute or so, and undoes up to 8 dB of drift from it as you lean towards
 the microphone or away from it. Drifts of more than 12 dB, such as whispers and
 shouts, pass through as they are, and a shout lets go of any correction at once.
 Pauses hold the gain, and raising never pushes a peak past 90% of full scale.
-Yapfast calls level inside LiveKit's WebRTC, through a capture hook in Yapfast's patch
+xpire calls level inside LiveKit's WebRTC, through a capture hook in xpire's patch
 to `webrtc-sys`. Discord voice levels in its own microphone thread; its voice
 activation gate still opens on the level before leveling, so held gain can't
 lift noise past it.
 
-Yapfast calls suppress noise with WebRTC's own suppressor, inside LiveKit's
+xpire calls suppress noise with WebRTC's own suppressor, inside LiveKit's
 WebRTC. Discord calls use DeepFilterNet, which also takes out typing; see the
-Microphone section of [Discord](discord/voice.md#microphone). Yapfast calls could share
+Microphone section of [Discord](discord/voice.md#microphone). xpire calls could share
 it through the capture hook, which now only returns a gain for each block.
 
 The input menu's level meter reads the chosen microphone locally through
@@ -340,8 +345,8 @@ cargo run --locked --features matrix -- --voice-demo
 The demo creates two disposable cross-signed accounts, a Matrix Space, an
 encrypted text channel and an encrypted voice channel. It prints two commands
 with separate data directories. Run each in a separate terminal. Select
-**Yapfast voice test** in the server rail, then **Lounge → Join voice**. Both
-accounts join with the microphone on, as Yapfast does unless Settings → Voice &
+**xpire voice test** in the server rail, then **Lounge → Join voice**. Both
+accounts join with the microphone on, as xpire does unless Settings → Voice &
 video turns that off, so mute one. Select devices from the carets beside mute
 and deafen. Use separate machines or headphones for a conversation; two windows
 on one computer share its audio.
@@ -355,7 +360,7 @@ cargo run --locked -- --audio-devices
 Normal accounts require password sign-in, a verified device, an encrypted joined
 room of type `org.matrix.msc3417.call`, an `m.rtc.slot` at `m.call#ROOM` with
 `m.per_member` encryption, a homeserver supporting the pinned SDK's sticky events,
-and a reachable MatrixRTC LiveKit service. Yapfast refuses missing or unencrypted
+and a reachable MatrixRTC LiveKit service. xpire refuses missing or unencrypted
 slots. Room creation is currently provided by the demo or another client.
 There is no fallback to unencrypted media.
 
@@ -399,7 +404,7 @@ accounts in the same encrypted channel:
 3. Browse text channels and DMs during the call. Return to voice and leave;
    check that the other participant disappears.
 4. Interrupt and restore the connection. Record whether voice resumes, or shows
-   a useful failure and permits a fresh join. Close Yapfast during a call and check
+   a useful failure and permits a fresh join. Close xpire during a call and check
    departure and the microphone indicator.
 5. Record OS, GPU, device models, resource measurements and any audible glitches.
 
@@ -414,24 +419,24 @@ on with the window closed to the [tray](tray.md), whose menu can disconnect it.
 
 ## Reliability
 
-Yapfast reports call problems instead of leaving them in the log:
+xpire reports call problems instead of leaving them in the log:
 
 - A participant whose device is unverified, unknown, or violates their verified
-  identity is labelled in the voice view. Yapfast can't send them its audio key and
+  identity is labelled in the voice view. xpire can't send them its audio key and
   refuses theirs, so the sidebar also shows a warning.
 - A participant whose audio key hasn't arrived after ten seconds, or whose audio
-  can't be decrypted, is labelled. Only a failure of Yapfast's own key mutes the
+  can't be decrypted, is labelled. Only a failure of xpire's own key mutes the
   microphone with an error.
 - A participant who stops sending audio after having connected is shown as
   "Connection lost" until their membership ends.
-- If Yapfast was killed during a call, the next start removes the sticky membership
+- If xpire was killed during a call, the next start removes the sticky membership
   this device left, instead of others seeing it for up to five minutes.
-- After a full LiveKit reconnect, Yapfast restores the microphone's key index, so
+- After a full LiveKit reconnect, xpire restores the microphone's key index, so
   others keep hearing it after a key rotation.
 - Join failures name the cause users can act on: a homeserver without sticky
   events (MSC4354), a missing MatrixRTC transport, or a calling service that
   refused the connection.
-- The voice panel shows only Yapfast's own sentences (`voice::said`). A
+- The voice panel shows only xpire's own sentences (`voice::said`). A
   library's or the system's words, such as PipeWire's "error input enum
   formats: No such file or directory", go to the log, and the panel says what
   stopped in plain words: "No camera found. Connect one and try again." when
@@ -449,5 +454,5 @@ network loss for Bob only. Run it from the development shell after
 python3 testing/test_voice_reliability.py --report .local/voice-reliability.json
 ```
 
-Yapfast keeps the homeserver address the user entered, so a login response
+xpire keeps the homeserver address the user entered, so a login response
 can't move it to another address, such as an unchecked plain-HTTP one.

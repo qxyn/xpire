@@ -5,17 +5,17 @@
 <h1 align="center">xpire</h1>
 
 <p align="center">
-  <b>xpire</b> is a personal fork of <a href="https://github.com/yapfast/yapfast">Yapfast</a>
+  <b>xpire</b> is a personal fork of <a href="https://github.com/yapfast/yapfast">xpire</a>
   (GPL-3.0), with extra features as native toggles.
   Upstream's README follows.
 </p>
 
 <p align="center">
   <a href="https://github.com/yapfast/yapfast/releases/latest"><img src="https://img.shields.io/github/v/release/yapfast/yapfast?label=beta&color=f0b232" alt="The latest release, a beta"></a>
-  <a href="#get-started"><img src="https://img.shields.io/badge/Windows%20%7C%20Linux-0078D4" alt="Windows and Linux"></a>
+  <a href="#get-started"><img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS-0078D4" alt="Windows, Linux and macOS"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/yapfast/yapfast?color=blue" alt="License: GPL 3.0"></a>
-  <a href="https://yapfast.com/discord-invite"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Join the Yapfast Discord server"></a>
-  <a href="https://github.com/sponsors/yapfast"><img src="https://img.shields.io/badge/Sponsor-db61a2?logo=githubsponsors&logoColor=white" alt="Sponsor Yapfast on GitHub"></a>
+  <a href="https://yapfast.com/discord-invite"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Join the xpire Discord server"></a>
+  <a href="https://github.com/sponsors/yapfast"><img src="https://img.shields.io/badge/Sponsor-db61a2?logo=githubsponsors&logoColor=white" alt="Sponsor xpire on GitHub"></a>
 </p>
 
 <p align="center">
@@ -32,12 +32,14 @@
   &nbsp;·&nbsp;
   <a href="#linux"><b>Download for Linux</b></a>
   &nbsp;·&nbsp;
+  <a href="#macos"><b>Download for macOS</b></a>
+  &nbsp;·&nbsp;
   <a href="https://yapfast.com">yapfast.com</a>
 </p>
 
 <p align="center">
-  <img src="assets/images/yapfast.png" alt="Yapfast showing a group DM, with the server list on the left, the conversation in the middle and its members on the right"><br>
-  <sub>A test account on a fake Discord server. Nobody in there said any of this, or endorses Yapfast (sadly).</sub>
+  <img src="assets/images/yapfast.png" alt="xpire showing a group DM, with the server list on the left, the conversation in the middle and its members on the right"><br>
+  <sub>A test account on a fake Discord server. Nobody in there said any of this, or endorses xpire (sadly).</sub>
 </p>
 
 ## Why?
@@ -46,25 +48,25 @@ Discord's desktop app is a whole ass Chromium running Discord's website, and it
 sits at about 720 MB of RAM doing nothing (insane, I know right?!?). That
 annoyed me enough to write my own in Rust.
 
-Yapfast does the same job (doing nothing) in about 30 MB. There's no browser
+xpire does the same job (doing nothing) in about 30 MB. There's no browser
 engine anywhere in it or near it: it talks to Discord's API itself and draws its
 own window with [iced](https://iced.rs), like a game would. Your
 servers, DMs, friends, voice and GIFs are all there, and if you know Discord,
 you already know where everything is.
 
 It opens fast af, too. I timed both, from clicking the icon to reading my
-messages: Discord took 8 seconds on my Windows PC, Yapfast took 0.22 seconds,
+messages: Discord took 8 seconds on my Windows PC, xpire took 0.22 seconds,
 because it shows the messages it saved last time and catches up while you read.
 
 ## Measured against Discord
 
 <table>
-  <tr><th></th><th>Vesktop memory</th><th>Yapfast memory</th><th>Vesktop CPU</th><th>Yapfast CPU</th></tr>
+  <tr><th></th><th>Vesktop memory</th><th>xpire memory</th><th>Vesktop CPU</th><th>xpire CPU</th></tr>
   <tr><td>Idle</td><td>724 MB</td><td>30 MB (−96%)</td><td>0.11%</td><td>0.015% (−86%)</td></tr>
   <tr><td>Image-heavy channel</td><td>706 MB</td><td>41 MB (−94%)</td><td>0.17%</td><td>0.008% (−95%)</td></tr>
   <tr><td>In a call</td><td>888 MB</td><td>44 MB (−95%)</td><td>0.46%</td><td>0.33% (−28%)</td></tr>
   <tr><td>Sharing your screen¹</td><td>1,013 MB</td><td>113 MB (−89%)</td><td>2.15%</td><td>1.1% (−48%)</td></tr>
-  <tr><th></th><th colspan="2">Discord</th><th colspan="2">Yapfast</th></tr>
+  <tr><th></th><th colspan="2">Discord</th><th colspan="2">xpire</th></tr>
   <tr><td>Opening the app²</td><td colspan="2" align="center">8 s</td><td colspan="2" align="center">0.22 s (36× faster)</td></tr>
 </table>
 
@@ -78,12 +80,12 @@ Electron, with Vencord on top. So its numbers stand in for Discord's. CPU counts
 the whole processor as 100%.
 
 ¹ Sharing a 1920×1080 monitor at 30 frames a second, while in the call.
-Yapfast encodes on the graphics card when it has an encoder, here an NVIDIA
+xpire encodes on the graphics card when it has an encoder, here an NVIDIA
 RTX 3090 sending H264. Encoding on the processor with x264 instead, it takes
 2.5%, a little more than Vesktop.
 
 ² From clicking the icon to reading your messages, against Discord's own app
-rather than Vesktop, timed on my Windows PC. Yapfast shows the messages it saved
+rather than Vesktop, timed on my Windows PC. xpire shows the messages it saved
 last time and catches up while you read.
 
 Memory and CPU measured on 25 October 2026, and screen sharing on 27 October,
@@ -150,18 +152,18 @@ each color.
 
 ### Games on your profile
 
-The game you play, found among your running programs on Linux, Windows and
-macOS, Steam's and Wine's included, and on Linux and Windows the Rich Presence
-games send, with details, elapsed time, images and buttons.
+On Linux, Windows and macOS, xpire detects running games and shows the Rich
+Presence that games and other apps send, with details, elapsed time, images
+and buttons. Game detection includes Steam and Wine.
 
 **Settings → Game activity** turns sharing on and off as Discord's own setting
-does, names games Yapfast doesn't know, and lists programs it never shows as a
+does, names games xpire doesn't know, and lists programs it never shows as a
 game. See
 [game detection](docs/discord/people.md#game-detection) and
 [Rich Presence](docs/discord/people.md#rich-presence).
 
 What your linked Spotify account plays shows as "Listening to Spotify" with only
-Yapfast open, from any player, as Discord's own "Display Spotify as your status"
+xpire open, from any player, as Discord's own "Display Spotify as your status"
 setting says. See [Spotify](docs/discord/people.md#listening-to-spotify).
 
 **Settings → Connected Apps** lists the accounts linked to yours, links more
@@ -181,7 +183,7 @@ Make and edit channels and categories, invite people, hand out roles, change
 nicknames, time out, kick and ban. In voice, server mute, deafen and move people
 to another channel, from their menu or by dragging them there. Edit your server
 profile, and leave. Join a server by invite, from the + under your servers or a
-link in chat: the invite opens in Discord in your browser for now, and Yapfast
+link in chat: the invite opens in Discord in your browser for now, and xpire
 takes over once you're in, with the server's onboarding and rules. Open a scheduled event from its link to mark yourself
 interested. Folders show up as they do in Discord: drag a server onto another
 to make one, and rename, recolour or delete a folder from Folder settings in
@@ -204,7 +206,7 @@ its menu.
   `/`, pick one and fill in its options, files and autocomplete included; an
   app's answer says who used which command. Apps' message and user commands
   are under Apps in a message's or a person's menu. Discord's own links to servers, channels, messages and profiles open in
-  Yapfast, including one handed to it by the desktop.
+  xpire, including one handed to it by the desktop.
 - **Threads**: start one from a message, browse a channel's threads, join or
   leave one, and read it beside its channel.
 - **Search** a whole server with Discord's filters, and browse a channel's pins.
@@ -229,7 +231,7 @@ its menu.
 
 - Activities.
 - Captchas, sort of. If Discord asks for one while you link or join a server,
-  Yapfast opens it in your browser, but I haven't hit one against real
+  xpire opens it in your browser, but I haven't hit one against real
   Discord yet, so who knows..
 
 Use Discord in a browser for these until then; it has all of it, and you have a
@@ -239,13 +241,13 @@ order I'm working on it.
 It's a beta, and it's what I use for Discord every day, so it had better
 be usable. Still, there are rough edges; when you hit one,
 [open an issue](https://github.com/yapfast/yapfast/issues) and I'll fix it, or
-come hang out on the [Yapfast Discord server](https://yapfast.com/discord-invite)
+come hang out on the [xpire Discord server](https://yapfast.com/discord-invite)
 and tell me there.
 
 ### Not for you?
 
 - [Vesktop](https://vesktop.dev) if you want Vencord's plugin set as it is.
-  Yapfast's plugins are its own: JavaScript bundles installed from a git URL,
+  xpire's plugins are its own: JavaScript bundles installed from a git URL,
   each with a permission list you agree to at install. See
   [plugins](docs/plugins/README.md).
 - [Ripcord](https://cancel.fm/ripcord/) if you want something even plainer.
@@ -254,25 +256,25 @@ and tell me there.
 ## Will Discord ban me?
 
 > [!WARNING]
-> Probably not, but I can't promise it. Third-party clients, Yapfast included,
+> Probably not, but I can't promise it. Third-party clients, xpire included,
 > are against Discord's Terms of Service. In practice Discord rarely bans anyone
 > for using one; the accounts that get banned are almost always spamming or
-> running automation. Yapfast only does what you click, and keeps to the same
+> running automation. xpire only does what you click, and keeps to the same
 > limits Discord's own app does.
 >
 > If losing your account would be a disaster, don't use any third-party client,
 > this one or another. And don't post screenshots of it in a server whose
-> moderators might ban you for it. Yapfast tells you all this again before it
+> moderators might ban you for it. xpire tells you all this again before it
 > shows the sign-in code.
 
 ## Where your messages go
 
 Straight from your PC to Discord, or to your Matrix server. I don't run a
-Yapfast server, so nothing in between could keep a copy (I'd have to pay for
+xpire server, so nothing in between could keep a copy (I'd have to pay for
 servers just to snoop on your DMs, and no thanks :D).
 
 - You link your account by scanning a QR code with Discord's phone app, so
-  Yapfast never sees your password.
+  xpire never sees your password.
 - The login token stays in your system's credential store, and only ever goes
   to Discord. Unlinking deletes it, and signs out the session the QR code
   made. You can also paste a token. QR sign-in is safer because reusing a
@@ -290,19 +292,19 @@ Don't want to take my word for it? Fair, the code's all right here.
 
 ### Windows 10 and 11
 
-1. Download `Yapfast-…-windows-x64-setup.exe` from the
+1. Download `xpire-…-windows-x64-setup.exe` from the
    [latest release](https://github.com/yapfast/yapfast/releases/latest).
 2. Run it. It installs just for you, with no administrator prompt. The
    installer isn't signed yet, so SmartScreen may get nervous: choose **More
    info**, then **Run anyway**.
-3. Yapfast shows a QR code. On your phone, open Discord, go to **Settings →
+3. xpire shows a QR code. On your phone, open Discord, go to **Settings →
    Scan QR Code**, and point the camera at it.
 
 Rather skip the installer? The release has a portable ZIP too: extract it and
 double-click `yapfast.exe`. On an ARM64 PC, such as a Snapdragon laptop, the
 portable ZIP for ARM64 is in the nightly builds for now; releases are x64 only.
 
-Yapfast starts with Windows and waits in the tray, so messages and calls still
+xpire starts with Windows and waits in the tray, so messages and calls still
 reach you. Untick that in the installer, or turn it off later in **Settings →
 Advanced**.
 
@@ -312,7 +314,7 @@ It runs great on both X11 and Wayland, screen sharing too (Hyprland here).
 Every release has two packages, on the
 [latest release](https://github.com/yapfast/yapfast/releases/latest):
 
-- **AppImage**, `Yapfast-…-x86_64.AppImage`, for any distro with glibc 2.39
+- **AppImage**, `xpire-…-x86_64.AppImage`, for any distro with glibc 2.39
   or newer, like Ubuntu 24.04, Fedora 40 or Debian 13. Make it executable
   (`chmod +x`, or "Allow executing" in its properties) and run it. It adds
   itself to your app menu, and uses your own graphics driver, Mesa or NVIDIA.
@@ -354,17 +356,38 @@ Then [build it yourself](#build-it-yourself).
 
 ### Updates
 
-Turn on **Check for updates** in **Settings → About**, and Yapfast tells you
-when a new release is out. The Windows installer's copy and the AppImage can
-then update themselves with **Update and restart**; they install only a
-release signed with Yapfast's key. Update the portable ZIP and the Arch
-package the way you installed them.
+Turn on **Check for updates** in **Settings → About**, and xpire tells you
+when a new release is out. The Windows installer's copy, the AppImage and
+a macOS app bundle in a writable folder can update themselves with
+**Update and restart**. They install only releases verified with xpire's
+key. Update the Windows portable ZIP and the Arch package the way you
+installed them.
 
 ### macOS
 
-Yapfast is in testing on macOS 15 Sequoia and later, on both Intel and Apple
-Silicon. Follow the [macOS pull request](https://github.com/yapfast/yapfast/pull/481)
-for test builds and updates.
+macOS support is new and has had less testing than Windows and Linux. It
+needs macOS 15 Sequoia or later, on an Intel or Apple Silicon Mac.
+
+If your chosen release includes macOS packages, download `macos-arm64` for Apple Silicon (M-series) or
+`macos-x86_64` for Intel. Extract the ZIP, move `xpire.app` to
+Applications and open it. [GitHub Releases](https://github.com/yapfast/yapfast/releases)
+
+The app uses ad-hoc signing. If Gatekeeper blocks the first launch, verify
+the download against the release's signed checksums. If you trust the
+download, you can use **Open Anyway** in **System Settings → Privacy &
+Security**. [Apple's instructions](https://support.apple.com/guide/mac-help/mh40617/mac)
+
+Allow Microphone and Camera access for calls, Screen & System Audio
+Recording for Go Live, and Input Monitoring for global keybinds. The
+packaged app asks for notification permission when it has an alert to show.
+
+xpire isn't signed with an Apple developer certificate, so after an update
+macOS can ask for your Keychain password and these permissions again. If Go
+Live or global keybinds stop working, remove xpire from their lists in
+**Privacy & Security** and add it again.
+
+See [the macOS build and test guide](docs/building.md#macos),
+[keybinds](docs/keybinds.md) and [the tray and links](docs/tray.md).
 
 <details>
 <summary><b>Nightly builds</b></summary>
@@ -379,6 +402,7 @@ marked **Pre-release**, newest first, each with a list of what changed:
 - **Windows:** the installer, or the portable ZIP for x64 or ARM64. Extract
   the ZIP and double-click `yapfast.exe`.
 - **Linux:** the AppImage for x86_64 or aarch64. `chmod +x` it and run it.
+- **macOS:** the Apple Silicon or Intel ZIP. Extract it and open `xpire.app`.
 - **Arch Linux:** the `.pkg.tar.zst`. Install it with `sudo pacman -U` and the
   file or its link.
 
@@ -393,7 +417,7 @@ They're untested between releases, so expect the odd rough edge.
 
 <br>
 
-Yapfast started as a [Matrix](https://matrix.org) client, and Matrix still
+xpire started as a [Matrix](https://matrix.org) client, and Matrix still
 works: encrypted rooms, Spaces as servers, and voice channels over MatrixRTC, in
 the same window as Discord. The release is Discord-only for now, so
 [build it yourself](#build-it-yourself) to get both.
@@ -430,8 +454,8 @@ that.
 
 <br>
 
-Nope. They need a JavaScript runtime, and Yapfast's insides look nothing like
-what they expect. Yapfast's own plugins are JavaScript bundles installed from a
+Nope. They need a JavaScript runtime, and xpire's insides look nothing like
+what they expect. xpire's own plugins are JavaScript bundles installed from a
 git URL, with a small JSON API and a permission list shown at install; see
 [plugins](docs/plugins/README.md). An open source Vencord plugin could be ported
 to one.
@@ -444,7 +468,7 @@ to one.
 <br>
 
 Serein draws with wgpu, which costs more memory before you've opened a single
-channel. Yapfast draws with iced, on the processor by default (WAY lighter) or
+channel. xpire draws with iced, on the processor by default (WAY lighter) or
 the GPU if you ask. It also does Matrix (from source, for now), DeepFilterNet
 noise suppression on top of RNNoise, voice gates, and the cached GIF picker.
 It's still missing a few things, like activities.
@@ -465,6 +489,9 @@ UX to my muscle memory, so switching over hurts as little as it can.
 </details>
 
 ## Build it yourself
+
+On macOS, develop and run locally with native Cargo, Xcode and Homebrew.
+See [Building on macOS](docs/building.md#macos).
 
 On Windows, develop, build and test directly with Cargo. Install Visual
 Studio Build Tools with C++ and a Windows SDK, LLVM/Clang (including
@@ -526,14 +553,14 @@ the same libwebrtc archive the Nix shell pins.
 
 ## License
 
-Yapfast is free software under the [GNU General Public License](LICENSE),
+xpire is free software under the [GNU General Public License](LICENSE),
 version 3 or later. Builds with Matrix also include MatrixRTC libraries under
 the AGPL. Every release carries its dependencies' own licenses. Take it, I
 don't even care, baka.
 
 ## Thanks
 
-Yapfast speaks to Discord the way its own apps do, as documented by
+xpire speaks to Discord the way its own apps do, as documented by
 [Discord Userdoccers](https://docs.discord.food), a community effort to
 document the user side of Discord's API. Thanks to everyone who writes it <3
 
@@ -542,5 +569,5 @@ It stands on [iced](https://iced.rs), [LiveKit](https://livekit.io) and WebRTC,
 [DeepFilterNet](https://github.com/Rikorose/DeepFilterNet). My patches to
 iced live in [`vendor/`](vendor), with the rest of the code.
 
-<sub>Yapfast isn't affiliated with or endorsed by Discord Inc. Discord is a
+<sub>xpire isn't affiliated with or endorsed by Discord Inc. Discord is a
 trademark of Discord Inc.</sub>

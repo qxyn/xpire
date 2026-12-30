@@ -51,7 +51,7 @@ it as the screenshot. It can go once those releases are out of use.
 
 ## Dependencies
 
-Yapfast pins Rust 1.100.1 and iced 0.14.0. Cargo.lock pins the complete Rust
+xpire pins Rust 1.100.1 and iced 0.14.0. Cargo.lock pins the complete Rust
 graph. iced's two renderers, its text shaper and its GPU glyph atlas are
 patched in `vendor/`. See [dependency sources](#dependency-sources) and [the vendored
 toolkit](client/toolkit.md).
@@ -59,7 +59,7 @@ toolkit](client/toolkit.md).
 The Matrix SDK revision follows the pinned MatrixRTC revision. Keep those two
 sources together when upgrading.
 
-Every emoji Yapfast draws, in the picker, reactions, suggestions, names and
+Every emoji xpire draws, in the picker, reactions, suggestions, names and
 message text, is drawn from Twemoji's pictures, the artwork Discord's client
 uses. `assets/twemoji` contains
 `assets/72x72` from https://github.com/discord/twemoji at the revision
@@ -123,7 +123,7 @@ the same features, so after an edit only the first of them compiles: Cargo
 compiles a crate once per set of features, and these three are the slowest.
 Two things keep them alike. The root's `discord` feature also turns on
 `yapfast-core/default`, which `--workspace` turns on as it selects the core.
-And the programs ui-session runs beside Yapfast, `testing/tray_host.rs` and
+And the programs ui-session runs beside xpire, `testing/tray_host.rs` and
 `testing/record_host.rs`, are the package `testing/hosts`, not examples of
 the root: an example builds with the root's dev-dependencies, which turn on
 `yapfast-core/test-fixtures`. Tests do build with that feature, so `cargo
@@ -131,13 +131,14 @@ test` compiles those crates once more, apart from these.
 
 ### Dependency sources
 
-Yapfast patches these crates in `vendor/`, through `[patch.crates-io]` or a path
+xpire patches these crates in `vendor/`, through `[patch.crates-io]` or a path
 dependency in Cargo.toml:
 
 - `matrix-rtc-livekit`: Element's matrix-rust-rtc at `5831af8`, with native
   audio tracks and cancellable joins.
 - `webrtc-sys`: webrtc-sys 0.3.35 with a Windows link fix, capture leveling,
-  remote track volume and camera capture from pooled buffers.
+  remote track volume, camera capture from pooled buffers and a list of
+  macOS's displays for capture without the system picker.
 - `davey`: davey 0.1.4, keeping its key packages when a Go Live stream's group
   id changes, and reading a frame's overlong nonce without panicking.
 - `tungstenite`: tungstenite 0.26.2, giving back the read buffer a large frame
@@ -179,14 +180,16 @@ assembles its x86-64 code, so every shell, package and native build needs
 `nasm`.
 
 `vendor/ffmpeg-src` is FFmpeg's source trimmed to its hardware encoders
-(NVENC, AMF on Windows, VA-API on Linux) and its HEVC decoder, with
+(NVENC, AMF on Windows, VA-API on Linux), its VA-API decoders on Linux and
+its HEVC decoder, with
 nv-codec-headers', AMF's and libva's headers and configure's output for
 Linux and Windows, all made by its `update.sh`, which configures Windows
 with clang-cl against the MSVC runtime and SDK cargo-xwin downloads; three
 patches let NVENC, AMF and VA-API change their bitrate without a keyframe.
 Its build script compiles it, and NASM assembles its x86-64 assembly, with
 every symbol prefixed, apart from the FFmpeg in libwebrtc, and it loads
-libva, NVIDIA's driver and AMD's AMF runtime only when an encoder opens.
+libva, NVIDIA's driver and AMD's AMF runtime only when an encoder or a
+VA-API decoder opens.
 Its `README.yapfast.md` explains the rest. Targets without a `gen/` folder build without hardware
 encoding or H265 decoding.
 
@@ -215,7 +218,9 @@ files named here are in `crates/yapfast-core/native/`.
   through libwebrtc's capture module.
 - `vendor/ffmpeg-src` holds only the GPU encoders, which `hwenc.c` drives,
   and the HEVC decoder for watched H265 streams, in `hevc.c`, and video
-  attachments, in `video_hevc.c`. HEVC file playback is enabled on targets
+  attachments, in `video_hevc.c`. On Linux it also has the H264, H265 and
+  AV1 decoders that run on the GPU through VA-API, in `hwdec.c`; NVIDIA's
+  decoder, in `nvdec.c`, needs only its nv-codec-headers. HEVC file playback is enabled on targets
   where this library is built (currently Windows, Linux x86-64 and Linux aarch64).
 - `vendor/x264-src` encodes H264 on the CPU, in `h264.c`, for Go Live and
   the camera.
@@ -230,7 +235,7 @@ nm $LK_CUSTOM_WEBRTC/lib/libwebrtc.a | grep ' T avformat_open_input'
 
 On NixOS, a binary run outside `nix develop` opens NVENC only with
 `LD_LIBRARY_PATH=/run/opengl-driver/lib`, which the dev shell and the Nix
-package's wrapper add. Yapfast names the libva driver for each render node
+package's wrapper add. xpire names the libva driver for each render node
 itself, but `vainfo` or FFmpeg's command line on a host that sets
 `LIBVA_DRIVER_NAME=nvidia` needs `env -u LIBVA_DRIVER_NAME` to reach AMD's
 or Intel's driver.
@@ -298,13 +303,13 @@ the system's devices when `YAPFAST_TEST_AUDIO` is set; set it only with
 
 ## Seeing the app
 
-`scripts/ui-session` runs Yapfast on a private Weston display, for screenshots and
+`scripts/ui-session` runs xpire on a private Weston display, for screenshots and
 checks by hand, without touching the desktop or a real account:
 
 ```sh
 scripts/ui-session start      # the preview; --discord for the fake Discord
 scripts/ui-session do 'click 40 100' 'type hello' 'key enter' 'shot sent'
-scripts/ui-session relaunch   # rebuild and restart Yapfast on the same display
+scripts/ui-session relaunch   # rebuild and restart xpire on the same display
 scripts/ui-session stop
 ```
 
@@ -324,7 +329,7 @@ scripts/ui-session do 'record start tour' 'glide 400 600' 'click 170 264 glide' 
 
 `testing/record_host.rs` takes the frames through Weston's capture protocol
 and ffmpeg encodes them to `.local/ui-session/videos/tour.mp4`, which later
-starts keep. `--zoom` opens Yapfast at that zoom level, `--cursor` shows the
+starts keep. `--zoom` opens xpire at that zoom level, `--cursor` shows the
 pointer, `glide` and `click … glide` move it as a hand would, `scroll
 PIXELS SECONDS` scrolls smoothly as a touchpad whose fingers stay down,
 `fling PIXELS SECONDS` as one at a steady speed whose fingers then lift,
@@ -410,13 +415,98 @@ Media paths are relative to the environment file. Videos need `ffprobe` and
 and the result is cached in the system's temporary directory. Without
 `--env`, the fake serves its built-in content unchanged, and the tests rely
 on it.
-`YAPFAST_DISCORD_TEST_UNLINKED=1` starts Yapfast unlinked, to link against the fake.
+`YAPFAST_DISCORD_TEST_UNLINKED=1` starts xpire unlinked, to link against the fake.
 [Network memory](measurements/README.md) compares the three builds.
 
 With [direnv](https://direnv.net/), the repository's `.envrc` loads the Nix
 development shell when you enter the folder, so commands need no
 `nix develop` prefix. On NixOS, `programs.direnv.enable = true;` installs direnv
 with nix-direnv, which caches the shell.
+
+## macOS
+
+Use macOS 15 or newer and the Rust toolchain pinned by `rust-toolchain.toml`.
+Install Xcode and Python 3.10 or newer (`brew install python`; the `python3`
+that comes with macOS is 3.9, too old for `scripts/package-macos.py`), install
+Rust through rustup, and use native Homebrew
+(`/opt/homebrew` on Apple Silicon or `/usr/local` on Intel).
+Run these commands in a native terminal for your architecture:
+
+```sh
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+brew install cmake nasm protobuf
+export LIBCLANG_PATH="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib"
+export SDKROOT="$(xcrun --sdk macosx --show-sdk-path)"
+export MACOSX_DEPLOYMENT_TARGET=15.0
+cargo build --locked --profile fast
+cargo run --locked --profile fast -- --preview --renderer gpu
+cargo run --locked --profile fast -- --preview --renderer software
+cargo test --locked --profile fast --workspace
+cargo clippy --locked --profile fast --all-targets --workspace -- -D warnings
+```
+
+Cargo downloads the pinned macOS WebRTC archive on the first build.
+`rustc -vV` reports `aarch64-apple-darwin` on Apple Silicon and
+`x86_64-apple-darwin` on Intel. Run `bash scripts/build-macos` to build the
+downloadable app on the same machine. See [Packaging](packaging.md#macos-packages).
+
+For Discord feature development, install Bun and start the fake server in one
+terminal:
+
+```sh
+bun testing/fake_discord.ts --port 18400
+```
+
+In a second terminal with the same build environment, use a separate data folder:
+
+```sh
+YAPFAST_DISCORD_TEST_SERVER=http://127.0.0.1:18400 \
+  cargo run --locked --profile fast -- --data-dir .local/fake-discord
+```
+
+`--preview` opens local sample conversations without signing in. In a virtual
+machine whose graphics adapter cannot open Metal, use `--renderer software`.
+
+Local MP4 and MOV playback on macOS uses VideoToolbox for H.264 and HEVC
+tracks with AVC or HEVC configuration records. VP8 and VP9 use libvpx and
+AV1 uses dav1d. The operating system determines which H.264 and HEVC
+profiles it can decode. AAC and Opus audio use Audio Toolbox and the Opus
+library in the WebRTC archive when the bundled FFmpeg lacks those decoders.
+
+### Testing a macOS package
+
+Launch Services links and Notification Center require a packaged
+`xpire.app`. Run the package checks on both Intel and Apple Silicon when
+validating a release.
+
+With the fake server running, start the executable inside the extracted
+bundle with an isolated data folder. Substitute the path to your copy.
+
+```sh
+YAPFAST_DISCORD_TEST_SERVER=http://127.0.0.1:18400 \
+  "/path/to/xpire.app/Contents/MacOS/yapfast" --data-dir .local/fake-macos
+```
+
+- Open the extracted app from Finder and check its icon. In Appearance,
+  toggle the system title bar, change the Dock and menu bar icons, and
+  check Cyrillic and other text that needs a system fallback font.
+- With the fake Discord session connected, open `yapfast://channels/@me`
+  from another app. Test the `discord:` handler after enabling it in
+  Advanced, with xpire already running and again from a cold start.
+  Check close-to-tray and sign-in startup, including minimized mode.
+- While another window has focus, send a test message from the fake and
+  open its notification. Enable Sync with computer setting in Accessibility
+  and change macOS Reduce Motion while xpire is running.
+- Grant Input Monitoring in **Privacy & Security**, reopen the app and try
+  Push to Talk from another app with a key and with Mouse 4 or 5.
+  For a call, grant Microphone and Camera access, switch devices, and
+  share a screen with audio. Grant Screen & System Audio Recording to the
+  app or the terminal that launched it when macOS asks.
+
+For RPC unit tests, run `cargo test --locked --profile fast -p yapfast-discord
+--lib rpc::tests`. Fake-server runs leave Rich Presence off unless you
+set `YAPFAST_DISCORD_RPC_DIR` to a private directory. A normal session
+uses the desktop socket while game activity sharing is enabled.
 
 ## Windows
 
@@ -499,7 +589,7 @@ To reuse native builds across profiles and target directories, set an
 absolute path to a private local directory before starting Cargo. For example,
 
 ```powershell
-$env:YAPFAST_NATIVE_CACHE = Join-Path $env:LOCALAPPDATA 'Yapfast\native-cache'
+$env:YAPFAST_NATIVE_CACHE = Join-Path $env:LOCALAPPDATA 'xpire\native-cache'
 ```
 
 On Windows x64 MSVC without debug info, the build scripts cache the FFmpeg
@@ -520,12 +610,12 @@ on the tester's actual GPU.
 
 ## Logs
 
-Yapfast logs its own operational events at info level and above, including Matrix
+xpire logs its own operational events at info level and above, including Matrix
 session storage notices. Dependency logs are disabled on purpose, because they
-can expose authentication data or message content. Yapfast ignores `RUST_LOG`.
-`YAPFAST_LOG=debug` adds Yapfast's debug events and `YAPFAST_LOG=trace` adds
+can expose authentication data or message content. xpire ignores `RUST_LOG`.
+`YAPFAST_LOG=debug` adds xpire's debug events and `YAPFAST_LOG=trace` adds
 high-volume events such as gateway opcodes and individual media download
-retries. A comma-separated list of Yapfast targets enables debug events
+retries. A comma-separated list of xpire targets enables debug events
 for those targets. For example, `YAPFAST_LOG=yapfast_discord::voice_presence`
 shows who is in voice.
 Use fixed event messages that name what happened and a tracing target that
@@ -546,11 +636,11 @@ at launch, falling back to `YAPFAST_LOG` when no level is saved. Changes to
 After 2,000 lines, the next entry starts the file over.
 An existing file larger than 4 MiB also starts over when opened for logging.
 
-If the desktop main thread panics or the desktop stops with an error, Yapfast
+If the desktop main thread panics or the desktop stops with an error, xpire
 saves a text report in the data directory's `crash-reports` folder and shows
 a dialog. The GitHub button opens the bug report form. Review the local file
 for private data before adding any details to the issue. If the data directory
-is inaccessible, Yapfast tries the system temporary directory.
+is inaccessible, xpire tries the system temporary directory.
 
 ## Initial resource measurement
 
@@ -558,7 +648,7 @@ After a `measure` build with the release's features (see
 [Networks](#networks)), open `target/measure/yapfast` inside the Nix shell;
 measure `release` only for the shipped build's absolute numbers. Leave it
 inactive for at least 15 seconds, then sample its PID on Linux.
-`scripts/ui-session` writes the PID of the Yapfast it runs to
+`scripts/ui-session` writes the PID of the xpire it runs to
 `.local/ui-session/yapfast.pid`.
 
 ```sh
@@ -577,7 +667,7 @@ Synapse and the authorization service communicate over an internal TLS listener
 using a throwaway self-signed certificate. LiveKit and authorization share a
 network namespace, and use the same signaling port inside and outside Docker.
 Authorization uses the standalone `/get_token` mode from lk-jwt-service 0.7.0.
-Yapfast's native experiment sets the local authorization fallback explicitly,
+xpire's native experiment sets the local authorization fallback explicitly,
 because this stack does not advertise a production RTC discovery endpoint.
 See [sessions](sessions.md) for credential storage and headless sign-in.
 

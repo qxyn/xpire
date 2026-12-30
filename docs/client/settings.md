@@ -175,7 +175,7 @@ place leads to the page and no further.
   the microphone goes out raw or in stereo. Video and streams: the camera
   and its preview, filmed only while Test video is on (`camera:settings`
   among the window's video sources, at 400 by 225), Encode streams with
-  the GPU and Enhanced live preview quality, which lifts the local
+  the GPU, on Linux Decode streams with the GPU, and Enhanced live preview quality, which lifts the local
   preview's 720p and 30 fps caps for the next stream, up to its own size
   and frame rate. Hide cursor when sharing leaves the pointer out of
   shared screens and windows from the next stream on. It's off by default.
@@ -244,7 +244,7 @@ place leads to the page and no further.
   picks one. English defaults to month first with a 12-hour clock and day
   first with a 24-hour clock. Changes apply immediately.
 - Accessibility (`pages/accessibility.rs`), laid out as Discord's page
-  with the parts Yapfast has: a preview of two messages at the text size,
+  with the parts xpire has: a preview of two messages at the text size,
   then the Reading card's text size in chat, a slider that stops only at
   Discord's sizes (12, 14, 15, 16, 18, 20 and 24 px, labelled under it),
   which the timeline's text and names take, their lines 1.3 times the
@@ -278,14 +278,14 @@ place leads to the page and no further.
   off by default, where Discord's is on), which follows what the desktop
   asks for (the root crate's `motion.rs`: the portal's
   `enable-animations`, or KDE's animation speed at 0, on Linux, "Show
-  animations in Windows" there), read as the window opens and each time
-  it takes the focus; turning it off keeps what the desktop said, and
-  choosing reduced motion stops it; Smooth scrolling (`smooth_scroll`),
-  whether the wheel's notches glide, which is on unless motion is reduced
-  until it's chosen otherwise. The Moving pictures card's Play
-  animations dropdown sets playback
-  to while Yapfast is focused, always, never, or while the pointer is over
-  the image in a focused window (`animate`). On hover shows a still frame outside the image.
+  animations in Windows" on Windows, and Reduce Motion on macOS), read as
+  the window opens and takes focus. On macOS, changes also apply as soon
+  as the system posts them. Turning sync off keeps what the desktop said,
+  and choosing reduced motion stops it. Smooth scrolling (`smooth_scroll`)
+  glides the wheel notches unless motion is reduced, until chosen otherwise. The Moving pictures card's Play
+  animations dropdown sets playback to while xpire is focused, always,
+  never, or while the pointer is over
+  the image in a focused window. On hover shows a still frame outside the image.
   GIFs, stickers, emoji and other images (such as avatars and profile banners)
   have independent switches, all enabled by default. Timed profile effects
   use the whole profile card as their hover area. Discord's UI density, Color &
@@ -315,16 +315,16 @@ place leads to the page and no further.
   Discord for its sounds.
 - Advanced (`pages/advanced.rs`). Performance has the renderer's switch:
   while it differs from the renderer drawing, when it takes effect and
-  Restart Yapfast. Network, folded, for places where Discord is blocked,
+  Restart xpire. Network, folded, for places where Discord is blocked,
   says first that it's off Discord's own path: sending packets before
   joining a call, as Discord Drover does (the packets in hex, a packet of
   the person's own, and the wait, applying from the next call), and a
   proxy for Discord's HTTPS, WebSockets and captchas (`http://`,
   `socks5://` or `socks5h://`, kept as `network` in `layout.json`), which
-  takes a restart and shows Restart Yapfast until then; see
+  takes a restart and shows Restart xpire until then; see
   [Voice](../discord/voice.md) and [linking](../discord/README.md#account-linking).
-  Developer has Developer Mode, Open Discord links in Yapfast (outside
-  the preview) and the log's level; the Log card under it shows the log
+  Developer has Developer Mode, Open Discord links in xpire (outside
+  the preview, and on macOS only in the app bundle) and the log's level; the Log card under it shows the log
   with Copy and Clear.
 - Appearance (`appearance.rs`): each theme as an outlined tile showing a small
   window in its own colours. Tiles are at least 150 px wide and grouped by family,
@@ -352,7 +352,7 @@ place leads to the page and no further.
   default goes back to DM Sans. The paths are kept as `ui_font_files` in
   `layout.json` and loaded at startup; the rows are measured again as the
   text size's change does. The Font smoothing list offers None, Grayscale
-  (the default) and Subpixel. Changes take effect after restarting Yapfast.
+  (the default) and Subpixel. Changes take effect after restarting xpire.
   Subpixel samples each colour a third of a pixel apart in RGB order, for
   panels with red, green and blue stripes left to right. It works in
   software and on GPUs that support dual-source blending. Unsupported GPUs
@@ -377,7 +377,7 @@ place leads to the page and no further.
   told of. The last, "Show connections on profile cards" (off by
   default), is the window's alone: the floating card lists the
   connections the profile already carries.
-- Window (`pages/window.rs`): what the desktop sees of Yapfast. Icons
+- Window (`pages/window.rs`): what the desktop sees of xpire. Icons
   (`desktop_icons.rs`): “Match the application icon to the theme” starts on
   for new users and anyone upgrading with the stock Yap icon. A saved custom
   image or preset stays active on upgrade, with matching off. When matching
@@ -395,18 +395,19 @@ place leads to the page and no further.
   4096 × 4096 pixels. SVGs are drawn directly at icon size from their
   shapes; text, pictures and linked files in them are left out, and an SVG
   with nothing left to draw is refused.
-  Yapfast keeps a 256 × 256 PNG copy in its data folder, preserving aspect
+  xpire keeps a 256 × 256 PNG copy in its data folder, preserving aspect
   ratio and adding transparent padding where needed.
-  The running window and tray update as soon as a choice is made. On Linux,
-  the window icon applies where the desktop uses X11 window icons. Desktops
-  that use the application's desktop entry show the launcher icon there.
+  Icon choices apply immediately. On macOS they update the Dock and menu bar
+  icons. Finder uses the icon shipped in the app bundle. On Linux, the window
+  icon applies where the desktop uses X11 window icons. Desktops that use
+  the application's desktop entry show the launcher icon there.
   The icon grids are made as the page shows and let go as it's left.
-  Title bar: the system title bar's switch, where Yapfast can draw its
+  Title bar: the system title bar's switch, where xpire can draw its
   own, and Discord's bar. Transparency: the see-through window (see
   [The window and the desktop](window.md)). Starting and closing:
-  Discord's two startup switches on Windows and Linux outside the
-  preview, Automatically open Yapfast when your computer starts up, and
-  Start Yapfast minimized (to the tray), off until chosen and resting,
+  Discord's two startup switches on Windows, Linux and macOS outside the
+  preview, Automatically open xpire when your computer starts up, and
+  Start xpire minimized (to the tray), off until chosen and resting,
   shown off, while the first is off; Close to tray, saying where there's
   no tray; and Allow multiple windows.
 - Discord: linking, as the sign-in screen's panel, while none is linked;

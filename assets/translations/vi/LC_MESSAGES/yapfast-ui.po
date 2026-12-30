@@ -477,7 +477,7 @@ msgstr "Tài khoản"
 msgid "Account risk"
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Account-risk features"
 msgstr ""
 
@@ -2861,6 +2861,10 @@ msgstr "Đang huỷ ủy quyền..."
 msgid "Decline"
 msgstr "Từ chối"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Decode streams with the GPU"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "DeepFilterNet"
 msgstr "DeepFilterNet"
@@ -4711,6 +4715,10 @@ msgstr ""
 msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, xpire encodes on the processor."
 msgstr "Tiêu tốn gần như không thời gian xử lý và có vẻ đẹp hơn ở tốc độ bit thấp. Khi tắt hoặc không có, xpire mã hóa trên bộ xử lý."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "It takes much less processor time. Off, or where the card can't decode a stream, xpire decodes on the processor. Applies to the next stream you watch."
+msgstr ""
+
 #: crates/yapfast-iced/src/active_now.rs
 msgid "It's quiet for now..."
 msgstr "Hiện tại không có cập nhật mới nào cả…"
@@ -5233,10 +5241,6 @@ msgstr "Chỉ cục bộ"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Local only, capped, and clearable from the observation log's settings."
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Local only, capped, and clearable from this page."
 msgstr ""
 
 #: crates/yapfast-iced/src/banners.rs
@@ -9436,6 +9440,10 @@ msgstr "Các liên kết vẫn dẫn đến trang giống như trước."
 msgid "The log is empty."
 msgstr "Nhật ký trống."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "The master switch on the QoL page is off, so this stays greyed."
+msgstr ""
+
 #: crates/yapfast-iced/src/forward.rs
 msgid "The message you added will not be sent to slowmode channel: {}."
 msgstr "Tin nhắn bạn vừa thêm sẽ không được gửi vào kênh có chế độ chậm: {}."
@@ -9671,6 +9679,10 @@ msgstr "Chưa có AppImage cho phiên bản này."
 #: src/update/install.rs
 msgid "There's no download for your system yet."
 msgstr "Chưa có bản tải về phù hợp với hệ điều hành của bạn."
+
+#: src/update/install.rs
+msgid "There's no macOS package for this version yet."
+msgstr ""
 
 #: src/update/install.rs
 msgid "There's no Windows installer for this version yet."
@@ -10875,6 +10887,10 @@ msgstr "Xem trực tiếp?"
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Watching"
 msgstr "Đang xem"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Watching a stream uses the graphics card's video decoder."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Watching: {}"

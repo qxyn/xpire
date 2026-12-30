@@ -6,11 +6,45 @@ use std::{env, fs, io, path::PathBuf, process::Command};
 fn main() -> io::Result<()> {
     println!("cargo:rerun-if-changed=build.rs");
     build_info();
-    if env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows") {
-        println!("cargo:rerun-if-changed=packaging/windows/xpire.rc");
-        println!("cargo:rerun-if-changed=packaging/windows/xpire.manifest");
-        println!("cargo:rerun-if-changed=assets/icons/app/xpire.ico");
-        windows_resources()?;
+    match env::var("CARGO_CFG_TARGET_OS").as_deref() {
+        Ok("windows") => {
+            println!("cargo:rerun-if-changed=packaging/windows/xpire.rc");
+            println!("cargo:rerun-if-changed=packaging/windows/xpire.manifest");
+            println!("cargo:rerun-if-changed=assets/icons/app/xpire.ico");
+            windows_resources()?;
+        }
+        Ok("macos") => {
+            if env::var_os("CARGO_FEATURE_DESKTOP").is_some() {
+                println!("cargo:rerun-if-changed=src/tray/status-item-macos.m");
+                println!("cargo:rerun-if-changed=src/desktop-macos.m");
+                cc::Build::new()
+                    .file("src/tray/status-item-macos.m")
+                    .file("src/desktop-macos.m")
+                    .flag("-fobjc-arc")
+                    .compile("yapfast_macos_desktop");
+                println!("cargo:rustc-link-lib=framework=AppKit");
+                println!("cargo:rustc-link-lib=framework=CoreGraphics");
+                println!("cargo:rustc-link-lib=framework=CoreFoundation");
+                println!("cargo:rustc-link-lib=framework=UserNotifications");
+            }
+            // Pull Objective-C categories out of the static WebRTC archive
+            // when linking the app, including its codec factory extensions.
+            println!("cargo:rustc-link-arg-bin=xpire=-ObjC");
+            let plist = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap())
+                .join("packaging/macos/Info.plist");
+            println!("cargo:rerun-if-changed={}", plist.display());
+            // Terminal launches need the privacy usage strings too.
+            for arg in [
+                "-sectcreate",
+                "__TEXT",
+                "__info_plist",
+                plist.to_str().unwrap(),
+            ] {
+                println!("cargo:rustc-link-arg-bin=xpire=-Xlinker");
+                println!("cargo:rustc-link-arg-bin=xpire={arg}");
+            }
+        }
+        _ => {}
     }
     Ok(())
 }
@@ -102,8 +136,8 @@ fn windows_resources() -> io::Result<()> {
         env::var_os("OUT_DIR")
             .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "Cargo did not set OUT_DIR"))?,
     );
-    let resources = out.join("xpire.res");
-    let script = out.join("xpire.rc");
+    let resources = out.join("yapfast.res");
+    let script = out.join("yapfast.rc");
     let version = concat!(
         env!("CARGO_PKG_VERSION_MAJOR"),
         ",",
@@ -156,7 +190,7 @@ fn windows_resources() -> io::Result<()> {
     };
     if !status.success() {
         return Err(io::Error::other(format!(
-            "resource compiler could not compile xpire.rc ({status})"
+            "resource compiler could not compile yapfast.rc ({status})"
         )));
     }
     // The MSVC linker takes compiled resources as an input.

@@ -13,23 +13,23 @@ target/fast/yapfast --preview
 With `--features matrix` it carries Matrix too, and signs in with Matrix
 instead of linking Discord. `--data-dir`, `--preview`, `--stream-worker`,
 `--background`, `--release-discord-links` and a `LINK` work in both.
-Without `--data-dir`, Yapfast keeps its data in the platform's
+Without `--data-dir`, xpire keeps its data in the platform's
 application-data folder, or in `data` beside the executable when a file
 named `portable.txt` sits there (Windows: [portable
 copies](../windows-beta.md#portable-copy)).
 
-The renderer is chosen once as Yapfast starts (`graphics::plan`):
+The renderer is chosen once as xpire starts (`graphics::plan`):
 Settings → Advanced → Render with the GPU, off by default, unless
 `--renderer gpu|software` says otherwise for that start.
 The window system allows one renderer per process, so a changed setting
-applies from the next start, which Advanced's Restart Yapfast makes.
+applies from the next start, which Advanced's Restart xpire makes.
 The GPU renderer allocates its image atlas when it first uploads an
 image or a rasterized SVG.
 `renderer::choose` lets only the chosen renderer start (each vendored one
 has a switch, as iced's own choice between them reads only
 `ICED_BACKEND`), before any picture is made, as each takes pictures in its
 own format: tiny-skia premultiplied BGRA, wgpu straight RGBA. A GPU that
-can't start ends the window (`Exit::UseSoftware`); `main` starts Yapfast
+can't start ends the window (`Exit::UseSoftware`); `main` starts xpire
 again on the CPU with the reason, and that start says so in a banner
 (over the conversation, the call, and the sign-in screen's card) and
 turns the setting off. wgpu opens the Vulkan loader, `libvulkan.so.1`, as
@@ -42,7 +42,7 @@ available backends. `WGPU_BACKEND` overrides this choice.
 The CPU renderer normally sends only what changed since the previous
 frame, such as a list that scrolled. On Linux, X11 can discard a window's
 contents when it is minimized or covered. When X11 reports an exposed
-area, Yapfast sends the whole buffer again, drawing only what changed.
+area, xpire sends the whole buffer again, drawing only what changed.
 If it cannot listen for exposures, it sends the whole buffer each frame.
 
 The GPU renderer stores images in a layered texture atlas. After images are
@@ -71,7 +71,7 @@ window-control file (`YAPFAST_UI_TEST_CONTROL`, `control_file.rs`):
 `stats` logs the allocator's figures, `trim` gives back
 free heap, `hide` and `show` hide and show the window, `close` and `quit`
 end it, `destroy` drops the window without giving its memory back,
-`open` and `create` open it as the tray's Open Yapfast does, `theme ID`
+`open` and `create` open it as the tray's Open xpire does, `theme ID`
 chooses a theme and keeps it, and `stage`, `stage-aside` and `pick` go to
 the core.
 
@@ -80,7 +80,7 @@ the core.
 The client runs as an iced daemon (`lib.rs`, `shell.rs`): it lives without
 a window, so closing to the tray drops the window, its renderer, its
 widgets and every picture made to draw (`pictures::Pictures`), and the
-tray's Open Yapfast makes a new one at the size it had.
+tray's Open xpire makes a new one at the size it had.
 The window's size while it isn't maximized, and whether it was, are kept
 in `layout.json` (`placement`, in the desktop's own units, so the zoom
 doesn't change them) as either changes, and the next start opens with
@@ -121,15 +121,18 @@ connection, so closing the window to the tray releases the device and
 reopening makes a new one. File lists are read without blocking the
 clipboard worker.
 
-- The tray (`shell.rs`): its icon, with the unread dot for a mention or an
-  unread DM, and Disconnect in its menu during a call; Open Yapfast, and a
-  click on it, brings the window back with the click's activation token.
+- The tray (`shell.rs`): the icon shows a dot on Linux and Windows and
+  a count in the macOS menu bar for unread mentions and DMs. Its menu
+  offers Disconnect during a call. Open xpire brings the window back,
+  using the click's activation token on Wayland.
   Closing to it closes Settings as their own button does, and the call's
   popup with the microphone its level reads; the call's cameras make no
   frames and its clocks don't tick until the window is back.
   Closing the window goes to the tray when Close to tray is on and a tray
   shows the icon, and quits otherwise; with the tray gone, a closed window
-  opens again. The window's memory is given back half a second after it
+  opens again. On macOS the Window menu's Close Window (⌘W) closes the window
+  as its red button does, and clicking the Dock icon reopens a closed window.
+  The window's memory is given back half a second after it
   closes. A window closed while earlier messages were read opens on them
   again: the row at the view's top is kept (`Timeline::left_at`), and the
   new window's list goes back to it as it first says where it is, before
@@ -137,12 +140,12 @@ clipboard worker.
   starting at sign-in does, unless there's no tray to start in or the
   start brings a link to open.
 - The window's focus: the core hears each time it's gained or lost, and
-  that there's none while Yapfast is in the tray. The open conversation
+  that there's none while xpire is in the tray. The open conversation
   counts as read only with its newest message in view and the window in
   front (`App::reads`), said with each of the timeline's reports and as
-  the focus changes, so what comes while Yapfast is behind stays unread.
+  the focus changes, so what comes while xpire is behind stays unread.
 - New messages: a sound, which in the conversation in front is one of its
-  own and only if Settings → Sounds asks for it; while Yapfast isn't in front a notification
+  own and only if Settings → Sounds asks for it; while xpire isn't in front a notification
   shows, as the settings allow, and on Windows the taskbar flashes with
   it ("Flash the taskbar", on by default), as Discord's client flashes
   only on Windows and only with a notification. Linux skips the attention
@@ -155,13 +158,13 @@ clipboard worker.
   On Windows the taskbar icon counts the mentions and unread DMs that
   trigger the tray dot. It shows 1–9, or 9+ for ten or more. An unread
   unmuted DM with no message count contributes one. While the count is
-  visible, the taskbar uses Yapfast's badged logo. The chosen app icon stays
+  visible, the taskbar uses xpire's badged logo. The chosen app icon stays
   in the title bar and returns to the taskbar when the count clears.
-  On Linux, Yapfast sends the same unread total through the session bus
+  On Linux, xpire sends the same unread total through the session bus
   using Unity LauncherEntry. KDE Plasma, Ubuntu Dock and other compatible
-  panels draw the count on Yapfast's launcher and hide it when it reaches
-  zero. The count stays up to date while Yapfast is in the tray.
-- A later start of Yapfast on the same data folder hands over to the
+  panels draw the count on xpire's launcher and hide it when it reaches
+  zero. The count stays up to date while xpire is in the tray.
+- A later start of xpire on the same data folder hands over to the
   running one and ends: the window comes forward with that start's token,
   and a Discord link it brought (a `LINK` on its command line, or a
   `discord://` link the desktop opened) opens once Discord is online and
@@ -201,7 +204,7 @@ clipboard worker.
   the rounding to show against.
 - The title bar (`window_bar.rs`): where the desktop doesn't frame windows
   (Windows, and desktops such as GNOME and KDE that `frame.rs` names),
-  Yapfast draws its own; elsewhere it takes the system's.
+  xpire draws its own; elsewhere it takes the system's.
   Appearance's "Use the system title bar" switches, and the window is made
   again to take the change. The bar holds Back and Forward through the
   conversations visited (16 px arrows in 24 px boxes), the place's name
@@ -236,7 +239,7 @@ clipboard worker.
   lay the window out without it unless one asks). Appearance's "Show
   Discord's bar under it", on by default, turns it off there
   (`window_bar::show_discord_bar`, `discord_bar` in `layout.json`); with
-  Yapfast's own bar the same setting, "Show Discord's bar in it", leaves a
+  xpire's own bar the same setting, "Show Discord's bar in it", leaves a
   22 px bar (`window_bar::SLIM`) with the window's buttons alone, which
   still moves and resizes the window. With Discord's parts off either way,
   the Inbox and Help sit in the conversation's header after its search
@@ -248,11 +251,11 @@ clipboard worker.
   sums or at the pointer needn't know it's there, and `App::window` is
   that room's size. Alt+Left and Alt+Right, and the mouse's back and
   forward buttons, go back and forward too, whichever bar there is.
-- Zoom: Ctrl with + or - steps through the core's `zoom` levels, no
-  further in than the window's room allows, and Ctrl+0 goes back to 100%;
-  Ctrl and the wheel step too (a notch, or 60 px of a touchpad), taken
-  round the whole window (`widgets::CtrlWheel`) so nothing under the
-  pointer scrolls;
+- Zoom: Ctrl with + or - (⌘ on macOS) steps through the core's `zoom`
+  levels, no further in than the window's room allows, and Ctrl+0 (⌘0 on
+  macOS) goes back to 100%; Ctrl and the wheel step too (the wheel keeps
+  Control on macOS; a notch, or 60 px of a touchpad), taken round the whole
+  window (`widgets::CtrlWheel`) so nothing under the pointer scrolls;
   the level is kept in `layout.json` and shows a moment at the top, also
   after a step that couldn't change it. iced
   scales the whole window by it. The window opens at its size in the

@@ -487,7 +487,7 @@ msgstr "الحساب"
 msgid "Account risk"
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/catalog.rs
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Account-risk features"
 msgstr ""
 
@@ -2871,6 +2871,10 @@ msgstr "يتم إلغاء التصريح..."
 msgid "Decline"
 msgstr "رفض"
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Decode streams with the GPU"
+msgstr ""
+
 #: crates/yapfast-iced/src/call/popups/device.rs
 msgid "DeepFilterNet"
 msgstr "DeepFilterNet"
@@ -4731,6 +4735,10 @@ msgstr ""
 msgid "It takes almost no processor time and looks better at low bitrates. Off, or without one, xpire encodes on the processor."
 msgstr "لا يستهلك وقت معالج تقريبًا ويعمل بشكل أفضل عند معدلات بيتات منخفضة. إذا كان مُعطى \"مُعطى\" أو غير مُعطى، فإن xpire يُشفّر على المعالج."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "It takes much less processor time. Off, or where the card can't decode a stream, xpire decodes on the processor. Applies to the next stream you watch."
+msgstr ""
+
 #: crates/yapfast-iced/src/active_now.rs
 msgid "It's quiet for now..."
 msgstr "لا يوجد نشاط الآن..."
@@ -5253,10 +5261,6 @@ msgstr "محلي فقط"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Local only, capped, and clearable from the observation log's settings."
-msgstr ""
-
-#: crates/yapfast-iced/src/settings/catalog.rs
-msgid "Local only, capped, and clearable from this page."
 msgstr ""
 
 #: crates/yapfast-iced/src/banners.rs
@@ -9461,6 +9465,10 @@ msgstr "الروابط تُؤدي إلى نفس الصفحة."
 msgid "The log is empty."
 msgstr "السجل فارغ."
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "The master switch on the QoL page is off, so this stays greyed."
+msgstr ""
+
 #: crates/yapfast-iced/src/forward.rs
 msgid "The message you added will not be sent to slowmode channel: {}."
 msgstr "لن يتم إرسال الرسالة التي أضفت إلى قسم التقييد: {}."
@@ -9696,6 +9704,10 @@ msgstr "لا يوجد بعد تحميل AppImage لهذا الإصدار."
 #: src/update/install.rs
 msgid "There's no download for your system yet."
 msgstr "لا يوجد تحميل مخصص لنظامك بعد."
+
+#: src/update/install.rs
+msgid "There's no macOS package for this version yet."
+msgstr ""
 
 #: src/update/install.rs
 msgid "There's no Windows installer for this version yet."
@@ -10900,6 +10912,10 @@ msgstr "هل تشاهد البث؟"
 #: crates/yapfast-iced/src/call/details.rs crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Watching"
 msgstr "مشاهدة"
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Watching a stream uses the graphics card's video decoder."
+msgstr ""
 
 #: crates/yapfast-iced/src/call/stage/mod.rs
 msgid "Watching: {}"

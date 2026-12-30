@@ -113,15 +113,15 @@ follow from them.
 
 | Question | Answer |
 | --- | --- |
-| Where a plugin runs | In a helper process of its own, not in Yapfast ([the helper](host.md)) |
-| What a manifest is | Strict JSON, read with the `serde_json` Yapfast already depends on ([the manifest](manifest.md)) |
-| What a plugin may change | The plugin system's own surfaces. A plugin reaches Yapfast through the ABI; nothing patches Yapfast's code ([the ABI](abi.md)) |
+| Where a plugin runs | In a helper process of its own, not in xpire ([the helper](host.md)) |
+| What a manifest is | Strict JSON, read with the `serde_json` xpire already depends on ([the manifest](manifest.md)) |
+| What a plugin may change | The plugin system's own surfaces. A plugin reaches xpire through the ABI; nothing patches xpire's code ([the ABI](abi.md)) |
 | Sending with no one there | A capability of its own, whose warning says automated sending can get the account banned ([permissions](permissions.md#the-capabilities)) |
-| Where the marketplace lives | A repository in the Yapfast organization, merged by a maintainer who read the source ([the marketplace](marketplace.md)) |
+| Where the marketplace lives | A repository in the xpire organization, merged by a maintainer who read the source ([the marketplace](marketplace.md)) |
 | What a listing promises | An OSI-approved license and a public `source` link; a URL install promises neither |
 | Which network first | Discord's events. Every payload carries its network, so Matrix can follow without changing the ABI |
 | Which language | JavaScript, including bundled TypeScript ([writing a plugin](sdk.md)) |
-| Which platforms | Linux and Windows. The macOS code paths are written and no macOS build ships: nobody has an Apple machine to test one on ([the README](../../README.md#macos)) |
+| Which platforms | Linux, Windows and macOS ([the OS sandbox](host.md#the-os-sandbox) of each) |
 | A hook that fails or runs late | The message goes as it was, unless the manifest asked to block it ([fail-open hooks](host.md#fail-open-hooks)) |
 | Updates | Asked for, never taken: a URL install always, a marketplace one until someone builds the setting ([the marketplace](marketplace.md#what-is-not-there-yet)) |
 | Installing from a URL | Open to anyone, with *Unreviewed source* said before anything runs ([permissions](permissions.md)) |
@@ -141,17 +141,17 @@ and won't be, whatever a plugin asks for:
   that runs plugins never holds it. Whoever has the token is the account: it can
   read every message, change the password's email, and keep the account after
   the plugin is gone. Every action a plugin takes goes through a curated call
-  that Yapfast carries out with the token on its side of the pipe, under the
-  person's own permissions and Yapfast's rate limiter.
+  that xpire carries out with the token on its side of the pipe, under the
+  person's own permissions and xpire's rate limiter.
 - **Discord's traffic.** A plugin can't see, change or fake the requests and
-  gateway frames Yapfast exchanges with Discord: no request interception, no
+  gateway frames xpire exchanges with Discord: no request interception, no
   rewritten responses, no spoofed client properties. Those break Discord's terms
   on the person's account rather than the plugin author's, they are how a
   malicious plugin would hide what it does, and a client that fakes what it is
-  gets every Yapfast user's account treated as suspect. `discord.com` and its
+  gets every xpire user's account treated as suspect. `discord.com` and its
   hosts are refused by the network gate for the same reason
   ([the gate](permissions.md#the-network-gate)). A plugin such as Fake Nitro is
-  fine: it sends locked emoji and stickers as ordinary links or files. Yapfast
+  fine: it sends locked emoji and stickers as ordinary links or files. xpire
   itself has no such bypass; it stays a plugin that people choose to install.
 - **Native code.** A plugin is JavaScript in a helper process with no
   filesystem, no socket and no syscalls of its own, under an OS sandbox where the
@@ -185,12 +185,12 @@ plugin that has never been activated still appears:
   stream, game, composer or attachment menu, with a closed set of `when`
   conditions and no expression language;
 - buttons at the foot of the server rail and in a conversation's header;
-- names for what it draws in its slots, so Yapfast knows which of its parts is
+- names for what it draws in its slots, so xpire knows which of its parts is
   on screen and a theme can style one by name;
 - settings the plugin's page draws for it, as strings, numbers, sliders,
   switches, choices, lists of records and a widget tree it draws itself;
-- named switches, `tweaks`, for parts of Yapfast that offer them: none does yet,
-  so a point a manifest sets is refused as one this Yapfast doesn't have.
+- named switches, `tweaks`, for parts of xpire that offer them: none does yet,
+  so a point a manifest sets is refused as one this xpire doesn't have.
 
 Once it is running it can subscribe to events — messages, reactions, typing,
 presence, the member list's comings and goings, friends added and removed and
@@ -204,7 +204,7 @@ in, and hand the person a file to save where they choose. It can offer to open
 a link the person clicks in an app, beside the leaving dialog's Visit site;
 reorder or filter the quick switcher; add a few words to the window's title;
 and show pictures from the sites it lists. The interface is
-compiled, so a plugin adds no widget; it sends a tree and Yapfast's own
+compiled, so a plugin adds no widget; it sends a tree and xpire's own
 components draw it.
 
 A plugin can also talk to another: `plugin.call` runs one of the other's exports
@@ -219,7 +219,7 @@ dependency order, the version is swapped with the plugin's handed-on state, and
 they are started again. A call made during that moment waits rather than being
 told the plugin isn't installed.
 
-What it can't do is become Yapfast. A guest gets no Discord or Matrix token, no
+What it can't do is become xpire. A guest gets no Discord or Matrix token, no
 raw authenticated request, no direct socket and no filesystem; network access is
 one gated HTTPS fetch to the hosts its manifest names, and nothing else, unless
 the person allows a powerful permission, which the parent then carries out on
@@ -255,7 +255,7 @@ not of the bytes that run: the lock file records the commit it was installed
 from, the SHA-256 of the `.js` and the SHA-256 of the manifest it was reviewed
 with, and the module is hashed before its path is handed to anything. The current
 and previous version of each plugin stay in `store/`, so a rollback needs no
-fetch. With no plugin enabled, none of it exists: Yapfast creates the directory
+fetch. With no plugin enabled, none of it exists: xpire creates the directory
 when it first installs a plugin and not before.
 
 ## The other pages
@@ -301,7 +301,7 @@ tier's `fs`, `net.listen`, `net.respond`, `net.connect`, `net.send` and
 `messages.retain` and `identity.decorate`. A method this build doesn't have
 answers `unsupported`, which is what a plugin feature-detects on.
 
-What the API doesn't have is the rest of the abilities Yapfast could offer a
+What the API doesn't have is the rest of the abilities xpire could offer a
 plugin: providers, keybinds, more menu targets and widgets, and attachments out
 (`messages.send` with bytes, which waits on the chunked frames above). Every
 change to built-in UI a manifest can name is applied: hidden and replaced
@@ -344,4 +344,4 @@ a manifest names comes back refused.
 | Hiding or disguising something important | The parts a plugin can hide are a short list, its rows are locked out of the danger tone, every change is listed at review and on the plugin's page, and `--no-plugins` turns it all off |
 | A row that reflows when a late decoration arrives | The row draws plain until the answer comes, which is bounded at 16 ms, so what moves is one row and not the timeline |
 | An unreviewed pin behind a dependency | Dependencies are named at review, and each one must be installed explicitly |
-| An ecosystem that wants to rebuild the client | There is no runtime-compiled interface: a plugin sends data, and Yapfast's own components draw it |
+| An ecosystem that wants to rebuild the client | There is no runtime-compiled interface: a plugin sends data, and xpire's own components draw it |

@@ -2,7 +2,7 @@
 
 Plugins run in `xpire-plugins`, a process of its own. xpire starts it the
 first time a plugin has something to do, and the process ends with the last
-instance, so a Yapfast whose plugins are all idle pays neither its memory nor its
+instance, so a xpire whose plugins are all idle pays neither its memory nor its
 threads. [`crates/yapfast-plugin-host`](../../crates/yapfast-plugin-host) is the
 binary; [`crates/yapfast-plugin-api`](../../crates/yapfast-plugin-api) is the
 contract it shares with the parent, described in [the ABI](abi.md).
@@ -20,7 +20,7 @@ starts the worker with a cleared environment, owns credentials
 and authorizes requests. A crash ends the worker and its runtimes together.
 No plugin can import native bindings, read the environment or open a socket.
 The worker links the engine statically. Authors may use Bun to bundle source,
-while installed plugins need only Yapfast and its helper.
+while installed plugins need only xpire and its helper.
 
 ## Threads
 
@@ -101,8 +101,8 @@ that has spent its budget stops before the plugins whose turn never came. A
 plugin that misses its own deadline is thrown away and left out of the answer,
 and the chain goes on with the subject as it was. Events have a quarter
 of a second. A command has two seconds. While a host
-call it made waits for Yapfast's answer, its clock stops, and the deadline moves
-later by that wait, so Yapfast being slow to answer never faults a plugin.
+call it made waits for xpire's answer, its clock stops, and the deadline moves
+later by that wait, so xpire being slow to answer never faults a plugin.
 
 The parent waits up to 250 ms for a drawing, including queueing and cold
 startup. It leaves the row plain while waiting and can still use a late reply.
@@ -194,7 +194,7 @@ An instance is evicted in three cases:
 
 - after the idle timeout with no calls — five minutes unless the person chose
   another step in Options;
-- at once when the window closes to the tray, as the rest of Yapfast gives memory
+- at once when the window closes to the tray, as the rest of xpire gives memory
   back there;
 - under the memory budget, least recently used first.
 
@@ -249,11 +249,24 @@ On Linux (the helper confines itself):
   `process_vm_writev`, `execve`, `execveat` and the io_uring calls, and kills
   the process on a syscall from a foreign architecture (`int 0x80`, x32).
 
+On macOS (the helper confines itself):
+
+- **Seatbelt** (`sandbox_init`) refuses everything but reading `--store`,
+  `--dev` and local time: no other file opens, no folder is writable, and there
+  is no Mach service, new process or signal to another one. Sockets can be
+  created, but connect, bind, listen and send are refused. Another process's
+  arguments, environment and details are denied. Names and sizes of other files
+  stay visible, as under Landlock. A store path that can't be resolved is left
+  out of the profile. macOS sets no memory ceiling on the helper; QuickJS's own
+  limit applies. Apple marks the call deprecated, and nothing else lets a
+  helper have less access than its app. If macOS refuses it, the report says
+  so.
+
 On Windows the strong walls are the parent's, since no call confines the
 calling process. `yapfast-plugins`' `spawn` starts the helper created
 suspended, puts it in its walls, then resumes it:
 
-- An **AppContainer** token (profile `Yapfast.PluginHelper`, one per Windows
+- An **AppContainer** token (profile `xpire.PluginHelper`, one per Windows
   user). The token reaches only objects whose ACL names its SID or ALL
   APPLICATION PACKAGES: the parent grants the helper's own folder (read,
   execute) and the store (read) to ALL APPLICATION PACKAGES, and the
@@ -262,20 +275,20 @@ suspended, puts it in its walls, then resumes it:
   package alone. An ACE for one specific package SID makes a file unreadable
   to a plain Low token (seen on Windows 10 22H2), so nothing a helper outside
   the container reads carries one. The store and the scratch folder get
-  Yapfast's own protected DACL (the person, SYSTEM, Administrators, and the
+  xpire's own protected DACL (the person, SYSTEM, Administrators, and the
   grant), so ACEs the folders above hold (another app's package SID) don't
-  reach them. The label is Yapfast's to put on, at Medium, before the helper
+  reach them. The label is xpire's to put on, at Medium, before the helper
   starts: a Low process can't label anything, and labelling an existing folder
   takes `WRITE_OWNER`, which a folder under `C:\` doesn't give a person who
   isn't elevated (Authenticated Users have Modify there). So a missing cache
   is made with the label in its security descriptor (no `WRITE_OWNER` needed
   for a label no higher than the maker's), one labelled already is left
   alone, and one that can't be labelled in place is moved aside, made again
-  with the label and the old one deleted (it holds only scratch files). The user's profile, Yapfast's token file and the rest of its data
+  with the label and the old one deleted (it holds only scratch files). The user's profile, xpire's token file and the rest of its data
   are unreadable. No network capability is given, so every socket is refused,
   loopback included.
-- A **job object** with `KILL_ON_JOB_CLOSE` (Yapfast's handle is the helper's
-  lease; a Yapfast that crashes takes its helper with it), one active process,
+- A **job object** with `KILL_ON_JOB_CLOSE` (xpire's handle is the helper's
+  lease; a xpire that crashes takes its helper with it), one active process,
   `DIE_ON_UNHANDLED_EXCEPTION` (no error dialog holding a dead helper open),
   the eight classic UI restrictions (Windows 10 refuses the newer IME and
   injection bits, error 87), and `JOB_MEMORY`: a commit limit of the plugin budget
@@ -324,7 +337,7 @@ sandbox-diag STORE CACHE` changes nothing and prints the token, the folders'
 security, whether this token could label the cache, and whether the store
 reads with each token step tried on a copy; `tests/sandbox_check_text.rs`
 (`--ignored`, `YAPFAST_TEST_DATA_DIR`) prints the Sandbox check text for a
-real start without the app. macOS isn't supported.
+real start without the app.
 
 ## Loading a bundle
 
@@ -334,7 +347,8 @@ worker reports syntax errors at activation. Neither installer invokes QuickJS.
 After checking the pinned digest, `verify-entry` pipes those same bytes to a
 separate `check-script` process with an empty environment. It has ten seconds
 to compile the bundle under its declared memory limit and never executes it.
-On Linux it requires Landlock and seccomp and has no plugin directories. On
+On Linux it requires Landlock and seccomp, on macOS Seatbelt, and it has no
+plugin directories. On
 Windows it requires Low integrity or an AppContainer and the privilege
 restrictions. The standalone checker lacks the app launcher's job and
 AppContainer setup. If confinement fails, the catalog check fails.
@@ -355,15 +369,15 @@ to run is doing its job. Crashes are counted inside a minute, and the wait befor
 the next start grows with each one: 1 second, then 5, then 30. Three crashes
 inside that minute stop the retries, so the third wait is never reached in
 practice: the helper stays off, the Plugins page says how many times it stopped,
-and the rest of Yapfast carries on without plugins. The growing wait is there so
+and the rest of xpire carries on without plugins. The growing wait is there so
 a helper that dies on every input can't spin the disk and the CPU with respawns.
 
-The helper is looked for beside the running Yapfast, which is where a package
+The helper is looked for beside the running xpire, which is where a package
 puts it, and keeps it the same version as the window it talks to.
 `YAPFAST_PLUGINS` names a file outright, which is how a build of the helper in a
 target directory is tried without installing it. If neither is there, the
 Plugins page says that the helper isn't installed and that plugins can't run;
-everything else in Yapfast works, and installing a plugin is still possible
+everything else in xpire works, and installing a plugin is still possible
 because `fetch` is the same binary's other subcommand.
 
 If the helper fails to start or exits before it answers the handshake, the
@@ -462,5 +476,5 @@ debounce, since a manifest caught half-written is read again a moment later
 rather than unloading a plugin that runs.
 
 The helper still takes `--dev DIR`, which resolves a relative module path inside
-that folder rather than in the directory Yapfast was started in; the swap above
+that folder rather than in the directory xpire was started in; the swap above
 doesn't need it, since the store's own paths are what an activation carries.

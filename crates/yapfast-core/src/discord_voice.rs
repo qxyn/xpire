@@ -643,7 +643,7 @@ async fn attempt(
             });
         }
     };
-    // The call goes on at full speed with Yapfast's window minimized or
+    // The call goes on at full speed with xpire's window minimized or
     // hidden, behind a game or a shared screen.
     let _full_speed = crate::audio_io::FullSpeed::hold();
     let (played, reverse) = std::sync::mpsc::sync_channel(8);
@@ -694,7 +694,7 @@ async fn attempt(
     let result = async {
         let mut speakers = Some(open_discord_speakers(state, &played, &hearing)?);
         Chosen::write(remembered, state);
-        state.can_film = cfg!(any(target_os = "linux", windows));
+        state.can_film = crate::camera::AVAILABLE;
         if state.deafened {
             hearing.set_deafened(true);
             discord.set_self(guild, &channel, true, true, false);

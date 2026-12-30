@@ -19,7 +19,7 @@ mod crash;
 mod desktop;
 #[cfg(all(feature = "desktop", target_os = "linux"))]
 mod desktop_entry;
-#[cfg(feature = "desktop")]
+#[cfg(all(feature = "desktop", any(target_os = "linux", windows)))]
 mod drop;
 #[cfg(feature = "desktop")]
 mod icon;
@@ -179,6 +179,9 @@ fn main() -> Result<()> {
         [command, rest @ ..] if command == "session" => runtime.block_on(cli::session(rest)),
         #[cfg(feature = "desktop")]
         [argument] if argument == RELEASE_DISCORD_LINKS => {
+            if cfg!(target_os = "macos") {
+                bail!("use Settings → Advanced to give Discord links back on macOS");
+            }
             protocol::set_discord_enabled(&yapfast_core::default_directory()?, false)
                 .context("could not give Discord links back")
         }
@@ -267,15 +270,17 @@ fn help() -> String {
          If wgpu fails to start, xpire restarts with tiny-skia.\n\
          --background starts in the system tray with a saved session, as starting at sign-in does.\n\
          --no-plugins starts without the plugin system for this run, keeping which plugins are enabled for the next.\n\
-         LINK opens a Discord server, channel, message, profile or invite link in xpire.\n\
-         --release-discord-links gives discord:// links back to the app that had them, as uninstalling does.\n"
+         LINK opens a Discord server, channel, message, profile or invite link in xpire.\n"
     } else {
         "This build has no window; only the commands below that need none run.\n"
     };
-    let links = if cfg!(feature = "desktop") {
-        " | --release-discord-links"
+    let (links, link_help) = if cfg!(all(feature = "desktop", not(target_os = "macos"))) {
+        (
+            " | --release-discord-links",
+            "--release-discord-links gives discord:// links back to the app that had them, as uninstalling does.\n",
+        )
     } else {
-        ""
+        ("", "")
     };
     format!(
         "Usage: xpire [--preview] [--data-dir PATH] [--renderer gpu|software] [--background] [--no-plugins] [--default-theme] [--theme-dev FOLDER] [LINK]\n\
@@ -292,6 +297,7 @@ fn help() -> String {
          \x20      xpire session logout [--data-dir PATH]\n\
          \n\
          {window}\
+         {link_help}\
          --theme-dev FOLDER shows the theme in FOLDER and shows it again each time a file in it is saved.\n\
          --default-theme starts in the default look, keeping the theme chosen; Ctrl+Shift+T turns a theme off while xpire runs.\n\
          --preview opens local sample conversations without connecting to Matrix.\n\
@@ -312,7 +318,7 @@ fn help() -> String {
 #[cfg(feature = "desktop")]
 const GPU_FALLBACK_REASON: &str = "YAPFAST_GPU_FALLBACK_REASON";
 
-/// How Yapfast starts its window, besides its folder and the preview.
+/// How xpire starts its window, besides its folder and the preview.
 #[cfg_attr(
     not(feature = "desktop"),
     allow(dead_code, reason = "only the window uses it")
@@ -438,7 +444,7 @@ fn relaunch_program(
 }
 
 /// Opens the window (docs/client/window.md) with the desktop around it
-/// (`desktop`): one Yapfast for each data folder, the desktop entry,
+/// (`desktop`): one xpire for each data folder, the desktop entry,
 /// starting at sign-in and Discord's links kept up to date.
 #[cfg(feature = "desktop")]
 fn launch(
@@ -504,6 +510,8 @@ fn run_desktop(
     yapfast_core::keep_discord_files(&root);
     let runtime = std::sync::Arc::new(runtime);
     let shell = desktop::Shell::new(runtime.clone(), preview, instance);
+    #[cfg(target_os = "macos")]
+    tray::install_window_menu();
     let ran = yapfast_iced::run(
         runtime,
         root,
@@ -562,7 +570,7 @@ fn flag_argument(arguments: &mut Vec<String>, flag: &str) -> bool {
 /// Starts in safe mode, without plugins.
 const NO_PLUGINS: &str = "--no-plugins";
 
-/// Comes before the link a desktop hands Yapfast, as its registrations
+/// Comes before the link a desktop hands xpire, as its registrations
 /// write it: `yapfast --open-link LINK`.
 const OPEN_LINK: &str = "--open-link";
 
@@ -589,7 +597,7 @@ fn handed_link(arguments: &mut Vec<String>) -> Result<Option<String>, usize> {
 }
 
 /// Links given as arguments, taking them out of `arguments`: anything
-/// under `discord:` or `yapfast:`, whether or not Yapfast has a place for
+/// under `discord:` or `yapfast:`, whether or not xpire has a place for
 /// it, and Discord's web links that it has.
 fn link_arguments(arguments: &mut Vec<String>) -> Vec<String> {
     arguments
@@ -601,7 +609,7 @@ fn link_arguments(arguments: &mut Vec<String>) -> Vec<String> {
         .collect()
 }
 
-/// A link as one word, when it names a place this Yapfast can open.
+/// A link as one word, when it names a place this xpire can open.
 fn written_link(link: &str) -> Option<String> {
     #[cfg(feature = "desktop")]
     return yapfast_core::discord::discord_link(link);

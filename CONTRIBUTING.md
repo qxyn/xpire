@@ -2,7 +2,7 @@
 
 Bug fixes and features are both welcome. Before a large change, say what you're
 building in an issue or on the
-[Yapfast Discord server](https://yapfast.com/discord-invite). A small fix can go
+[xpire Discord server](https://yapfast.com/discord-invite). A small fix can go
 straight to a pull request.
 
 Follow the [Code of Conduct](CODE_OF_CONDUCT.md) when taking part in the
@@ -65,8 +65,9 @@ flows from the window to `application/`.
 On Linux, `nix develop path:./nix` gives you the pinned toolchain and
 libraries; run the Cargo commands below inside that shell. Nix is optional:
 without it, [Without Nix](README.md#without-nix) lists what Linux needs. On
-Windows, use Cargo directly in PowerShell with the native prerequisites in
-[Building](docs/building.md#windows); Nix is not required.
+Windows, use Cargo directly in PowerShell with the
+[Windows prerequisites](docs/building.md#windows). On macOS, use native Cargo
+with the [macOS prerequisites](docs/building.md#macos).
 Build with the `fast` profile, and format before you check:
 
 ```sh
@@ -91,7 +92,7 @@ Matrix shares.
 `crates/yapfast-discord`, `discord_text` or the fake; while you work, name the
 area you changed, as `scripts/test-fake-discord forum`.
 
-On Windows, run the checks directly through Cargo. Say which additional
+On Windows and macOS, run the checks directly through Cargo. Say which additional
 checks you skipped in the pull request, so someone else can run them:
 
 ```sh
@@ -101,6 +102,10 @@ cargo test --locked --profile fast --workspace
 cargo build --locked --profile fast --workspace
 cargo run --locked --profile fast -- --smoke-test
 ```
+
+On macOS, follow [Testing a macOS package](docs/building.md#testing-a-macos-package)
+for changes to system notifications, links from other apps or other bundle
+integration. Report the architecture and any checks you could only run in CI.
 
 Run the packaging font notices test with `python -B testing/test_font_notices.py`.
 
@@ -117,18 +122,18 @@ new screen or dialog follows
 behaviour is written down in its doc under [docs/client](docs/client/README.md).
 
 To see a Discord change, run your build against the fake, with the fake in one
-terminal and Yapfast in another:
+terminal and xpire in another:
 
 ```sh
 bun testing/fake_discord.ts --port 18400
 YAPFAST_DISCORD_TEST_SERVER=http://127.0.0.1:18400 cargo run --locked --profile fast -- --data-dir .local/fake-discord
 ```
 
-`YAPFAST_DISCORD_TEST_SERVER` makes Yapfast use a test token kept in memory and
+`YAPFAST_DISCORD_TEST_SERVER` makes xpire use a test token kept in memory and
 leave the system's credential store alone. Keep it on every run: without it,
-Yapfast signs in to any Discord account linked on your machine. `--data-dir`
+xpire signs in to any Discord account linked on your machine. `--data-dir`
 keeps the run's settings and cache apart from your own, and lets it run beside a
-Yapfast you already have open. Add `YAPFAST_DISCORD_TEST_UNLINKED=1` to go through
+xpire you already have open. Add `YAPFAST_DISCORD_TEST_UNLINKED=1` to go through
 linking an account against the fake. The comment at the top of
 `testing/fake_discord.ts` lists its options, such as `--servers 3` and `--dms 50`.
 
@@ -159,15 +164,17 @@ repository root and report their results, including any findings and how you
 addressed them:
 
 ```sh
-cargo audit --deny warnings
+cargo audit
 cargo machete
 ```
 
 Neither tool comes with the Nix dev shell; install both with
-`cargo install --locked cargo-audit cargo-machete`. `cargo audit` skips the
-advisories listed in `.cargo/audit.toml`, as CI's does; an advisory that stays
-needs an entry there with the reason. Run Cargo commands inside the Nix dev
-shell on Linux and natively on Windows.
+`cargo install --locked cargo-audit cargo-machete`. `cargo audit` fails on
+vulnerabilities scored high or critical and on ones without a score, as CI's
+does. It skips lower-scored ones and only warns about unmaintained, unsound or
+yanked crates. It also skips the advisories listed in `.cargo/audit.toml`; one
+that would fail but has to stay needs an entry there with the reason. Run Cargo
+commands inside the Nix dev shell on Linux and natively on Windows.
 
 ## Memory and CPU
 
@@ -206,14 +213,14 @@ share the work, each with its own compiler cache.
   `cargo nextest` and runs `scripts/test-fake-discord`. It then builds the
   default workspace binaries and runs `yapfast --smoke-test`.
 
-The other jobs run prek (including rustfmt), `cargo audit --deny warnings`
-with the exceptions in `.cargo/audit.toml`, and `cargo machete`. Use
+The other jobs run prek (including rustfmt), `cargo audit` with the settings
+in `.cargo/audit.toml`, and `cargo machete`. Use
 **Actions → Matrix and plugin DNS → Run workflow** for the extended checks.
 That workflow needs network access for the live DNS test.
 
 - Describe the problem and the resulting behavior. Link each GitHub issue the
   PR addresses. Use `Fixes #123` when merging completes the issue, or
-  `Refs #123` when the PR covers part of it. For work tracked on the Yapfast
+  `Refs #123` when the PR covers part of it. For work tracked on the xpire
   Discord server, link the issue thread or message and summarize the relevant
   context for reviewers who cannot open it.
 - A change in behavior updates its doc in the same commit. Docs describe how
@@ -229,10 +236,10 @@ That workflow needs network access for the live DNS test.
   or another contributor.
 
 Your contribution is licensed under the [GPL, version 3 or later](LICENSE), as
-the rest of Yapfast is.
+the rest of xpire is.
 
 ## Reporting a bug
 
-Give the Yapfast version, your system and the steps that show the bug, and add a
+Give the xpire version, your system and the steps that show the bug, and add a
 screenshot or video if it's visual. For voice and streaming problems, include
 your graphics card and the settings you used.

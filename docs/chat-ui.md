@@ -40,10 +40,10 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
 - Flatten channels in joined subspaces, deduplicate shared links, and tolerate
   cyclic Space relationships. A shared channel can appear in multiple servers.
   Removed child links update the channel list during sync.
-- Ctrl+K opens the quick switcher, "Where would you like to go?", as in
-  Discord, wherever the focus is, but not over the settings or a dialog;
-  Ctrl+K again, Escape or a click outside closes it, and the composer has
-  the focus again. A keyboard layout without Latin letters uses the key in
+- Ctrl+K (⌘ on macOS) opens the quick switcher, "Where would you like to
+  go?", as in Discord, wherever the focus is, but not over the settings or a
+  dialog; Ctrl+K again, Escape or a click outside closes it, and the composer
+  has the focus again. A keyboard layout without Latin letters uses the key in
   K's place. Before a search it lists the last eight conversations opened
   this session, of either network, then the Discord places this account
   uses most, fifteen at most and not the one open, headed "Previous
@@ -60,19 +60,19 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   The arrow keys or Tab choose, and Enter or a click goes there: a server
   opens on its channel shown last. Unread places show bold, and mentions as
   a count.
-- Ctrl+F goes to the conversation's search box in the header, as in
-  Discord, wherever the focus is, but not over the settings, a dialog or a
+- Ctrl+F (⌘ on macOS) goes to the conversation's search box in the header, as
+  in Discord, wherever the focus is, but not over the settings, a dialog or a
   menu. In a server's text channel it fills the box with `in:#channel `
-  first, in place of what it held; Ctrl+Shift+F, or Ctrl+F in a DM, keeps
-  what's typed. Escape in the box clears it and ends the search, keeping the
-  focus there; in an empty box it lets go. A keyboard layout without Latin
-  letters uses the key in F's place.
-- Peek at a channel or DM without opening it, a Yapfast addition that
+  first, in place of what it held; Ctrl+Shift+F (⌘Shift+F on macOS), or Ctrl+F
+  in a DM, keeps what's typed. Escape in the box clears it and ends the
+  search, keeping the focus there; in an empty box it lets go. A keyboard
+  layout without Latin letters uses the key in F's place.
+- Peek at a channel or DM without opening it, a xpire addition that
   Discord doesn't have. With "Peek at channels" on in Settings > Messages
   (`peek_channels` in `layout.json`, off by default), holding Alt alone over
   a row of the channel list or the DM list shows its newest six messages
   beside the row, as the pins show them, newest at the bottom. Letting go
-  of Alt, or leaving the row, closes it, and its rows go. A channel Yapfast
+  of Alt, or leaving the row, closes it, and its rows go. A channel xpire
   keeps in memory and that's up to date answers from there; any other asks
   Discord once for six (`GET /channels/{id}/messages?limit=6`), which aren't
   kept, and its pictures show only if they're kept already. Nothing is
@@ -81,7 +81,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   voice channel without a chat, a forum or a Matrix room. Alt is read from the
   window's modifier keys wherever the focus is, and counts as let go when
   the window loses the focus.
-- Restore each server's last selected channel and the last selected DM. Yapfast
+- Restore each server's last selected channel and the last selected DM. xpire
   keeps each server's channel in `layout.json`, so after a restart a server
   opens its last channel; a server opened for the first time shows its top one.
 - List the joined members of the open text channel or group DM on the right,
@@ -97,7 +97,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   tag after its name and the server's owner a crown, in that order, as in
   Discord. Above a server channel's list, an Activity panel shows Discord's
   feed of what people there are doing and did lately; see
-  [the Activity panel](discord/people.md#the-activity-panel). Yapfast subscribes to the list's
+  [the Activity panel](discord/people.md#the-activity-panel). xpire subscribes to the list's
   first 100 rows while the channel is open, and Discord keeps them current.
   The list shows a change at once, then holds for half a second and shows
   the changes from that time together, so a busy server's list draws at most
@@ -123,7 +123,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   under the last one, as scrolling up loads earlier ones. New messages don't
   go in the window, and the conversation stays unread. Jump to present,
   sending a message, or a newer page that reaches the newest shows the
-  newest again, as Yapfast kept them, and leaving the conversation lets the
+  newest again, as xpire kept them, and leaving the conversation lets the
   window go. A jump to a conversation that isn't open opens it at the
   message. Scrolling up past the 200 messages a Discord channel keeps makes
   such a window too, as Discord's client does past 120, so the pill shows
@@ -141,20 +141,20 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   selection, which `timeline/selection.rs` keeps; Ctrl+C or the menu's Copy
   selection copies it, with `[Picture]` on a line for each picture it runs
   through, and Copy text copies a whole message.
-- Fold long messages, a Yapfast addition that Discord doesn't have. With
+- Fold long messages, a xpire addition that Discord doesn't have. With
   "Collapse long messages" on in Settings > Messages (`collapse_long` in
   `layout.json`, off by default), a message whose text, code blocks and all,
   runs past fifteen lines shows its first twelve, cut off, with Show more
   under it; Show more shows it whole, and Show less folds it again. Its
   pictures, embeds and reactions show under it either way. Each message
-  keeps its own choice while Yapfast runs, in the timeline and the thread
+  keeps its own choice while xpire runs, in the timeline and the thread
   beside it, and starts folded again after a restart. Folding measures the
   text as laid out, so it follows the window's width and the text size.
   Clicking either stops the view following the newest message, so the
   message's top stays where it is as it grows, and Show less on a message
   whose top is above the view brings its top back into view.
 - Start a DM from the pen in the DM list's header: type a name to search the
-  homeserver's user directory, or a full Matrix id. Yapfast opens the DM you
+  homeserver's user directory, or a full Matrix id. xpire opens the DM you
   already have with them, or starts an encrypted one and opens it once sync
   lists it.
 - Use the keyboard for messages: Up in an empty composer edits your last
@@ -177,7 +177,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   unmuted in a call. Stepping through the messages, only letters and digits go.
 - Clicking a mention, a link to a Matrix user, opens their profile card.
 - Emoji in message text are drawn by Twemoji's picture of them, as the picker's
-  are, in a colour bitmap font made of them when Yapfast is built
+  are, in a colour bitmap font made of them when xpire is built
   (`crates/yapfast-iced/build.rs`); see [Discord](discord/messages.md) for
   how that font is made. A custom emoji is a picture in the text's line: its
   run keeps the picture's room, so the text wraps and selects round it, and
@@ -197,7 +197,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   message links to them (`[Name](https://matrix.to/#/@user:server)`) and lists
   them in `m.mentions`, so their client notifies them. Who else is typing
   shows in its own strip over the composer, the names strong, after three
-  dots that pulse in turn, and Yapfast tells the room while you type unless a
+  dots that pulse in turn, and xpire tells the room while you type unless a
   setting turns it off.
 - Hover or click a message for its toolbar: your three most used reactions, Add
   reaction, Edit on your own message or Reply on someone else's, Forward on a
@@ -218,10 +218,10 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   with Manage Messages. In a Discord room the quick reactions are the ones
   your account reacts with most, as all of Discord's clients rank them (an
   account that never reacted starts from 💯, 👍 and 👎, as Discord seeds it),
-  then those you added in Yapfast, then 💯, 😆 and 💖, as Discord's client
-  fills them. Emoji that can't be used in the room, or that Yapfast can't
+  then those you added in xpire, then 💯, 😆 and 💖, as Discord's client
+  fills them. Emoji that can't be used in the room, or that xpire can't
   draw (a custom emoji from a server you left), are left out. Elsewhere,
-  until you have reacted, they are 👍, ❤️, 😂 and 🎉. Yapfast counts the
+  until you have reacted, they are 👍, ❤️, 😂 and 🎉. xpire counts the
   reactions you add, not the ones you remove, in `layout.json` on this
   computer. A custom emoji among them shows the
   picture the application keeps of it, fetched for the toolbar when it isn't
@@ -349,7 +349,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   one that went out. See
   [Discord](discord/messages.md#stickers).
 - GIFs, animated emoji, stickers and the picker's tiles play only while
-  Yapfast's window has the focus, as in Discord: on another screen they hold
+  xpire's window has the focus, as in Discord: on another screen they hold
   still on the frame they were showing, and go on from there when the
   window has the focus again. Animated emoji stop too when nobody has
   touched the window for 15 seconds and while it is minimised, and go on
@@ -372,13 +372,13 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   lists the message's reactions down the left, the most first, and who
   reacted with the chosen one, 100 at a time, the next page as the list nears
   its end. Hovering your own row offers to remove your reaction; a Discord
-  moderator, with Manage Messages, may remove anyone's. Yapfast keeps the last
+  moderator, with Manage Messages, may remove anyone's. xpire keeps the last
   32 tooltips' names while their counts stay, and the window's people only
   while it's open. Matrix rooms answer from the timeline, which holds every
   reaction's senders.
 - Forward a sent message from a dialog with a search field: choose up to five
   conversations on the message's own network, add a message if you like, and
-  send; with one chosen, it opens. On Matrix, Yapfast forwards only into
+  send; with one chosen, it opens. On Matrix, xpire forwards only into
   encrypted conversations and sends the message's current content as a new
   message, without its reply quote. An encrypted attachment keeps its uploaded
   file, and its key travels in the new encrypted event. On Discord it forwards
@@ -413,7 +413,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   window dims it under Discord's card, "Upload to #general" (`@Sam` in a DM,
   the name in quotes for a thread, the name alone for a group DM), with "You
   can add comments before uploading." Discord's second line, "Hold shift to
-  upload directly.", is left out: Yapfast can't see Shift during a drag on
+  upload directly.", is left out: xpire can't see Shift during a drag on
   Wayland or X11. A drop goes whole or not at all, as in Discord's client,
   which then says why until Got It, a click or the next drag: "Too many
   uploads!" past ten files with those waiting, "Your files are too powerful"
@@ -432,14 +432,14 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   stays animated. Wayland's clipboard is read through the data-control
   protocol, and X11's by asking the CLIPBOARD selection's owner, taking large
   pictures in parts (INCR). Windows apps offer a picture under a name they
-  register, "PNG", "GIF", "JFIF" or the MIME type, which Yapfast takes when
+  register, "PNG", "GIF", "JFIF" or the MIME type, which xpire takes when
   the bytes are of that type; one copied only as a bitmap (`CF_DIB` or
-  `CF_DIBV5`, whichever the app put) is decoded by Yapfast and saved as PNG,
+  `CF_DIBV5`, whichever the app put) is decoded by xpire and saved as PNG,
   keeping alpha in a 32-bit bitmap's fourth byte as Chromium writes it, and
   opaque when that byte is zero throughout. On X11 and Windows, text on the
   clipboard wins over a picture beside it, since office suites put a picture
   of the cells or text they copy there too. Pasted pictures are saved as
-  `image.<extension>` in a temporary folder removed when Yapfast closes. Text
+  `image.<extension>` in a temporary folder removed when xpire closes. Text
   on the clipboard pastes as text. In any field, text selected with the
   pointer becomes the primary selection, which a middle click pastes at the
   pointer, as on Linux desktops, and a click with Shift held extends the
@@ -457,7 +457,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   message's pictures, or a link preview's, they shrink to its width, keeping
   their shape, as in Discord's client; they never grow past their size.
 - Click an image to see it large over the window. It opens at the image's full
-  proportions with the preview, then sharpens when Yapfast has downloaded it at up
+  proportions with the preview, then sharpens when xpire has downloaded it at up
   to 1920×1200. The left and right arrow keys or the side buttons step through
   the message's other images, a counter shows which one it is, and Escape, the
   close button or a click outside the image closes it. It can save the image
@@ -468,7 +468,7 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   shows "Not sent yet" and goes out by itself when sync recovers. Sync uses
   the SDK's offline mode, which keeps probing the homeserver. A refused
   message shows "Not sent" with Retry. Queued messages can be cancelled, and
-  they survive closing Yapfast.
+  they survive closing xpire.
 - Save each room's draft in the encrypted session store, so drafts survive
   restarts. Sending clears the saved draft.
 - Show unread channels in bold with a short pill at the sidebar edge, and the
@@ -508,25 +508,26 @@ errors make it taller than the minimum window. SSO and OAuth are still pending.
   stays a mention when its text has their user ID or a link to it, or
   @room. Their own messages are highlighted only when they name the user
   themselves on Discord, as Discord's client does, which never notifies of
-  them. Yapfast counts unread
+  them. xpire counts unread
   messages on this device; for a room that isn't open, sync often delivers
-  only the newest event, so Yapfast shows that something is
+  only the newest event, so xpire shows that something is
   unread rather than how much.
 - Show sync status in the account panel. Reconnect appears there when offline;
   sign out (which retains encrypted stores) is in settings.
 
 ## Layout and look
 
-Yapfast starts with the window as large as it was left, maximized if it
+xpire starts with the window as large as it was left, maximized if it
 was.
 
-Ctrl with + or -, or with the scroll wheel, zooms the whole window, text and
-layout together, from 50% to 200%: 5% a step up to 150%, then 10%. Ctrl+0
-returns to 100%. The level shows
-for a moment at the top and is kept in `layout.json`. Yapfast multiplies the
-display's scale factor by it, so the window lays out in fewer logical pixels,
-and zooming in stops before those would fall below the window's 800×560
-minimum, which would make it grow. On Windows that scale is the one of the
+Ctrl with + or - (⌘ on macOS), or with the scroll wheel, zooms the whole
+window, text and layout together, from 50% to 200%: 5% a step up to 150%,
+then 10%. Ctrl+0 (⌘0 on macOS) returns to 100%. The wheel with Control still
+zooms on macOS. The level shows for a moment at the top and is kept in
+`layout.json`. xpire multiplies the display's scale factor by it, so the
+window lays out in fewer logical pixels, and zooming in stops before those
+would fall below the window's 800×560 minimum, which would make it grow. On
+Windows that scale is the one of the
 monitor the window is on, taken again when a move or resize settles: the
 HIGHDPIAWARE compatibility setting holds the window's own scale to the
 primary display's and sends no change on the others. Elsewhere it is the
@@ -537,10 +538,10 @@ The window opens 1120×760. One made again from the [tray](tray.md) comes
 back at the size the last one had, maximized if it was.
 
 On Windows, and on Linux desktops that give their windows title bars,
-Yapfast draws its own in place of the desktop's, as Discord does
+xpire draws its own in place of the desktop's, as Discord does
 (`crates/yapfast-iced/src/window_bar.rs`): a 32px bar on the rail's ground
 across the top, with
-the server's name, "Direct Messages" or "Yapfast" in the middle and
+the server's name, "Direct Messages" or "xpire" in the middle and
 minimize, maximize or restore, and close at the right. Signed in, it also has
 back and forward arrows at the left, which walk the places visited as
 Alt+Left and Alt+Right and a mouse's back and forward buttons do, up to 50 of
@@ -556,21 +557,23 @@ Mentions tab lists the messages themselves. A row opens its conversation, and
 clicking outside or Escape closes it. Its rows exist only while it shows.
 Pressing on it and
 moving moves the window, a double click maximizes it, and close does what
-the desktop's close button did. Without the desktop's frame, the window's
-outer 5px resize it, its 8px corners both ways, except while maximized. The
+the desktop's close button did. On Linux and Windows without the desktop's
+frame, the window's outer 5px resize it, its 8px corners both ways, except
+while maximized. On macOS, AppKit handles edge resizing. The Linux
 desktop doesn't say whether it would draw a title bar: KWin and Hyprland
 both answer xdg-decoration with server-side, and only KWin draws one. So
 `XDG_CURRENT_DESKTOP` decides (`frame.rs`): KDE, GNOME, Cinnamon, XFCE, MATE,
 LXQt, LXDE,
-Budgie, Pantheon, Deepin, COSMIC, Unity and Enlightenment get Yapfast's bar,
+Budgie, Pantheon, Deepin, COSMIC, Unity and Enlightenment get xpire's bar,
 and a tiling compositor such as Hyprland, sway or niri, or any desktop not
-listed, keeps whatever the desktop draws, which may be nothing. There, and
-under any desktop's title bar, Discord's bar stays without the window's
+listed, keeps whatever the desktop draws, which may be nothing. On macOS,
+xpire draws its own bar by default. Under the system title bar, or on a
+desktop that draws no frame, Discord's bar stays without the window's
 buttons, as Discord's client always shows it: where you are, back and
 forward, Inbox and Help; it neither moves nor resizes the window. Settings → Window's
 "Show Discord's bar under it", shown while the system title bar is used and
 on by default, takes it away for the desktop's bar alone (`discord_bar` in
-`layout.json`), as GNOME's own bar over it makes two; with Yapfast's own bar
+`layout.json`), as GNOME's own bar over it makes two; with xpire's own bar
 the same setting reads "Show Discord's bar in it" and leaves a 22px bar with
 the window's buttons alone. Either way the Inbox and Help move to the
 channel's header, the inbox opening under it. "Use the
@@ -630,7 +633,7 @@ The window follows Discord's arrangement:
   category's menu: Mark as read when its channels have messages to read,
   its mute and notification settings (below), Edit category and Delete
   category where the account may manage it, and Copy ID. The heading
-  names its first channel, or an empty category's own id, and Yapfast finds
+  names its first channel, or an empty category's own id, and xpire finds
   the category from that.
   DMs show the person's avatar. Participants of the call you are in appear under
   its voice channel, with a green ring while they speak and a muted icon; for
@@ -738,7 +741,7 @@ The window follows Discord's arrangement:
   conversation 420px, a double click on the edge gives it its own width
   back, and `layout.json` keeps the width as `members_width`. The member count in a group DM's header shows or hides it,
   as the people icon does in a server channel's, bright while the list
-  shows, and Yapfast remembers a closed list.
+  shows, and xpire remembers a closed list.
 - A right click on someone, in the member list, on a message author's avatar
   or name, or in the friends list, opens their menu: Profile, Message to open
   or start the DM with them, and on Discord Add friend, Accept friend request
@@ -766,7 +769,7 @@ The window follows Discord's arrangement:
 - Copy ID, in every menu that has it, shows only with Settings → Advanced →
   Developer Mode on, as in Discord, where the setting shows the same "Copy …
   ID" items. It's off unless turned on, and kept in `layout.json` on this
-  device: Discord syncs it with its appearance settings, which Yapfast
+  device: Discord syncs it with its appearance settings, which xpire
   doesn't read.
 - A voice stage with participant tiles, a green border while someone speaks,
   and round mute, deafen and leave controls.
@@ -813,7 +816,7 @@ run, so Attach and Save are checked only through the integration test.
 
 Every emoji is Twemoji's, on every platform, as Discord's client draws them:
 the font `crates/yapfast-iced/build.rs` makes of Twemoji's pictures, each a
-PNG in a CBDT table, is loaded as "Yapfast Twemoji" into a font system of the
+PNG in a CBDT table, is loaded as "xpire Twemoji" into a font system of the
 client's own (`fonts::install` in `crates/yapfast-iced-kit/src/fonts.rs`),
 which holds DM Sans, that font and the system's monospace face for code, and
 none of the system's emoji fonts. DM Sans then Twemoji are the fallbacks
@@ -829,7 +832,17 @@ text. Without a selector those stay text, as Unicode has them.
 
 A character DM Sans and Twemoji lack, such as the styled letters of Unicode's
 mathematical alphabets that Discord names use (𝓯𝓪𝓷𝓬𝔂), takes the system's
-font for it, loaded the first time the shaper can't draw it (`char_fonts` in
+font for it. On macOS the shaper uses the fonts shipped in
+`/System/Library/Fonts`, with script-specific preferences, leaving out faces
+with no table the renderer draws (on macOS 27.3, only the bitmap-only
+`Supplemental/NISC18030.ttf`). macOS's own script fallbacks name PingFang,
+which isn't loaded (PingFangUI lives in a private framework, not
+`/System/Library/Fonts`), so Han ideographs, kana, hangul and the vertical
+bars Discord channel names put between an emoji and the name (︱) fall back to
+a macOS face the renderer can draw: Hiragino Sans or Hiragino Sans GB, Apple
+SD Gothic Neo, STHeiti's Heiti SC and Heiti TC, or Arial Unicode MS. Thai is
+drawn in Thonburi, as macOS itself falls back to. On Linux and
+Windows the font is loaded the first time the shaper can't draw it (`char_fonts` in
 `fonts.rs`): fontconfig's best match on Linux, or, when that lacks one of a
 cluster's characters, the first of its ranked list that has them all; on
 Windows, which has no fontconfig, the first of Segoe UI, Segoe UI Symbol,

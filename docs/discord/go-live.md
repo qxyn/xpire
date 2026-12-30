@@ -28,7 +28,7 @@ multiple streams leaves what's large as it is; a click on a tile shows its
 stream large. Each watched stream stays in its own tile of the grid, the
 size of the others, with its own Stop watching; stopping the one shown
 large shows the grid again. Discord's client has no control that watches
-every stream at once, so Yapfast has none. A stream watched in place of
+every stream at once, so xpire has none. A stream watched in place of
 another starts large, however watching began, and stays watched in its tile
 after a click beside it. While the call is off screen, the large tile's
 stream or camera, or else the stream watched last, or this account's own,
@@ -43,11 +43,11 @@ well, and when the stream shows again it asks for a keyframe (`REST_AFTER`
 in `stream_worker`) and decodes from it. Discord's client receives a
 watched stream's video while its window shows, wherever its tile is, and
 stops all video after the window has been hidden for 30 seconds
-(`WindowVisibilityVideoManager`); Yapfast saves the decoding sooner, at
+(`WindowVisibilityVideoManager`); xpire saves the decoding sooner, at
 the cost of a keyframe when a stream comes back into sight.
 
 STREAM_CREATE and STREAM_UPDATE name a stream's
-viewers in `viewer_ids`; Yapfast keeps them for the stream it shares and those
+viewers in `viewer_ids`; xpire keeps them for the stream it shares and those
 it watches, and shows them over the stream (`ViewerStack`) and as a count in
 the voice panel; a click on it returns to the call. This account's
 own stream has a tile of its own, which opens large as others' do, without
@@ -59,23 +59,23 @@ video file runs there too (`Job::Play`, `video_player`), which also keeps
 FFmpeg's reading of files people sent out of the window's process. Its
 frames carry their time, which the seek bar shows.
 `stream_worker` starts it with one job as a JSON line and reads its reports
-back. On Linux it starts `/proc/self/exe`, the running Yapfast, since Yapfast's path
+back. On Linux it starts `/proc/self/exe`, the running xpire, since xpire's path
 names a deleted file once a rebuild or update replaces it. Frames reach the UI through `frames`, a triple buffer in a memory-mapped
 file in the runtime directory. The file is unlinked once the worker opens it.
 Windows won't delete a mapped file, so there it's a temporary file that
 Windows deletes once both processes close it.
-The worker's standard error goes to Yapfast's log file. If its output ends
+The worker's standard error goes to xpire's log file. If its output ends
 without an `ended` report, as when it crashes, the popup says "Screen sharing
-stopped unexpectedly." and Yapfast logs a warning, "the stream worker ended
+stopped unexpectedly." and xpire logs a warning, "the stream worker ended
 without saying why", with how it exited (`exit="signal=11 (SIGSEGV)"` on Unix,
 the exit code on Windows), the job (`share`, `watch`, `play` or `glance`), the
 encoder's `engine` and `codec` from the last stats a share reported, and the
 picture `size` (or "up to" the job's bounds before one was reported).
 `a_worker_that_dies_says_how` runs a worker script that kills itself, through
-`YAPFAST_STREAM_WORKER`, which names the program to start instead of Yapfast.
+`YAPFAST_STREAM_WORKER`, which names the program to start instead of xpire.
 In a Wayland session, libwebrtc's capturer asks the screen sharing portal what
 to share. The portal answers over D-Bus through GLib, so the worker runs GLib's main
-context while it waits for the dialog and for frames. Yapfast tells Discord it's
+context while it waits for the dialog and for frames. xpire tells Discord it's
 live only once frames flow, so a cancelled dialog shares nothing. Windows has
 no such dialog, and libwebrtc uses the portal only on Wayland, so elsewhere,
 as on Windows and in an X11 session such as XFCE's, the share menu lists the
@@ -83,7 +83,7 @@ screens and windows libwebrtc's capturers find (`stream_worker::shareable`),
 and the worker captures the one picked by its id; see the
 [Windows guide](../windows-beta.md#go-live-on-windows). On Windows, if the
 preferred screen capturer misses active monitors, listing and capture fall
-back to GDI. On X11 the capturers read the X server, and Yapfast's own
+back to GDI. On X11 the capturers read the X server, and xpire's own
 windows are listed too. Libwebrtc
 composites the X11 cursor into the video when it is over the shared source.
 On Wayland, libwebrtc composites the cursor from PipeWire stream metadata.
@@ -103,7 +103,7 @@ one goes on. The encoder takes the new size on the same connection.
 `YAPFAST_STREAM_TEST_PATTERN=1` shares moving colour bars instead of a screen.
 
 A camera can be shared too, such as OBS's virtual camera (v4l2loopback on
-Linux, its DirectShow filter on Windows). The share menu lists the cameras
+Linux, DirectShow on Windows and AVFoundation on macOS). The share menu lists the cameras
 [the call's camera](voice.md#camera-video) lists, under CAMERAS, after the
 screens and windows; on Wayland, where the portal picks a screen or window, a
 "Screen or window" choice comes first. The menu stays available while live
@@ -114,21 +114,21 @@ copies each picture into one buffer it keeps for the next before the encoder
 takes it. Switching between a camera and a screen works as between two
 screens. `YAPFAST_CAMERA_TEST_PATTERN=1` lists a test pattern camera to share.
 
-Once Discord has started the stream, Yapfast unpauses it with op 22, as
+Once Discord has started the stream, xpire unpauses it with op 22, as
 Discord-video-stream does, and the worker gets its server and sends the video
 there (`yapfast_discord::stream_connection`). The connection is a call's
 (`voice_connection.rs`), on voice gateway version 8 as Discord's clients use:
 heartbeats acknowledge the last sequence number, and binary DAVE messages start
 with one. It identifies with the stream's RTC server and `video: true`,
 discovers its address, then uses `aead_aes256_gcm_rtpsize` transport
-encryption. Yapfast offers H264, and AV1 then H265 before it where the GPU
-encodes them ([Encoding on the GPU](#encoding-on-the-gpu)), and announces its
+encryption. xpire offers H264 and puts available advanced codecs before it
+([Encoding on the GPU](#encoding-on-the-gpu)). It announces its
 size with op 12, again whenever someone connects. H264 frames come from x264 (`vendor/x264-src`,
 built from source) through `native/h264.c`, with a keyframe at least every 3 s
 and whenever RTCP asks for one, at most one a half second: every viewer who
 lost the same packet asks at once, and a keyframe is many times a frame, so a
 run of them at a rate that just dropped would be lost in its turn; [Choosing the H264
-encoder](#choosing-the-h264-encoder) says how it's set up and why. Yapfast also
+encoder](#choosing-the-h264-encoder) says how it's set up and why. xpire also
 has VP8 (`native/vp8.c`, still built and tested); every Go Live sender known to
 work sends H264. Each encoded frame owns the buffer it was encoded into
 (`yapfast_discord::pool`): the encoder takes one of three and the frame gives
@@ -161,7 +161,7 @@ frame's packets wait in a queue with when each is due, and go out from a
 branch of their own, so the stream's sound, NACKs and receiver reports are
 handled while a frame goes out, and a report is timed when it comes; the
 next frame is taken once the queue is empty.
-Yapfast keeps the last 2048 video packets, none older than two seconds, and
+xpire keeps the last 2048 video packets, none older than two seconds, and
 when a viewer reports some lost with a generic NACK (RTCP 205), resends up to
 128 of them as Discord's client does: on the RTX SSRC with RTX's payload type
 and numbering, the original sequence number before the payload (RFC 4588), and
@@ -196,7 +196,7 @@ taller than the screen picked is disabled, as scaling never enlarges, and a reme
 shares at Source for that stream. Its "Higher quality" checkbox, which
 Discord's client doesn't have, has the encoder work harder on each frame: x264
 with "Encode streams with the GPU" off, and with it on the GPU's encoder, or
-x264 where the GPU has none. Yapfast remembers the choice, the checkbox apart
+x264 where the GPU has none. xpire remembers the choice, the checkbox apart
 for each, beside the chosen audio devices (`devices.json`), and starts at
 1080p30 with both off.
 The menu lists every screen, window and camera, and is never taller than
@@ -205,7 +205,7 @@ short or zoomed, they scroll above the settings and Go Live, which stay in
 view. Each setting is one row naming what's chosen, whose choices open beside
 it: Audio, then Resolution and Frame rate in the order of the settings menu of
 Discord's Go Live dialog (`id:"resolution"`, `id:"frame-rate"`).
-Larger screens, and those of another shape, are scaled down to fit. Yapfast
+Larger screens, and those of another shape, are scaled down to fit. xpire
 caps them at the bitrates Discord's client uses: at most 3.5 Mbit/s up to 720p
 and 9 Mbit/s above, the cap op 12 announces, with the frame rate as its
 `max_framerate`. Discord's client allows accounts without Nitro 720p30, but
@@ -239,7 +239,7 @@ game's ping climbs to hundreds of milliseconds and stays there while the
 stream lasts. Discord's client runs libwebrtc's delay-based control on
 transport-wide feedback (RTCP 205/15, about the sequence numbers of
 extension 5), which Discord's stream server sends a sender on its UDP
-connection too, about 9 a second. Yapfast doesn't read that feedback yet; it
+connection too, about 9 a second. xpire doesn't read that feedback yet; it
 measures the round trip from the receiver reports the server sends about the
 video, about two a second, which echo the last sender report (`lsr`) with
 the delay since (`dlsr`), as RFC 3550 describes, and reads the share of
@@ -283,10 +283,10 @@ changes its bitrate only when it differs from the target by more than a
 tenth, so a rise reaches it every second step and a fall at once.
 
 Discord shows a still of each stream, in the call and to people outside it.
-Like Discord's client, Yapfast makes one once the stream connects and the
+Like Discord's client, xpire makes one once the stream connects and the
 picture isn't black any more (a screen is black until what's shared draws),
 then every 5 minutes: the picture scaled down to fit 512 by 288, a JPEG at
-quality 92. The worker reports it as a data URI, and Yapfast uploads it with
+quality 92. The worker reports it as a data URI, and xpire uploads it with
 `POST /streams/{stream key}/preview`. A failed upload is tried again a minute
 later, up to three times; a newer still replaces an upload not done yet, and
 stopping the share cancels it.
@@ -302,13 +302,14 @@ Unavailable application and the stream sends no sound.
 
 Windows selects an application by window title. It captures
 the window's owning process and its child processes using WASAPI's include
-process-tree mode. This shares an application's audio, not an individual browser
+process-tree mode. macOS also selects an application by window title and uses a
+ScreenCaptureKit filter for the owning application. This shares an application's audio, not an individual browser
 tab or one window within the same process. A closed or unsupported window gives
 an audio error and keeps the video running without falling back to all applications.
 Choosing No audio stops and releases capture; choosing another source opens a
 fresh capture on the same stream connection.
 
-Yapfast remembers the choice with the stream's quality (`devices.json`, its
+xpire remembers the choice with the stream's quality (`devices.json`, its
 `audio`), as Discord's client keeps its Share Audio switch with the resolution
 and frame rate (`soundshareEnabled` in its `ApplicationStreamingSettingsStore`).
 On Windows a window's id ends with its window, so an application is remembered by its
@@ -322,14 +323,14 @@ window of its program open, shows as Unavailable application. A live stream's
 audio changes only when it's chosen.
 
 By default a shared screen carries the sound every other application plays, as Discord's
-client and Vesktop share it; Yapfast's own sound stays out, so viewers never hear
+client and Vesktop share it; xpire's own sound stays out, so viewers never hear
 the call echoed back (`stream_audio`, with `audio_io::others` hearing the
-applications). On Windows that means Yapfast's own process tree: another
+applications). On Windows that means xpire's own process tree: another
 Discord client's call is shared, since only its own processes can be left out
 there. On Linux, PulseAudio or PipeWire's
 PulseAudio server monitors each application's playback stream on its own
 (`pa_stream_set_monitor_stream`, as pavucontrol's level meters do), and
-streams from Yapfast's processes are skipped by process id. So are other Discord
+streams from xpire's processes are skipped by process id. So are other Discord
 clients' (Discord, Vesktop, Equibop, WebCord, Legcord, ArmCord, by application
 name or program): with one of them in the call too, its sound echoed the call
 back to the people in it. A sample a driver hands over that isn't a number
@@ -340,10 +341,12 @@ encodes Opus at 64 kbit/s, what Discord's client gives a stream's sound. Frames 
 as plain Opus RTP on the stream's audio SSRC, DAVE-encrypted, with sender
 reports, and op 5 marks them as shared sound (speaking flag 2). Nothing is
 sent while no application plays. On Windows, WASAPI's process loopback hears
-everything but Yapfast's own process tree as one stream, from Windows 10's 2004
-update on; it can't leave other Discord clients out. Other systems share
-video only for now, and so does the test pattern. The ignored Linux capture tests use a private PulseAudio server
-and a quiet tone. They check that another process is heard, Yapfast's own
+everything but xpire's own process tree as one stream, from Windows 10's 2004
+update on; it can't leave other Discord clients out. On macOS, ScreenCaptureKit
+captures a stereo mix and excludes xpire and known Discord clients running when
+capture starts. macOS asks for Screen & System Audio Recording permission.
+The test pattern shares video only. The ignored Linux capture tests use a private PulseAudio server
+and a quiet tone. They check that another process is heard, xpire's own
 sound is excluded, and stopping a chosen player leaves the other one out.
 
 On Windows, the opt-in `captures_and_encodes_selected_application_audio_on_windows`
@@ -367,15 +370,15 @@ server drops every packet, and viewers time out with error 2012.
 DAVE follows songbird's handshake (`dave.rs`) and encrypts each frame once the
 group is ready. A stream's MLS group isn't the voice channel's: its id is the
 RTC server id minus one, which Discord-video-stream found too. If the server's
-proposals or commits name another group, Yapfast moves to it. The vendored
+proposals or commits name another group, xpire moves to it. The vendored
 davey's `set_channel_id` keeps the key package already sent, so the streamer's
-welcome still opens. Yapfast accepts the people op 11 names into the group, and
+welcome still opens. xpire accepts the people op 11 names into the group, and
 also those named in video attributes (op 12) or in the stream key.
 
 Only debug logging builds the RTCP descriptions. NACK summaries count every
 requested packet and list up to twelve sequence numbers.
 
-With `YAPFAST_LOG=debug`, Yapfast logs every 5 s while sharing what it sent and the
+With `YAPFAST_LOG=debug`, xpire logs every 5 s while sharing what it sent and the
 RTCP that came back (`stream sent`): receiver reports with the highest
 sequence number Discord's server got and its echo of our sender reports
 (`lsr`), its bitrate estimate (REMB), and keyframe requests, with the last
@@ -398,8 +401,9 @@ keyframe through RTCP.
 Watching works the same way in reverse. Clicking someone's LIVE badge, or their
 tile in the call, sends op 20 and starts a worker with a watch job, one for
 each stream. The worker
-connects as a viewer, offers AV1, H265, H264 and VP8 for decoding only (H265
-only where it's built with its assembly, on Windows and Linux x86-64), and asks for video with op 15. It
+connects as a viewer, offers AV1, H264 and VP8 for decoding, and asks for
+video with op 15. It also offers H265 on macOS and builds with FFmpeg's
+HEVC assembly. On macOS, VideoToolbox decodes both H264 and H265. The worker
 learns the streamer's SSRCs and codec from op 12 and op 14, taking the RTX
 SSRC from the entry in `streams` that matches the advertised video SSRC.
 The first media packet starts the sequence. Padding can't start it, and
@@ -466,7 +470,8 @@ libwebrtc's lacks, and writes RGBA at up to 1080p into the shared frames,
 scaled first to the size the window draws the stream at, which the window
 writes into the frames file's header (`Frames::want`): the picture is scaled
 before it's made RGBA, which costs less than the window scaling RGBA each
-time it draws. While the stream isn't on screen the worker still decodes each
+time it draws. For a window drawn on the GPU it writes packed YUV instead,
+which the shader makes RGB. While the stream isn't on screen the worker still decodes each
 frame, which the ones after it need, but doesn't make it a picture.
 When a mobile sender signals its orientation in RTP, the viewer keeps the
 last signaled orientation for that video source and applies it before display.
@@ -487,11 +492,11 @@ and after 100 ms missing in a row silence plays until sound comes again. It
 holds at most 200 ms of sound, so a stall or a sender running fast never turns
 into lasting delay: what waited through a stall is dropped, and with frames to
 spare for a second, one quiet frame goes unheard. A packet longer than 20 ms
-plays over as many turns as it takes. Being deafened silences it, which Yapfast tells the worker
-with a `hear` control. Yapfast's workers play as "Yapfast", which sharing
+plays over as many turns as it takes. Being deafened silences it, which xpire tells the worker
+with a `hear` control. xpire's workers play as "xpire", which sharing
 leaves out, so a stream you watch never reaches one you share. Watching a
 stream from Discord's own client works: H264 with DAVE. Discord's client shows
-Yapfast's stream at 1080p with its sound, without the call's.
+xpire's stream at 1080p with its sound, without the call's.
 
 The fake server (`testing/fake_discord.ts`) checks what a stream sends, without
 DAVE, and streams its recordings to viewers; its header lists the controls
@@ -514,12 +519,46 @@ against x264's defaults. The bitrate peaks at the target over half a second's
 buffer; a second's buffer let a second reach twice the cap, and a two-frame
 buffer starved keyframes. Capped CRF ran past Discord's cap.
 
+## Decoding on the GPU
+
+With "Decode streams with the GPU" in Settings, Voice & Video, on unless
+turned off, a watched H264, H265 or AV1 stream decodes on the graphics card
+on Linux. VA-API comes first (`native/hwdec.c`), where it has a driver
+xpire knows: AMD, Intel, virtio-gpu and Apple silicon. Then NVIDIA's NVDEC
+(`native/nvdec.c`), straight through the driver's `libcuda` and `libnvcuvid`,
+which load as it opens. A laptop with both decodes on its AMD or Intel
+graphics and leaves the NVIDIA card asleep. The worker runs with
+`CUDA_DISABLE_PERF_BOOST=1`: without it the driver holds the card at its
+compute clocks (P2) for as long as a stream is watched.
+
+The picture is copied back
+as NV12, then scaled and converted as any other. The setting lives in
+`layout.json` and reaches the worker with each `Job::Watch`, so it applies to
+the next stream watched.
+
+Software takes over (`Decoder::decode`) at once when the card can't take the
+stream, such as a 10-bit one or a profile it lacks, after 15 failed frames in
+a row, or after 180 when it never showed a picture, which leaves time for the
+first keyframe. Taking over between keyframes, the software decoder fails
+each frame until one comes, so the worker asks for it. The call's Stream tab
+says which decodes.
+
+Call cameras always decode in software (`Decoder::with_threads`). They decode
+in xpire's own process, where each decoder on the card would keep the
+driver's memory and a crash in the driver would end xpire, and a tile's
+picture is small enough to cost little.
+
 ## Encoding on the GPU
 
 With "Encode streams with the GPU" in Settings, Voice & Video, on unless turned off,
 a stream's H264 goes to the graphics card's encoder where it has one:
 `native/hwenc.c` opens FFmpeg's NVENC encoder, then on Windows its AMF one
 (AMD) and on Linux its VA-API one (AMD and Intel), and x264 when none opens.
+On macOS `native/hwenc-macos.c` uses VideoToolbox for hardware H.264 and
+HEVC encoding, with x264 as the software H.264 fallback.
+With GPU encoding enabled, macOS offers hardware HEVC first when available,
+then H.264. It doesn't offer AV1, which only WebRTC's libaom encodes there,
+on the processor. With GPU encoding disabled, Go Live offers software H.264.
 It's on by default because it takes almost no processor time and looks better
 than x264 at low bitrates. Intel graphics encode with x264 on Windows so far.
 The setting lives in `layout.json` and reaches the worker with each
@@ -564,33 +603,30 @@ quality preset and VA-API for compression level 1, and opens the usual preset
 where that fails. NVENC's slowest preset looked no better than p4; p5 hasn't
 been compared.
 
-Where the GPU's encoder encodes AV1 or H265, the stream offers them too,
-first, AV1 before H265, as Discord's client orders them: each looks better
-than the one after it at the same bitrate. When the stream starts, the
-worker opens each to see that it opens, closes it, and then opens the first
-again: an encoder FFmpeg has isn't enough, the GPU and its driver must
-encode the codec. One GPU encoder is open at a time, here and when the
+On Linux and Windows, the stream offers hardware AV1 before hardware H265
+when available. The worker probes the advanced codecs in the platform's
+order, closes each encoder before probing the next, and opens the first
+working codec again. One GPU encoder is open at a time, here and when the
 codec or the size changes, where the running one closes before the next
 opens: NVIDIA's driver (595.104) keeps a thread that reads the process's
 first encoding session every ten seconds, and goes on reading it once it's
 closed while a later one is open, which ended the worker with a
-segmentation fault some seconds after a switch. There
-is no AV1 encoder on the processor, so with "Encode streams with the GPU"
-off, the stream offers H264 alone. Discord picks the codec Yapfast offers
+segmentation fault some seconds after a switch. With "Encode streams with
+the GPU" off, the stream offers H264 alone. Discord picks the codec xpire offers
 first that every viewer's client decodes (op 4's `video_codec`), and when
 someone who can't decode it starts watching, switches the stream with op
-14; Yapfast then opens the other encoder and starts it with a keyframe,
+14; xpire then opens the other encoder and starts it with a keyframe,
 dropping frames still in the old codec. When AV1 or H265 fails mid-stream,
-or doesn't open again for a new size or after a switch, Yapfast withdraws
+or doesn't open again for a new size or after a switch, xpire withdraws
 it with its own op 14 `codecs`, marking it not to encode. The update can go
-out even while no video frames are being produced. Yapfast keeps the initial
+out even while no video frames are being produced. xpire keeps the initial
 offer for the handshake, so an encoder failure during setup can be handled
 with the same update. After H265 fails, H264 is the only remaining offer.
-If Discord hasn't selected an available codec after five seconds, Yapfast
+If Discord hasn't selected an available codec after five seconds, xpire
 ends the share with an error instead of leaving the video frozen. Encoder
 failures log the operation and the FFmpeg error.
-When Discord selects H264, Yapfast tries the GPU's H264 encoder before
-falling back to x264. Another Yapfast watching keeps the stream in
+When Discord selects H264, xpire tries the GPU's H264 encoder before
+falling back to x264. Another xpire watching keeps the stream in
 AV1 or H265. Which of Discord's own clients decode H265 and AV1 isn't
 checked yet.
 
@@ -602,7 +638,7 @@ before those have no AV1 encoder, so the stream offers H265 and H264. On an
 RX 7900 XTX with AMD's driver 32.0.31041.1004 on Windows, `native/hwenc.c`,
 built on its own with FFmpeg's Windows build, encoded with `av1_amf`,
 `h264_amf` and `hevc_amf`, forced keyframes and a bitrate change included,
-and dav1d decoded the AV1; a whole Yapfast hasn't run there yet, nor AV1 on
+and dav1d decoded the AV1; a whole xpire hasn't run there yet, nor AV1 on
 Linux, NVIDIA's or Intel's. The packetizer was checked against libaom's AV1
 of the test recording, which dav1d decodes to the same pictures after the
 packets are put back together, and against DAVE, which decrypts it.
@@ -614,6 +650,6 @@ RTP can't carry, so viewers may see the extra rows at the bottom; sizes
 such as 1280x720 fit the blocks. See AMD's [alignment
 documentation](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/wiki/AV1-Encoder#av1-specific-api)
 and [the issue about it](https://github.com/GPUOpen-LibrariesAndSDKs/AMF/issues/423).
-The Stream tab gives the size Yapfast encodes, before the rounding.
+The Stream tab gives the size xpire encodes, before the rounding.
 
 Wine has no AMF runtime, so there AMF fails to open and x264 encodes.

@@ -11,7 +11,7 @@ Ctrl+/ opens Settings → Keybinds, which also lists the built-in shortcuts
 The window embeds [the default keymap](../assets/keybinds/default.json)
 for its shortcut matches and for the list on that page. Widget-specific
 shortcuts are handled by their widgets and appear in the same list.
-The list groups shortcuts by where they work and names the action Yapfast
+The list groups shortcuts by where they work and names the action xpire
 performs. Alternative chords appear on their own lines. Ctrl+/ and Ctrl+'
 also match with Shift, as Discord binds them, for layouts that need Shift
 to type the character.
@@ -51,6 +51,10 @@ navigation. Ctrl+Up in the composer enters the messages. P pins or unpins
 the focused message when permitted. Alt+Up and Alt+Down follow the visible
 sidebar order, skip voice channels, and stop at the ends of the list.
 
+On macOS, ⌘ takes Ctrl's place for the quick switcher, search, GIF picker,
+zoom and emergency theme turn-off (⌘K, ⌘F, ⌘Shift+F, ⌘G, ⌘+ / ⌘− / ⌘0 and
+⌘⇧T); the wheel with Control still zooms.
+
 ## In settings
 
 Settings → Keybinds lists them in its Custom keybinds card, as Discord's page
@@ -73,7 +77,7 @@ sends).
 
 Recording takes the keys pressed together, up to four, and ends once they're
 all up again; Escape, pressed first, stops without changing anything. On
-Windows, Mouse 4 (Back) and Mouse 5 (Forward) record too. While anything
+Windows and macOS, Mouse 4 (Back) and Mouse 5 (Forward) record too. While anything
 records, keybinds don't fire, so pressing a toggle's keys to record them
 doesn't toggle it; ones held already go on until their keys come up.
 `crates/yapfast-iced/src/settings/keybinds.rs` has the page and records the
@@ -85,7 +89,7 @@ A plugin with the `keybinds` capability adds its own actions to the list,
 each as *Plugin name: label* after Discord's ([its manifest](plugins/manifest.md#keybinds-and-sounds)).
 Choosing one and recording keys binds them; keys another keybind or push to
 talk already uses are refused, with a note saying so, so a plugin never takes a
-key Yapfast uses. A press tells the plugin that its action ran and nothing
+key xpire uses. A press tells the plugin that its action ran and nothing
 about the keys; a binding whose plugin is off or gone does nothing and says so.
 Keys a manifest suggests (`keybinds[].default`) are bound once, when the plugin
 is first on, as a keybind of the page's own; `plugin_keybind_defaults` in
@@ -149,12 +153,13 @@ included; Toggle VAD changes the Voice page's input mode.
 | Wayland | The xdg-desktop-portal GlobalShortcuts portal: one session binds a shortcut for each keybind, described by its action and offering its keys as the preferred trigger in the shortcuts specification's words (`CTRL+SHIFT+m`), and runs it from Activated to Deactivated. The desktop matches the keys, may ask to allow each shortcut or give it others, and the page says what it gave each. KDE Plasma, Hyprland and GNOME from 48 have the portal | Against a stand-in portal on a private bus (`the_portal_binds_the_keybinds_and_runs_them`); not on a real desktop |
 | X11 | XInput 2's raw key events on the root window, which come whatever window has the focus and leave the keys to it | Under Xvfb, with xdotool typing (`x11_hears_the_keys_whatever_has_the_focus`) |
 | Windows | A low-level keyboard hook (`WH_KEYBOARD_LL`), and a mouse hook (`WH_MOUSE_LL`) when Mouse 4 or 5 is bound, on a thread of their own, which see releases, unlike `RegisterHotKey`, and pass every event on | Keyboard under Wine 10.0 with `SendInput` (`the_hook_hears_the_keys_go_down_and_up`); scan codes and the mouse in unit tests; not on real Windows |
+| macOS | A listen-only Core Graphics event tap uses the same physical key codes as the recorder and watches Mouse 4 and 5 when bound. Allow xpire in System Settings → Privacy & Security → Input Monitoring and reopen it. Until permission is available, bindings work while xpire is focused. | Requires a macOS session with Input Monitoring permission |
 
 On Windows the hook names a key as winit does, so it matches what the window
 recorded: a key with a scan code of 0, as keyboard software and remappers
 send, takes it from its virtual key in the focused window's keyboard layout,
 and every code goes through winit's own mapping. Before this the hook missed
-such keys altogether, in other apps and in Yapfast. Windows' made-up Left
+such keys altogether, in other apps and in xpire. Windows' made-up Left
 Ctrl that AltGr sends holds nothing.
 Right Shift uses the same scan code as the recorder even when a hook event
 marks it as extended. Held-state checks read the right-hand key specifically.
@@ -170,15 +175,15 @@ that's up. `YAPFAST_LOG=debug` logs a few key events that might be a bound key
 heard as another (a scan code of 0, or a bound key's virtual key with another
 scan code); other keys are never logged.
 
-The hooks heard nothing while Yapfast's own window had the focus, in every
+The hooks heard nothing while xpire's own window had the focus, in every
 release up to 0.4.1 (issue #249): keybinds worked with another app in front
-and stopped as Yapfast came to the front. winit registers the process for raw
-keyboard and mouse input as its event loop starts, for device events Yapfast
+and stopped as xpire came to the front. winit registers the process for raw
+keyboard and mouse input as its event loop starts, for device events xpire
 never reads, and Windows calls no low-level hook of a process registered so
 while one of its windows has the focus. So the hook's start removes that
 registration (`RIDEV_REMOVE`), and logs it. As a second line, the window's own
 key and side-button events go to the hook's thread, which runs keybinds by
-them until a hook has heard a bound key with Yapfast focused. Windows hands a
+them until a hook has heard a bound key with xpire focused. Windows hands a
 key to the hook before the window, so each key counts once. If that ever
 happens the log says "the window's keys stand in". Wine calls the hooks
 whatever is registered, so neither half shows there: the raw-input cause
@@ -187,7 +192,7 @@ real Windows.
 
 Where none of these works, as on a wlroots desktop such as Sway, which has no
 GlobalShortcuts, the window's own key events stand in, so keybinds work while
-Yapfast is in front, and settings say so, as Discord's browser client does.
+xpire is in front, and settings say so, as Discord's browser client does.
 The watcher runs while any keybind is set, in calls or not, and with the
 window closed to the tray: a thread blocked on the X server or in the hooks'
 message loop, or the portal's task on the network runtime. Changing a keybind
