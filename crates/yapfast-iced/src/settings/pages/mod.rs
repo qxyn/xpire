@@ -125,6 +125,8 @@ pub enum Pref {
     XpireRpcKind(u8),
     /// Custom rich presence timestamp mode, chosen from buttons.
     XpireRpcTimestamps(u8),
+    /// Rich presence appends this build's line to its state.
+    XpireRpcShowBuild(bool),
     /// xpire's custom idle minutes, chosen from buttons.
     Xpire2IdleMinutes(u64),
     /// xpire's observation cap, chosen from buttons.
@@ -502,6 +504,12 @@ impl Settings {
             }
             Pref::XpireRpcTimestamps(mode) => {
                 prefs.xpire2.rpc.timestamp_mode = mode;
+                let kept = prefs.xpire2.clone();
+                cx.keep("xpire2", &kept);
+                cx.dispatch(Action::Xpire2Settings(kept.to_core()));
+            }
+            Pref::XpireRpcShowBuild(on) => {
+                prefs.xpire2.rpc.show_build = on;
                 let kept = prefs.xpire2.clone();
                 cx.keep("xpire2", &kept);
                 cx.dispatch(Action::Xpire2Settings(kept.to_core()));

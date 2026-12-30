@@ -326,6 +326,8 @@ pub enum MenuAct {
     /// copied or opened.
     CopyTextLink,
     OpenTextLink,
+    /// xpire's copy suite: the row's `key` goes to the clipboard.
+    CopyKey,
     /// An activity's more menu on a profile's card: the full profile's
     /// Activity tab, and one's own game's privacy.
     AllActivity,
@@ -811,8 +813,7 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
         if let Some(markdown) = xpire_first_custom_emoji(&message.body) {
             rows.push(MenuRow {
                 separated: first,
-                ..row(MenuAct::CopyTextLink, "Copy emoji markdown", Icon::Copy)
-                    .key(markdown.clone())
+                ..row(MenuAct::CopyKey, "Copy emoji markdown", Icon::Copy).key(markdown.clone())
             });
             first = false;
             if let Some((name, id, animated)) = xpire_emoji_parts(&markdown) {
@@ -826,7 +827,7 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
                     Icon::Copy,
                 ));
                 rows.push(
-                    row(MenuAct::CopyTextLink, "Copy emoji link", Icon::Chain).key(format!(
+                    row(MenuAct::CopyKey, "Copy emoji link", Icon::Chain).key(format!(
                         "https://cdn.discordapp.com/emojis/{id}.{}?size=128",
                         if animated { "gif" } else { "png" }
                     )),
@@ -836,17 +837,17 @@ pub fn open_menu(app: &mut App, index: usize, at: Point) -> Task<Message> {
         if !message.body.is_empty() {
             rows.push(MenuRow {
                 separated: first,
-                ..row(MenuAct::CopyTextLink, "Copy raw text", Icon::Copy).key(message.body.clone())
+                ..row(MenuAct::CopyKey, "Copy raw text", Icon::Copy).key(message.body.clone())
             });
             first = false;
         }
         if let Some(user) = yapfast_core::discord::sender_user(&message.sender) {
             rows.push(MenuRow {
                 separated: first,
-                ..row(MenuAct::CopyTextLink, "Copy user link", Icon::Chain)
+                ..row(MenuAct::CopyKey, "Copy user link", Icon::Chain)
                     .key(format!("https://discord.com/users/{user}"))
             });
-            rows.push(row(MenuAct::CopyTextLink, "Copy user ID", Icon::Id).key(user.to_owned()));
+            rows.push(row(MenuAct::CopyKey, "Copy user ID", Icon::Id).key(user.to_owned()));
         }
     }
     // The rows plugins add to a message's menu, under a line, after its own.
@@ -1254,7 +1255,9 @@ fn carry_out(app: &mut App, row: &MenuRow, ticked: Option<bool>, stays: bool) ->
                 crate::image_viewer::media_act(app, row.act.clone(), item, index),
             ])
         }
-        MenuAct::CopyTextLink => Task::batch([focus, iced::clipboard::write(row.key.clone())]),
+        MenuAct::CopyTextLink | MenuAct::CopyKey => {
+            Task::batch([focus, iced::clipboard::write(row.key.clone())])
+        }
         MenuAct::Streamer => {
             Task::batch([focus, Task::done(crate::privacy_notice::choose(&row.key))])
         }
@@ -1677,6 +1680,7 @@ pub fn act(
         | MenuAct::OpenMediaLink
         | MenuAct::CopyTextLink
         | MenuAct::OpenTextLink
+        | MenuAct::CopyKey
         | MenuAct::Streamer
         | MenuAct::BlockGame => focus,
     }

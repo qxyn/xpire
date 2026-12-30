@@ -7,6 +7,6 @@ Exec=xpire --open-link %u
 Icon=io.github.qxyn.xpire
 Terminal=false
 Categories=Network;InstantMessaging;Chat;
-MimeType=x-scheme-handler/xpire;
+MimeType=x-scheme-handler/yapfast;
 Keywords=Matrix;Discord;Voice;
 StartupWMClass=io.github.qxyn.xpire

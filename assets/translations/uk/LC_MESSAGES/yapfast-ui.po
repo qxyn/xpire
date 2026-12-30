@@ -1397,6 +1397,14 @@ msgstr "Мова застосунку"
 msgid "Appearance"
 msgstr "Зовнішній вигляд"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Appends this build to the state line: {}"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Appends this build's commit and date to the rich presence state line."
+msgstr ""
+
 #: src/update/install.rs
 msgid "AppImages are for Linux."
 msgstr "AppImages для Linux."
@@ -8437,6 +8445,10 @@ msgstr "Показувати ціль підвищення"
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "Show Boost progress bar"
 msgstr "Показати шкалу прогресу буста"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Show build in state"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Show channels you can't access"

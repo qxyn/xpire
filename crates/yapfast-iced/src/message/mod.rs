@@ -1890,7 +1890,7 @@ fn author_name_line<'a>(
         line = line.push(ctx.blurple_tag(tr("OP"), 1.0));
     }
     // A kept deleted row's tag: when it went, on hover.
-    let line = if message.deleted && ctx.state.retained_look.tag {
+    if message.deleted && ctx.state.retained_look.tag {
         let tip = match ctx.state.retained_at.get(&message.item) {
             Some(at) => chrono::DateTime::from_timestamp_millis(*at as i64)
                 .map(|at| {
@@ -1922,8 +1922,7 @@ fn author_name_line<'a>(
         ))
     } else {
         line
-    };
-    line
+    }
 }
 
 /// A body that folds, when long messages fold: once it's a few lines past

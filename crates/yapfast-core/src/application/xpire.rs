@@ -109,7 +109,7 @@ impl Application {
                 |message| match self.state.xpire_edit_history.get(&message.item) {
                     Some(history) if &message.previous != history => {
                         let mut row = (*message).clone();
-                        row.previous = history.clone();
+                        row.previous.clone_from(history);
                         Arc::new(row)
                     }
                     _ => message,
@@ -169,10 +169,8 @@ impl Application {
             }
         }
         #[cfg(feature = "plugins")]
-        if plugin_keeps {
-            if let Some(plugins) = self.state.plugins.as_mut() {
-                plugins.retained.remember(room, &kept, &at);
-            }
+        if plugin_keeps && let Some(plugins) = self.state.plugins.as_mut() {
+            plugins.retained.remember(room, &kept, &at);
         }
         self.state.retained_at = at;
         kept
@@ -201,7 +199,7 @@ impl Application {
             }
             if let Some(body) = edits.get(&anchor) {
                 let mut edited = (*row).clone();
-                edited.body = body.clone();
+                edited.body.clone_from(body);
                 edited.edited = true;
                 edited.local = true;
                 row = Arc::new(edited);

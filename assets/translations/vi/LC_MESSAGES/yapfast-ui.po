@@ -1393,6 +1393,14 @@ msgstr "Ngôn ngữ ứng dụng"
 msgid "Appearance"
 msgstr "Hiển thị"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Appends this build to the state line: {}"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Appends this build's commit and date to the rich presence state line."
+msgstr ""
+
 #: src/update/install.rs
 msgid "AppImages are for Linux."
 msgstr "AppImages dành cho Linux."
@@ -8427,6 +8435,10 @@ msgstr "Hiện mục tiêu nâng cấp"
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "Show Boost progress bar"
 msgstr "Hiển thị thanh tiến trình Nâng Cấp"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Show build in state"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Show channels you can't access"

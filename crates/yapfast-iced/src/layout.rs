@@ -954,7 +954,7 @@ impl Xpire2Prefs {
             rpc: {
                 let mut rpc = self.rpc.clone();
                 if rpc.name.trim().is_empty() {
-                    rpc.name = self.custom_activity_text.clone();
+                    rpc.name.clone_from(&self.custom_activity_text);
                 }
                 rpc
             },
@@ -2179,9 +2179,11 @@ mod xpire2_prefs_tests {
             serde_json::from_str(r#"{"mimic_user": "", "mimic_users": []}"#).unwrap();
         assert!(prefs.to_core().mimic_users.is_empty());
         // Clearing the field syncs an empty list, as Settings does.
-        let mut prefs = Xpire2Prefs::default();
-        prefs.mimic_users = vec!["sam smith".into()];
-        prefs.mimic_user = "sam smith".into();
+        let mut prefs = Xpire2Prefs {
+            mimic_users: vec!["sam smith".into()],
+            mimic_user: "sam smith".into(),
+            ..Default::default()
+        };
         prefs.mimic_users = yapfast_core::application::xpire_parse_mimic_users("");
         prefs.mimic_user = String::new();
         assert!(prefs.to_core().mimic_users.is_empty());
@@ -2189,8 +2191,10 @@ mod xpire2_prefs_tests {
 
     #[test]
     fn a_command_write_back_keeps_the_windows_extras() {
-        let mut prefs = Xpire2Prefs::default();
-        prefs.custom_activity_text = "mine".into();
+        let mut prefs = Xpire2Prefs {
+            custom_activity_text: "mine".into(),
+            ..Default::default()
+        };
         prefs
             .gif_collections_map
             .insert("cats".into(), vec!["https://example.com/cat".into()]);

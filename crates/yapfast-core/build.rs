@@ -10,6 +10,7 @@ use std::{env, path::PathBuf, process::Command};
 mod translations;
 
 fn main() {
+    build_info();
     translations::compile();
     theme_template();
     for file in [
@@ -333,4 +334,70 @@ fn theme_template() {
     out.push_str("];\n");
     let target = PathBuf::from(env::var("OUT_DIR").unwrap()).join("theme_template.rs");
     std::fs::write(target, out).expect("OUT_DIR is writable");
+}
+
+/// Hands the core the same build line the app's build.rs gives the
+/// window, for rich presence's show-build option. Nix gives the commit
+/// and date in `YAPFAST_COMMIT` and `YAPFAST_COMMIT_DATE`; a checkout
+/// asks Git. Only release packaging sets `YAPFAST_RELEASE`.
+fn build_info() {
+    for name in ["YAPFAST_COMMIT", "YAPFAST_COMMIT_DATE", "YAPFAST_RELEASE"] {
+        println!("cargo:rerun-if-env-changed={name}");
+    }
+    let mut commit = env::var("YAPFAST_COMMIT").ok().filter(|v| !v.is_empty());
+    let mut date = env::var("YAPFAST_COMMIT_DATE")
+        .ok()
+        .filter(|v| !v.is_empty());
+    if commit.is_none() || date.is_none() {
+        let root = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap()).join("../..");
+        let git = |args: &[&str]| {
+            let output = Command::new("git")
+                .args(args)
+                .current_dir(&root)
+                .env("TZ", "UTC")
+                .output()
+                .ok()?;
+            output
+                .status
+                .success()
+                .then(|| String::from_utf8(output.stdout).ok())
+                .flatten()
+        };
+        if let Some(paths) = git(&[
+            "rev-parse",
+            "--show-prefix",
+            "--git-path",
+            "HEAD",
+            "--git-path",
+            "logs/HEAD",
+        ]) {
+            let mut paths = paths.lines();
+            if paths.next().is_some_and(|prefix| prefix.is_empty()) {
+                for path in paths.map(|path| root.join(path)).filter(|p| p.exists()) {
+                    println!("cargo:rerun-if-changed={}", path.display());
+                }
+                if let Some(info) = git(&[
+                    "log",
+                    "-1",
+                    "--date=format-local:%Y-%m-%d",
+                    "--format=%H%n%cd",
+                ]) {
+                    let mut lines = info.lines();
+                    if let (Some(found), Some(day)) = (lines.next(), lines.next()) {
+                        commit.get_or_insert_with(|| found.to_owned());
+                        date.get_or_insert_with(|| day.to_owned());
+                    }
+                }
+            }
+        }
+    }
+    if let Some(commit) = commit {
+        println!("cargo:rustc-env=YAPFAST_BUILD_COMMIT={commit}");
+    }
+    if let Some(date) = date {
+        println!("cargo:rustc-env=YAPFAST_BUILD_DATE={date}");
+    }
+    if env::var_os("YAPFAST_RELEASE").is_some_and(|release| !release.is_empty()) {
+        println!("cargo:rustc-env=YAPFAST_BUILD_RELEASE=1");
+    }
 }

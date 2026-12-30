@@ -888,6 +888,20 @@ impl<'a> Page<'a> {
                         later("State"),
                         RpcField::State,
                     ),
+                    form::setting(tr("Show build in state"))
+                        .hint(yapfast_core::i18n::fill(
+                            tr("Appends this build to the state line: {}"),
+                            &[&yapfast_core::chat::rpc_state_with_build(
+                                &rpc.state,
+                                true,
+                            )],
+                        ))
+                        .switch(
+                            theme,
+                            rpc.show_build,
+                            Some(pref(Pref::XpireRpcShowBuild(!rpc.show_build))),
+                        )
+                        .view(look),
                     form::setting(tr("Status presets"))
                         .hint(tr("Fill the state line above."))
                         .below(presets)

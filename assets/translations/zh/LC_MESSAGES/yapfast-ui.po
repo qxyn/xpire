@@ -1393,6 +1393,14 @@ msgstr "应用语言"
 msgid "Appearance"
 msgstr "外观"
 
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Appends this build to the state line: {}"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Appends this build's commit and date to the rich presence state line."
+msgstr ""
+
 #: src/update/install.rs
 msgid "AppImages are for Linux."
 msgstr "AppImage 适用于 Linux。"
@@ -8427,6 +8435,10 @@ msgstr "显示提升目标"
 #: crates/yapfast-iced/src/server_settings/profile.rs
 msgid "Show Boost progress bar"
 msgstr "显示助力进度条"
+
+#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Show build in state"
+msgstr ""
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Show channels you can't access"

@@ -3522,6 +3522,62 @@ pub struct RpcConfig {
     pub end_unix: String,
     /// Remaining mode: minutes from when it is applied.
     pub duration_minutes: String,
+    /// Append this build's line (channel, short commit, date) to the
+    /// state shown, so it never needs writing out by hand.
+    pub show_build: bool,
+}
+
+/// This build's line for rich presence, as the settings footer words it:
+/// a development build names its commit and date, a release its version.
+pub fn rpc_build_label() -> String {
+    rpc_build_label_from(
+        env!("CARGO_PKG_VERSION"),
+        option_env!("YAPFAST_BUILD_RELEASE").is_some(),
+        option_env!("YAPFAST_BUILD_COMMIT"),
+        option_env!("YAPFAST_BUILD_DATE"),
+    )
+}
+
+fn rpc_build_label_from(
+    version: &str,
+    release: bool,
+    commit: Option<&str>,
+    date: Option<&str>,
+) -> String {
+    let commit = commit
+        .map(str::trim)
+        .filter(|commit| !commit.is_empty())
+        .map(|commit| commit.get(..8).unwrap_or(commit));
+    let date = date.map(str::trim).filter(|date| !date.is_empty());
+    let head = if version.contains("-nightly.") {
+        format!("xpire v{version}")
+    } else if !release {
+        "Development build".to_owned()
+    } else if version.contains('-') {
+        format!("xpire v{version} pre-release")
+    } else {
+        format!("xpire v{version}")
+    };
+    [Some(head.as_str()), commit, date]
+        .into_iter()
+        .flatten()
+        .collect::<Vec<_>>()
+        .join(" · ")
+}
+
+/// The state line as shown: the typed state, with the build line after
+/// it when `show_build` is on. Empty typed state shows the build alone.
+pub fn rpc_state_with_build(state: &str, show_build: bool) -> String {
+    let state = state.trim();
+    if !show_build {
+        return state.to_owned();
+    }
+    let build = rpc_build_label();
+    if state.is_empty() {
+        build
+    } else {
+        format!("{state} · {build}")
+    }
 }
 
 /// One text field of [`RpcConfig`], for Settings rows.
@@ -3632,7 +3688,15 @@ impl RpcConfig {
             return Err("Unknown activity type.");
         }
         let mut name = text(&self.name, 128)?;
-        let state = text(&self.state, 128)?;
+        let state = if self.show_build {
+            let shown = rpc_state_with_build(&self.state, true);
+            if shown.chars().count() > 128 {
+                return Err("State plus the build line is too long.");
+            }
+            Some(shown)
+        } else {
+            text(&self.state, 128)?
+        };
         if self.kind == 4 {
             // A custom status carries its words in state.
             if state.is_none() {

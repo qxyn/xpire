@@ -1050,6 +1050,12 @@ pub const PLACES: &[Place] = &[
         Modal::CustomActivity,
     ),
     xpire_place(
+        later("Show build in state"),
+        later("Appends this build's commit and date to the rich presence state line."),
+        "show build state commit version number",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
         later("Activity type"),
         later("Playing, streaming, listening, watching, custom or competing."),
         "activity type playing streaming listening watching competing",
@@ -1539,6 +1545,9 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
             }
             if prefs.xpire2.rpc.timestamp_mode != 0 {
                 events.push(Event::Pref(Pref::XpireRpcTimestamps(0)));
+            }
+            if prefs.xpire2.rpc.show_build {
+                events.push(Event::Pref(Pref::XpireRpcShowBuild(false)));
             }
             events
         }

@@ -4,6 +4,7 @@
 //! only on this device under xpire's data folder, is capped, and can be
 //! cleared from Settings. Nothing here is synced or sent anywhere.
 
+use std::fmt::Write as _;
 use std::path::PathBuf;
 
 /// xpire switches. Defaults: everything off except the harmless
@@ -403,11 +404,11 @@ impl ObservedStore {
         self.load();
         let mut out = String::from("xpire observation log\n");
         for row in &self.file.log {
-            out.push_str(&format!("[{}] {} {}\n", row.kind, row.at_ms, row.text));
+            let _ = writeln!(out, "[{}] {} {}", row.kind, row.at_ms, row.text);
         }
         out.push_str("\nxpire message archive\n");
         for row in &self.file.archive {
-            out.push_str(&format!("[{}] {}: {}\n", row.room, row.author, row.body));
+            let _ = writeln!(out, "[{}] {}: {}", row.room, row.author, row.body);
         }
         out
     }
@@ -618,7 +619,7 @@ pub fn mimic_matches(who: &str, sender: &str, author: &str) -> bool {
     if who == author || who == sender {
         return true;
     }
-    fn bare<'a>(value: &'a str) -> &'a str {
+    fn bare(value: &str) -> &str {
         value.strip_prefix("discord:").unwrap_or(value)
     }
     !bare(who).is_empty() && bare(who) == bare(sender)
@@ -1159,6 +1160,34 @@ mod tests {
         assert!(bad.validate(0, 0).is_err());
         bad.state = "vibing".into();
         assert_eq!(bad.validate(0, 0).unwrap().name, "Custom Status");
+    }
+
+    #[test]
+    fn xpire_rpc_show_build_appends_the_build_line() {
+        let mut rpc = crate::chat::RpcConfig {
+            name: "xpire".into(),
+            state: "vibing".into(),
+            show_build: true,
+            ..Default::default()
+        };
+        let shown = rpc.validate(0, 0).unwrap();
+        assert_eq!(
+            shown.state.as_deref(),
+            Some(crate::chat::rpc_state_with_build("vibing", true).as_str())
+        );
+        assert!(shown.state.as_deref().unwrap().starts_with("vibing · "));
+        rpc.state = String::new();
+        assert_eq!(
+            rpc.validate(0, 0).unwrap().state.as_deref(),
+            Some(crate::chat::rpc_build_label().as_str())
+        );
+        rpc.state = "x".repeat(128);
+        assert!(rpc.validate(0, 0).is_err(), "state plus build is too long");
+        rpc.show_build = false;
+        assert_eq!(
+            rpc.validate(0, 0).unwrap().state.as_deref(),
+            Some(&*"x".repeat(128))
+        );
     }
 
     #[test]
@@ -1807,14 +1836,15 @@ impl Application {
             self.state.xpire_external_pending = None;
             self.state.xpire_upload_pending = None;
         }
-        if now.drafts_persist && !was.drafts_persist {
-            if let Some(root) = self.state.xpire_data_dir.clone() {
-                for (room, text) in read_drafts(&root.join("xpire-drafts.json"))
-                    .into_iter()
-                    .filter(|(_, text)| !super::xpire_commands::is_command_draft(text))
-                {
-                    self.state.drafts.entry(room).or_insert(text);
-                }
+        if now.drafts_persist
+            && !was.drafts_persist
+            && let Some(root) = self.state.xpire_data_dir.clone()
+        {
+            for (room, text) in read_drafts(&root.join("xpire-drafts.json"))
+                .into_iter()
+                .filter(|(_, text)| !super::xpire_commands::is_command_draft(text))
+            {
+                self.state.drafts.entry(room).or_insert(text);
             }
         }
         let mut effects = Vec::new();
@@ -1855,11 +1885,11 @@ impl Application {
                 crate::voice::Command::FakeDeafen(now.fake_deafen),
             )));
         }
-        if now.custom_idle != was.custom_idle || now.custom_idle_minutes != was.custom_idle_minutes
+        if (now.custom_idle != was.custom_idle
+            || now.custom_idle_minutes != was.custom_idle_minutes)
+            && let Some((since, show_idle)) = self.state.away_told
         {
-            if let Some((since, show_idle)) = self.state.away_told {
-                effects.extend(self.tell_discord_away(since, show_idle));
-            }
+            effects.extend(self.tell_discord_away(since, show_idle));
         }
         // Sticky voice and voice stats only record while on.
         // Turning sticky on while already in voice remembers that
@@ -1870,10 +1900,12 @@ impl Application {
         if !now.sticky_voice {
             self.state.xpire_last_voice = None;
         }
-        if now.voice_stats && !was.voice_stats && self.state.xpire_voice_since.is_none() {
-            if let Some(room) = self.state.voice.room.clone() {
-                self.state.xpire_voice_since = Some((room, crate::clock::now_ms()));
-            }
+        if now.voice_stats
+            && !was.voice_stats
+            && self.state.xpire_voice_since.is_none()
+            && let Some(room) = self.state.voice.room.clone()
+        {
+            self.state.xpire_voice_since = Some((room, crate::clock::now_ms()));
         }
         if !now.voice_stats {
             self.state.xpire_voice_since = None;
@@ -2288,7 +2320,7 @@ impl Application {
             Act::ExportLoaded => {
                 let mut text = String::from("xpire loaded messages\n");
                 for message in self.state.messages.iter() {
-                    text.push_str(&format!("{}: {}\n", message.author, message.body));
+                    let _ = writeln!(text, "{}: {}", message.author, message.body);
                 }
                 self.xpire2_write_export("xpire-messages.txt", &text)
             }
@@ -2296,7 +2328,7 @@ impl Application {
             Act::ExportFriends => {
                 let mut text = String::from("xpire friends\n");
                 for friend in &self.state.friends {
-                    text.push_str(&format!("{} ({})\n", friend.name, friend.id));
+                    let _ = writeln!(text, "{} ({})", friend.name, friend.id);
                 }
                 self.xpire2_write_export("xpire-friends.txt", &text)
             }
@@ -2308,12 +2340,12 @@ impl Application {
                 let cap = self.state.xpire2.observation_cap.max(1);
                 let mut text = String::from("xpire channel history export\n");
                 for message in self.state.messages.iter().take(cap) {
-                    text.push_str(&format!("{}: {}\n", message.author, message.body));
+                    let _ = writeln!(text, "{}: {}", message.author, message.body);
                 }
                 if let Some(store) = self.state.xpire_observed.as_mut() {
                     text.push_str("\narchived\n");
                     for row in store.archived().iter().take(cap) {
-                        text.push_str(&format!("[{}] {}: {}\n", row.room, row.author, row.body));
+                        let _ = writeln!(text, "[{}] {}: {}", row.room, row.author, row.body);
                     }
                 }
                 self.xpire2_write_export("xpire-history.txt", &text)
@@ -2561,13 +2593,14 @@ impl Application {
         let sets = self.emoji_sets_as(room.as_deref(), true);
         let mut text = String::from("xpire emoji export\n");
         for set in &sets {
-            text.push_str(&format!("\n{} ({})\n", set.server, set.id));
+            let _ = writeln!(text, "\n{} ({})", set.server, set.id);
             for emoji in &set.emoji {
                 let ext = if emoji.animated { "gif" } else { "png" };
-                text.push_str(&format!(
-                    "{} {} https://cdn.discordapp.com/emojis/{}.{}?size=128\n",
+                let _ = writeln!(
+                    text,
+                    "{} {} https://cdn.discordapp.com/emojis/{}.{}?size=128",
                     emoji.text, emoji.id, emoji.id, ext
-                ));
+                );
             }
         }
         if sets.is_empty() {
@@ -3333,7 +3366,7 @@ impl Application {
             }
             "ping" => (
                 xp.ping_forward,
-                xp.ping_url.clone(),
+                xp.ping_url,
                 Some(serde_json::json!({"title": "xpire ping test", "message": "ping forwarding works"}).to_string()),
             ),
             _ => (false, String::new(), None),

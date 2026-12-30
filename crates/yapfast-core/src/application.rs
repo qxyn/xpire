@@ -684,6 +684,15 @@ pub struct Editing {
     pub original: String,
 }
 
+/// A send undo-send is holding: room, draft, compose, files, due ms.
+pub type HeldSend = (
+    String,
+    String,
+    Option<Compose>,
+    Vec<chat::OutgoingFile>,
+    u64,
+);
+
 #[derive(Default)]
 pub struct AppState {
     /// Bots' controls and forms used, waiting for Discord's word.
@@ -857,13 +866,7 @@ pub struct AppState {
     /// Counts scheduled messages made, for their ids.
     pub xpire_scheduled_next: u64,
     /// A send undo-send is holding: room, draft, compose, files, due ms.
-    pub xpire_undo: Option<(
-        String,
-        String,
-        Option<Compose>,
-        Vec<chat::OutgoingFile>,
-        u64,
-    )>,
+    pub xpire_undo: Option<HeldSend>,
     /// Where xpire's data lives, for drafts and stores.
     pub xpire_data_dir: Option<PathBuf>,
     /// Recent observation log lines for the settings page, newest last.
@@ -2226,6 +2229,10 @@ pub enum Relation {
     Stranger,
 }
 
+#[allow(
+    clippy::large_enum_variant,
+    reason = "actions are transient commands, boxing the large variants would churn every caller"
+)]
 pub enum Action {
     /// The rows of a Discord server channel's member list in view, `first`
     /// to `last` of [`AppState::member_rows`], which Discord sends.

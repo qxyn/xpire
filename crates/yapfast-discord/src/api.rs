@@ -1461,7 +1461,7 @@ impl Api {
                         // next ask cannot be told it is unchanged.
                         let etag = (index == 0).then_some(etag).flatten();
                         let _ = tokio::task::spawn_blocking(move || {
-                            write_badge_cache(&path, &kept, etag.as_deref())
+                            write_badge_cache(&path, &kept, etag.as_deref());
                         })
                         .await;
                     }

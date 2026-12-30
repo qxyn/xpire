@@ -70,6 +70,10 @@ fn finished_lines(text: &str, handled: &mut usize) -> Vec<String> {
 }
 
 /// What a command asks of the window.
+#[allow(
+    clippy::large_enum_variant,
+    reason = "commands are transient, boxing the action would churn every caller"
+)]
 pub enum Command {
     Stats,
     Trim,

@@ -154,7 +154,8 @@ pub fn secret_decrypt(body: &str, passphrase: &str) -> Option<String> {
 pub fn secret_decrypt_cached(body: &str, passphrase: &str) -> Option<String> {
     use std::collections::HashMap;
     use std::sync::{Mutex, OnceLock};
-    static CACHE: OnceLock<Mutex<HashMap<(String, String), Option<String>>>> = OnceLock::new();
+    type SecretCache = HashMap<(String, String), Option<String>>;
+    static CACHE: OnceLock<Mutex<SecretCache>> = OnceLock::new();
     if body.len() > 65_536 {
         return secret_decrypt(body, passphrase);
     }
@@ -246,6 +247,7 @@ fn strip_png(bytes: &[u8]) -> Option<Vec<u8>> {
 
 /// What metadata a photo carries, in plain words: which containers
 /// are present, not their contents.
+#[cfg(test)]
 pub fn metadata_summary(bytes: &[u8]) -> Vec<&'static str> {
     let mut found = Vec::new();
     if bytes.starts_with(&[0xff, 0xd8]) {
@@ -601,6 +603,155 @@ pub fn bulk_delete_targets(
         .collect()
 }
 
+/// Fetch one external answer on a thread and leave it in a file the
+/// tick reads. Bounded time and size; https only, except a
+/// user-configured local endpoint.
+pub fn fetch_external(
+    dir: std::path::PathBuf,
+    kind: String,
+    url: String,
+    post_json: Option<String>,
+) {
+    std::thread::spawn(move || {
+        let result = fetch_blocking(&url, post_json.as_deref());
+        let text = match result {
+            Ok(body) => format!("{kind}\n{body}"),
+            Err(error) => format!("{kind}\nerror: {error}"),
+        };
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(dir.join("xpire-external-result.txt"), text);
+    });
+}
+
+/// The client every external endpoint gets. Redirects are never
+/// followed: the address was checked against [`endpoint_ok`], and
+/// a redirect could walk the request (and an upload's file) to an
+/// address that was not.
+fn external_client(timeout_secs: u64) -> Result<reqwest::blocking::Client, String> {
+    rustls::crypto::aws_lc_rs::default_provider()
+        .install_default()
+        .ok();
+    reqwest::blocking::Client::builder()
+        .user_agent(concat!("xpire/", env!("CARGO_PKG_VERSION")))
+        .timeout(std::time::Duration::from_secs(timeout_secs))
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
+        .map_err(|error| error.to_string())
+}
+
+fn fetch_blocking(url: &str, post_json: Option<&str>) -> Result<String, String> {
+    if !endpoint_ok(url) {
+        return Err("that address is not https".into());
+    }
+    let client = external_client(20)?;
+    let request = match post_json {
+        Some(body) => client
+            .post(url)
+            .header("Content-Type", "application/json")
+            .body(body.to_owned()),
+        None => client.get(url),
+    };
+    let response = request.send().map_err(|error| error.to_string())?;
+    if response.status().as_u16() == 429 {
+        return Err("rate limited, try later".into());
+    }
+    if !response.status().is_success() {
+        return Err(format!("the service answered {}", response.status()));
+    }
+    let bytes = response.bytes().map_err(|error| error.to_string())?;
+    if bytes.len() > 2_000_000 {
+        return Err("the answer was too large".into());
+    }
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
+/// Post JSON to a user-configured endpoint on a thread and forget
+/// it: no result file, so it never clobbers a fetch still out.
+/// Https only, except a local endpoint.
+pub fn post_external(url: String, post_json: String) {
+    std::thread::spawn(move || {
+        let _ = fetch_blocking(&url, Some(&post_json));
+    });
+}
+
+/// Upload one file to a user-configured endpoint as a multipart
+/// form field named `file`, on a thread; the answer lands in the
+/// external result file under kind `upload`, like a fetch's.
+/// Https only, except a local endpoint. Files over 200 MB are
+/// refused before anything is sent.
+pub fn upload_external(
+    dir: std::path::PathBuf,
+    url: String,
+    path: std::path::PathBuf,
+    name: String,
+    token: u64,
+) {
+    std::thread::spawn(move || {
+        let result = upload_blocking(&url, &path, &name);
+        let text = match result {
+            Ok(body) => format!("upload {token}\n{body}"),
+            Err(error) => format!("upload {token}\nerror: {error}"),
+        };
+        let _ = std::fs::create_dir_all(&dir);
+        let _ = std::fs::write(dir.join("xpire-external-result.txt"), text);
+    });
+}
+
+fn upload_blocking(url: &str, path: &std::path::Path, name: &str) -> Result<String, String> {
+    if !endpoint_ok(url) {
+        return Err("that address is not https".into());
+    }
+    let size = std::fs::metadata(path)
+        .map_err(|error| error.to_string())?
+        .len();
+    if size > 200_000_000 {
+        return Err("that file is over 200 MB".into());
+    }
+    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
+    // The name goes in a header, so only plain characters stay.
+    let safe_name: String = name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
+                c
+            } else {
+                '_'
+            }
+        })
+        .collect();
+    let boundary = "xpire-upload-boundary-7f3a9c1e";
+    let head = format!(
+        "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{safe_name}\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+    );
+    let tail = format!("\r\n--{boundary}--\r\n");
+    let total = head.len() as u64 + size + tail.len() as u64;
+    let reader = std::io::Read::chain(
+        std::io::Read::chain(std::io::Cursor::new(head.into_bytes()), file),
+        std::io::Cursor::new(tail.into_bytes()),
+    );
+    let client = external_client(120)?;
+    let response = client
+        .post(url)
+        .header(
+            "Content-Type",
+            format!("multipart/form-data; boundary={boundary}"),
+        )
+        .body(reqwest::blocking::Body::sized(reader, total))
+        .send()
+        .map_err(|error| error.to_string())?;
+    if response.status().as_u16() == 429 {
+        return Err("rate limited, try later".into());
+    }
+    if !response.status().is_success() {
+        return Err(format!("the service answered {}", response.status()));
+    }
+    let bytes = response.bytes().map_err(|error| error.to_string())?;
+    if bytes.len() > 2_000_000 {
+        return Err("the answer was too large".into());
+    }
+    Ok(String::from_utf8_lossy(&bytes).into_owned())
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -800,153 +951,4 @@ mod tests {
         let gif = make_gif(&png).unwrap();
         assert!(gif.starts_with(b"GIF"));
     }
-}
-
-/// Fetch one external answer on a thread and leave it in a file the
-/// tick reads. Bounded time and size; https only, except a
-/// user-configured local endpoint.
-pub fn fetch_external(
-    dir: std::path::PathBuf,
-    kind: String,
-    url: String,
-    post_json: Option<String>,
-) {
-    std::thread::spawn(move || {
-        let result = fetch_blocking(&url, post_json.as_deref());
-        let text = match result {
-            Ok(body) => format!("{kind}\n{body}"),
-            Err(error) => format!("{kind}\nerror: {error}"),
-        };
-        let _ = std::fs::create_dir_all(&dir);
-        let _ = std::fs::write(dir.join("xpire-external-result.txt"), text);
-    });
-}
-
-/// The client every external endpoint gets. Redirects are never
-/// followed: the address was checked against [`endpoint_ok`], and
-/// a redirect could walk the request (and an upload's file) to an
-/// address that was not.
-fn external_client(timeout_secs: u64) -> Result<reqwest::blocking::Client, String> {
-    rustls::crypto::aws_lc_rs::default_provider()
-        .install_default()
-        .ok();
-    reqwest::blocking::Client::builder()
-        .user_agent(concat!("xpire/", env!("CARGO_PKG_VERSION")))
-        .timeout(std::time::Duration::from_secs(timeout_secs))
-        .redirect(reqwest::redirect::Policy::none())
-        .build()
-        .map_err(|error| error.to_string())
-}
-
-fn fetch_blocking(url: &str, post_json: Option<&str>) -> Result<String, String> {
-    if !endpoint_ok(url) {
-        return Err("that address is not https".into());
-    }
-    let client = external_client(20)?;
-    let request = match post_json {
-        Some(body) => client
-            .post(url)
-            .header("Content-Type", "application/json")
-            .body(body.to_owned()),
-        None => client.get(url),
-    };
-    let response = request.send().map_err(|error| error.to_string())?;
-    if response.status().as_u16() == 429 {
-        return Err("rate limited, try later".into());
-    }
-    if !response.status().is_success() {
-        return Err(format!("the service answered {}", response.status()));
-    }
-    let bytes = response.bytes().map_err(|error| error.to_string())?;
-    if bytes.len() > 2_000_000 {
-        return Err("the answer was too large".into());
-    }
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
-}
-
-/// Post JSON to a user-configured endpoint on a thread and forget
-/// it: no result file, so it never clobbers a fetch still out.
-/// Https only, except a local endpoint.
-pub fn post_external(url: String, post_json: String) {
-    std::thread::spawn(move || {
-        let _ = fetch_blocking(&url, Some(&post_json));
-    });
-}
-
-/// Upload one file to a user-configured endpoint as a multipart
-/// form field named `file`, on a thread; the answer lands in the
-/// external result file under kind `upload`, like a fetch's.
-/// Https only, except a local endpoint. Files over 200 MB are
-/// refused before anything is sent.
-pub fn upload_external(
-    dir: std::path::PathBuf,
-    url: String,
-    path: std::path::PathBuf,
-    name: String,
-    token: u64,
-) {
-    std::thread::spawn(move || {
-        let result = upload_blocking(&url, &path, &name);
-        let text = match result {
-            Ok(body) => format!("upload {token}\n{body}"),
-            Err(error) => format!("upload {token}\nerror: {error}"),
-        };
-        let _ = std::fs::create_dir_all(&dir);
-        let _ = std::fs::write(dir.join("xpire-external-result.txt"), text);
-    });
-}
-
-fn upload_blocking(url: &str, path: &std::path::Path, name: &str) -> Result<String, String> {
-    if !endpoint_ok(url) {
-        return Err("that address is not https".into());
-    }
-    let size = std::fs::metadata(path)
-        .map_err(|error| error.to_string())?
-        .len();
-    if size > 200_000_000 {
-        return Err("that file is over 200 MB".into());
-    }
-    let file = std::fs::File::open(path).map_err(|error| error.to_string())?;
-    // The name goes in a header, so only plain characters stay.
-    let safe_name: String = name
-        .chars()
-        .map(|c| {
-            if c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_') {
-                c
-            } else {
-                '_'
-            }
-        })
-        .collect();
-    let boundary = "xpire-upload-boundary-7f3a9c1e";
-    let head = format!(
-        "--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"{safe_name}\"\r\nContent-Type: application/octet-stream\r\n\r\n"
-    );
-    let tail = format!("\r\n--{boundary}--\r\n");
-    let total = head.len() as u64 + size + tail.len() as u64;
-    let reader = std::io::Read::chain(
-        std::io::Read::chain(std::io::Cursor::new(head.into_bytes()), file),
-        std::io::Cursor::new(tail.into_bytes()),
-    );
-    let client = external_client(120)?;
-    let response = client
-        .post(url)
-        .header(
-            "Content-Type",
-            format!("multipart/form-data; boundary={boundary}"),
-        )
-        .body(reqwest::blocking::Body::sized(reader, total))
-        .send()
-        .map_err(|error| error.to_string())?;
-    if response.status().as_u16() == 429 {
-        return Err("rate limited, try later".into());
-    }
-    if !response.status().is_success() {
-        return Err(format!("the service answered {}", response.status()));
-    }
-    let bytes = response.bytes().map_err(|error| error.to_string())?;
-    if bytes.len() > 2_000_000 {
-        return Err("the answer was too large".into());
-    }
-    Ok(String::from_utf8_lossy(&bytes).into_owned())
 }

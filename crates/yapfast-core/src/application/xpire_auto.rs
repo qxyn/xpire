@@ -34,6 +34,7 @@
 //! side.
 
 use std::collections::{HashMap, HashSet};
+use std::fmt::Write as _;
 
 use serde_json::{Value, json};
 
@@ -632,7 +633,7 @@ impl Application {
         if let Some(quest) = &auto.current {
             let mut status = format!("{} {queued} more queued.", quest.status());
             if auto.claimable > 0 {
-                status += &format!(" {} waiting to claim.", auto.claimable);
+                let _ = write!(status, " {} waiting to claim.", auto.claimable);
             }
             auto.quest_status = status;
             return;
@@ -644,7 +645,8 @@ impl Application {
                 status += &auto.quest_notice;
                 status += " ";
             }
-            status += &format!(
+            let _ = write!(
+                status,
                 "Resting {rest} before the next quest. {queued} queued. {} waiting to claim.",
                 auto.claimable
             );
@@ -666,10 +668,10 @@ impl Application {
         if !auto.quest_notice.is_empty() {
             let mut status = auto.quest_notice.clone();
             if queued > 0 {
-                status += &format!(" {queued} queued.");
+                let _ = write!(status, " {queued} queued.");
             }
             if auto.claimable > 0 && !status.to_lowercase().contains("claim") {
-                status += &format!(" {} waiting to claim.", auto.claimable);
+                let _ = write!(status, " {} waiting to claim.", auto.claimable);
             }
             auto.quest_status = status;
             return;
