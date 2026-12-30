@@ -723,6 +723,11 @@ fn log_encoder(encoder: &Encoder) {
     );
 }
 
+enum Preview<'a> {
+    Camera(&'a I420Buffer),
+    Desktop(&'a DesktopFrame),
+}
+
 impl Sink {
     /// Standard previews need at most 30 frames a second, even on 60 fps streams.
     fn local_preview_due(&mut self, now: Instant) -> bool {
@@ -749,10 +754,7 @@ impl Sink {
         true
     }
 
-    /// Shows a local preview while the window takes frames and sends the
-    /// original frame to Discord once the stream has a server.
-    fn frame(&mut self, picture: &I420Buffer, desktop: Option<&DesktopFrame>) -> Result<()> {
-        let (width, height) = (picture.width(), picture.height());
+    fn preview(&mut self, (width, height): (u32, u32), source: Preview<'_>) {
         if self.local_preview_due(Instant::now()) {
             // At the size the window draws it: at most 720p, or the
             // stream's own size for the enhanced preview.
@@ -773,28 +775,50 @@ impl Sink {
                 }
             };
             self.writer.write(w, h, |pixels| {
-                if let Some(frame) = desktop {
-                    // The desktop's own pixels: the preview may be on the
-                    // screen it shows, and each trip through YUV would shift
-                    // its colours again.
-                    let desktop = Packed {
-                        pixels: frame.data(),
-                        stride: frame.stride() as usize,
-                        width: frame.width() as u32,
-                        height: frame.height() as u32,
-                    };
-                    self.preview_scaler.swapped(
-                        desktop,
-                        (w, h),
-                        [0, 0, w, h],
-                        pixels,
-                        w as usize * 4,
-                    );
-                } else {
-                    i420(picture).to_rgba(&mut self.preview_scratch, pixels, w, h);
+                match source {
+                    Preview::Desktop(frame) => {
+                        // The desktop's own pixels: the preview may be on the
+                        // screen it shows, and each trip through YUV would shift
+                        // its colours again.
+                        let desktop = Packed {
+                            pixels: frame.data(),
+                            stride: frame.stride() as usize,
+                            width: frame.width() as u32,
+                            height: frame.height() as u32,
+                        };
+                        self.preview_scaler.swapped(
+                            desktop,
+                            (w, h),
+                            [0, 0, w, h],
+                            pixels,
+                            w as usize * 4,
+                        );
+                    }
+                    Preview::Camera(picture) => {
+                        i420(picture).to_rgba(&mut self.preview_scratch, pixels, w, h);
+                    }
                 }
             });
         }
+    }
+
+    fn needs_picture(&self, now: Instant) -> bool {
+        self.server.is_some()
+            || self.preview_due.is_some_and(|due| due <= now)
+            || self
+                .video
+                .as_ref()
+                .is_some_and(|video| video.sender.codec().is_some())
+    }
+
+    fn frame(&mut self, picture: &I420Buffer) -> Result<()> {
+        let size = (picture.width(), picture.height());
+        self.preview(size, Preview::Camera(picture));
+        self.send_picture(picture)
+    }
+
+    fn send_picture(&mut self, picture: &I420Buffer) -> Result<()> {
+        let (width, height) = (picture.width(), picture.height());
         if self.preview_due.is_some_and(|due| due <= Instant::now()) && !is_black(picture) {
             match thumbnail(picture) {
                 Ok(thumbnail) => self.thumbnail = Some(thumbnail),
@@ -1098,9 +1122,21 @@ fn show_stream_picture(
     } else {
         fit(width, height, maximum)
     };
-    writer.write(size.0, size.1, |pixels| {
-        picture.to_rgba_turned(scratch, turned, pixels, size, turn);
-    });
+    if turn == Turn::default()
+        && size.0.is_multiple_of(2)
+        && size.1.is_multiple_of(2)
+        && size.0 <= 4096
+        && size.1 <= 4096
+        && writer.accepts_yuv()
+    {
+        writer.write_yuv(size.0, size.1, |pixels| {
+            picture.pack_yuv(pixels, size.0, size.1);
+        });
+    } else {
+        writer.write(size.0, size.1, |pixels| {
+            picture.to_rgba_turned(scratch, turned, pixels, size, turn);
+        });
+    }
     size
 }
 
@@ -1338,7 +1374,7 @@ fn test_pattern(mut sink: Sink, stop: &AtomicBool, report: &mut dyn FnMut(Report
             reported = Some((w, h));
         }
         let scaled = ((w, h) != (width, height)).then(|| picture.scale(w as i32, h as i32));
-        sink.frame(scaled.as_ref().unwrap_or(&picture), None)?;
+        sink.frame(scaled.as_ref().unwrap_or(&picture))?;
         // Colour bars are all it shares.
         let previous_fps = sink.fps;
         let _switch = sink.check(report)?;
@@ -1557,16 +1593,22 @@ impl Capture {
             let mut seen = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
             match result {
                 Ok(frame) => {
-                    let picture = desktop_picture(&frame, &mut buffer);
-                    let (width, height) = (picture.width(), picture.height());
+                    let (width, height) =
+                        (frame.width().max(1) as u32, frame.height().max(1) as u32);
                     let (size, taken) = {
                         let mut sink = into.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
                         let size = fit(width, height, sink.bounds);
-                        let scaled = (size != (width, height))
-                            .then(|| picture.scale(size.0 as i32, size.1 as i32));
-                        let picture = scaled.as_ref().unwrap_or(picture);
                         sink.captured = Some((what, width, height));
-                        (size, sink.frame(picture, Some(&frame)))
+                        sink.preview(size, Preview::Desktop(&frame));
+                        let taken = if sink.needs_picture(Instant::now()) {
+                            let picture = desktop_picture(&frame, &mut buffer);
+                            let scaled = (size != (width, height))
+                                .then(|| picture.scale(size.0 as i32, size.1 as i32));
+                            sink.send_picture(scaled.as_ref().unwrap_or(picture))
+                        } else {
+                            Ok(())
+                        };
+                        (size, taken)
                     };
                     match taken {
                         Ok(()) => {
@@ -1629,7 +1671,7 @@ impl Capture {
                 let scaled =
                     (fitted != size).then(|| picture.scale(fitted.0 as i32, fitted.1 as i32));
                 sink.captured = Some(("camera", size.0, size.1));
-                let taken = sink.frame(scaled.as_ref().unwrap_or(picture), None);
+                let taken = sink.frame(scaled.as_ref().unwrap_or(picture));
                 drop(sink);
                 let mut seen = seen.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
                 match taken {
@@ -2300,6 +2342,49 @@ mod tests {
     }
 
     #[test]
+    fn gpu_frames_pack_chroma_side_by_side_and_keep_rotation_in_rgba() {
+        let frames = Frames::create(8, 8).unwrap();
+        let mut writer = Writer::open(&frames.path().unwrap()).unwrap();
+        let picture = I420 {
+            width: 8,
+            height: 4,
+            y: &[82; 32],
+            u: &[90; 8],
+            v: &[240; 8],
+            strides: [8, 4, 4],
+        };
+        let mut draw = |turns, size| {
+            show_stream_picture(
+                &mut writer,
+                picture,
+                Turn { turns, flip: false },
+                size,
+                &mut vec![],
+                &mut vec![],
+            )
+        };
+        draw(0, (8, 4));
+        frames.accept_yuv();
+        assert_eq!(frames.take(|_, _, bytes| bytes.len()), Some(128));
+        for size in [(8, 4), (4, 2)] {
+            draw(0, size);
+            frames
+                .take(|w, h, p| {
+                    let (y, uv) = p.split_at((w * h) as usize);
+                    assert!(y.iter().all(|&v| v == 82));
+                    assert_eq!(uv.len(), y.len() / 2);
+                    for row in uv.chunks_exact(w as usize) {
+                        let (u, v) = row.split_at(w as usize / 2);
+                        assert!(u.iter().all(|&n| n == 90) && v.iter().all(|&n| n == 240));
+                    }
+                })
+                .unwrap();
+        }
+        draw(1, (8, 8));
+        assert_eq!(frames.take(|_, _, bytes| bytes.len()), Some(128));
+    }
+
+    #[test]
     fn shows_mobile_streams_upright_when_the_phone_turns() {
         // Left half dark, right half light, sent as landscape pixels.
         let y: Vec<_> = (0..32)
@@ -2474,6 +2559,12 @@ mod tests {
             lost: None,
             captured: None,
         };
+        let now = Instant::now();
+        assert!(!sink.needs_picture(now));
+        sink.preview_due = Some(now + THUMBNAIL_EVERY);
+        assert!(!sink.needs_picture(now));
+        assert!(sink.needs_picture(now + THUMBNAIL_EVERY));
+        sink.preview_due = None;
         let (offers, encoder) = sink.offers(320, 180).unwrap();
         eprintln!("offering {offers:?}, encoding with {}", encoder.engine());
         assert_eq!(offers.last(), Some(&Codec::H264));
@@ -2521,7 +2612,7 @@ mod tests {
         y.fill(126);
         u.fill(128);
         v.fill(128);
-        sink.frame(&picture, None).unwrap();
+        sink.frame(&picture).unwrap();
         let (width, height, first) = frames
             .take(|width, height, pixels| (width, height, pixels[..4].to_vec()))
             .unwrap();
@@ -2533,7 +2624,7 @@ mod tests {
         assert_eq!(first[3], 255);
 
         frames.want(320, 180);
-        sink.frame(&picture, None).unwrap();
+        sink.frame(&picture).unwrap();
         assert_eq!(frames.take(|w, h, _| (w, h)), Some((320, 180)));
 
         let frames = Frames::create(share_width, share_height).unwrap();
@@ -2552,14 +2643,14 @@ mod tests {
         assert!(sink.local_preview_due(now + Duration::from_millis(85)));
         assert_eq!(frames.take(|w, h, _| (w, h)), Some((2, 2)));
         assert!(sink.local_preview_due(now + Duration::from_millis(86)));
-        sink.frame(&picture, None).unwrap();
+        sink.frame(&picture).unwrap();
         assert_eq!(
             frames.take(|w, h, _| (w, h)),
             Some((320, 180)),
             "at the size the window draws it"
         );
         frames.want(2560, 1440);
-        sink.frame(&picture, None).unwrap();
+        sink.frame(&picture).unwrap();
         assert_eq!(
             frames.take(|w, h, _| (w, h)),
             Some((share_width, share_height)),
@@ -2602,7 +2693,7 @@ mod tests {
             y.fill(level);
             u.fill(128);
             v.fill(128);
-            sink.frame(&picture, None).unwrap();
+            sink.frame(&picture).unwrap();
         };
         let level = || frames.take(|_, _, pixels| pixels[0]);
         grey(16);
@@ -2657,7 +2748,7 @@ mod tests {
                 "applies before the server is connected too"
             );
             let picture = I420Buffer::new(320, 180);
-            sink.frame(&picture, None).unwrap();
+            sink.frame(&picture).unwrap();
             assert!(frames.take(|width, height, _| (width, height)).is_some());
         }
     }
@@ -2729,10 +2820,10 @@ mod tests {
         y.fill(16);
         u.fill(128);
         v.fill(128);
-        sink.frame(&picture, None).unwrap();
+        sink.frame(&picture).unwrap();
         assert_eq!(sink.thumbnail, None, "not while the screen is black");
         picture.data_mut().0.fill(126);
-        sink.frame(&picture, None).unwrap();
+        sink.frame(&picture).unwrap();
         let thumbnail = sink.thumbnail.take().expect("a preview");
         let jpeg = thumbnail
             .strip_prefix("data:image/jpeg;base64,")
@@ -2750,7 +2841,7 @@ mod tests {
             "the local preview is paused"
         );
         frames.set_preview_paused(false);
-        sink.frame(&picture, None).unwrap();
+        sink.frame(&picture).unwrap();
         assert_eq!(
             frames.take(|width, height, _| (width, height)),
             Some((PREVIEW_WIDTH, PREVIEW_HEIGHT)),
