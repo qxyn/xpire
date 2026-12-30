@@ -3026,6 +3026,10 @@ msgid "Delete {}"
 msgstr "Usuń {}"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Deleted messages kept"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Deleted messages kept per conversation"
 msgstr ""
 
@@ -5635,6 +5639,10 @@ msgstr ""
 msgid "Messages from server members without a role will be filtered for sensitive image-based media."
 msgstr "Wiadomości od członków serwera bez roli będą filtrowane pod kątem wrażliwych multimediów opartych na obrazach."
 
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Messages slowmode is holding, waiting to send."
+msgstr ""
+
 #: crates/yapfast-iced/src/server_settings/moderation.rs
 msgid "Messages will not be filtered for sensitive image-based media."
 msgstr "Wiadomości nie będą filtrowane pod kątem wrażliwych multimediów opartych na obrazach."
@@ -7008,6 +7016,10 @@ msgstr "Wtyczki"
 
 #: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Polish wording"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Polish wording picks"
 msgstr ""
 
 #: crates/yapfast-iced/src/polls.rs
@@ -8672,6 +8684,10 @@ msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
 msgid "Slowmode-held message"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/catalog.rs
+msgid "Slowmode-held messages"
 msgstr ""
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
@@ -10587,7 +10603,7 @@ msgid "User can't talk in server until they change their member name"
 msgstr "Użytkownik nie może rozmawiać na serwerze, dopóki nie zmieni swojej nazwy członka"
 
 #: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "User ids or exact author names, comma or space separated. Their new messages in the open room are sent as yours. Account risk."
+msgid "User ids or exact author names, comma separated. A name with spaces stays one target between commas. Their new messages in the open room are sent as yours. Account risk."
 msgstr ""
 
 #: crates/yapfast-iced/src/status.rs

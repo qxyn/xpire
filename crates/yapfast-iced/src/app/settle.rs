@@ -182,6 +182,9 @@ impl App {
         // already has them; nothing is dispatched back.
         for changed in self.client.take_xpire_settings() {
             self.layout.prefs.xpire2.apply_core(&changed.settings);
+            if let Some(rest) = changed.quest_rest {
+                self.layout.prefs.xpire2.apply_quest_rest(rest);
+            }
             self.layout.prefs.xpire_keep_deleted = changed.keep_deleted;
             self.layout.prefs.xpire_fake_suite = changed.fake_suite;
             let root = self.client.root().to_owned();

@@ -1394,7 +1394,8 @@ impl Api {
     /// only this much of it is ever used.
     ///
     /// The list is public, so it is fetched without the account: no
-    /// authorization and no super-properties go with these requests.
+    /// authorization, no cookies and no super-properties go with
+    /// these requests.
     /// A fresh kept list is used as it is; past its TTL the CDN's
     /// games.json is asked first, with the kept list's ETag, then the
     /// detectable endpoint, then the CDN's games-v1.json with the
@@ -1494,7 +1495,11 @@ impl Api {
     }
 
     /// One games list download, unauthenticated, streamed to a file
-    /// under the size cap and filtered as it is read back.
+    /// under the size cap and filtered as it is read back. It goes
+    /// on a client of its own with no cookie jar, so the account's
+    /// cookies never ride along to the CDN or the detectable
+    /// endpoint; the proxy and user agent stay as the account's
+    /// client has them.
     async fn fetch_badge_games(
         &self,
         url: String,
@@ -1502,8 +1507,13 @@ impl Api {
         require_icon: bool,
     ) -> Result<BadgeFetch, BadgeError> {
         use tokio::io::AsyncWriteExt as _;
+        let http = crate::net::with_proxy(Client::builder())
+            .user_agent(client::discord_user_agent())
+            .connect_timeout(std::time::Duration::from_secs(15))
+            .build()
+            .map_err(|_| BadgeError::Offline)?;
         let fetch = async {
-            let mut request = self.http.get(url);
+            let mut request = http.get(url);
             if let Some(etag) = etag {
                 request = request.header(header::IF_NONE_MATCH, etag);
             }

@@ -133,8 +133,9 @@ pub use threads::{
 };
 pub use xpire::FakeAct;
 pub use xpire2::{
-    Act as Xpire2Act, Archived, Observed, PolishOptions, Scheduled, Xpire2, XpireSettings,
-    clean_channel_name as xpire_clean_channel_name, parse_mimic_users as xpire_parse_mimic_users,
+    Act as Xpire2Act, Archived, Observed, PolishOptions, QuestRestState, Scheduled, Xpire2,
+    XpireSettings, clean_channel_name as xpire_clean_channel_name,
+    parse_mimic_users as xpire_parse_mimic_users,
 };
 pub use xpire3::{endpoint_ok as xpire_endpoint_ok, post_external as xpire_post_external};
 
@@ -3261,6 +3262,9 @@ pub enum Action {
     XpireHideDeleted(String),
     /// xpire: the whole switch set, as Settings keeps it.
     Xpire2Settings(Xpire2),
+    /// xpire: the quest rest a previous run kept, as the window
+    /// opens, before the switch set that may start automation.
+    XpireQuestRestState(QuestRestState),
     /// xpire: a button on the xpire page.
     Xpire2Act(xpire2::Act),
     /// xpire: the one-second tick, while anything waits.
@@ -6013,6 +6017,10 @@ impl Application {
             Action::XpireFake(act, item) => self.xpire_fake(act, item),
             Action::XpireHideDeleted(item) => self.xpire_hide_deleted(&item),
             Action::Xpire2Settings(settings) => self.xpire2_settings(settings),
+            Action::XpireQuestRestState(kept) => {
+                self.xpire_quest_rest(kept);
+                vec![]
+            }
             Action::Xpire2Act(act) => self.xpire2_act(act),
             Action::Xpire2Tick(now) => self.xpire2_tick(now),
             Action::SplitLongMessages(on) => {

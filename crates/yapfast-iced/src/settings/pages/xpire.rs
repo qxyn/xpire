@@ -1388,7 +1388,7 @@ impl<'a> Page<'a> {
             ],
             Modal::Mimic => vec![self.text_row(
                 later("Mimic users"),
-                later("User ids or exact author names, comma or space separated. Their new messages in the open room are sent as yours. Account risk."),
+                later("User ids or exact author names, comma separated. A name with spaces stays one target between commas. Their new messages in the open room are sent as yours. Account risk."),
                 "settings-xpire-mimic-user",
                 later("Mimic users"),
                 &xp.mimic_user,

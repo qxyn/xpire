@@ -123,6 +123,38 @@ pub fn is_command_draft(text: &str) -> bool {
     !matches!(parse_command(text), Parsed::NotCommand)
 }
 
+/// Whether this draft is on its way to a defined name: `/secre`
+/// while `/secret` is being typed, or the same inside `/x` or
+/// `/xpire`. Nothing has been typed after the name yet, so it holds
+/// no argument; it is kept local like a command draft, so typing
+/// the name itself never shows as typing or a saved draft.
+pub fn is_command_prefix(text: &str) -> bool {
+    let Some(name) = text.strip_prefix('/') else {
+        return false;
+    };
+    let name = match name.split_once(char::is_whitespace) {
+        // `/x secre` and `/xpire secre`: the inner name is the one
+        // being typed. Any other space means arguments have begun.
+        Some((outer, inner))
+            if (outer.eq_ignore_ascii_case("x") || outer.eq_ignore_ascii_case("xpire"))
+                && !inner.contains(char::is_whitespace) =>
+        {
+            inner
+        }
+        Some(_) => return false,
+        None => name,
+    };
+    let lower = name.to_ascii_lowercase();
+    !name.is_empty()
+        && name
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+        && NAMES.iter().any(|(canonical, aliases)| {
+            canonical.starts_with(&lower) || aliases.iter().any(|alias| alias.starts_with(&lower))
+        })
+        && canonical(name).is_none()
+}
+
 fn parse_bool(word: &str) -> Option<bool> {
     match word.trim().to_ascii_lowercase().as_str() {
         "on" | "true" | "1" | "yes" | "enable" | "enabled" => Some(true),
@@ -237,13 +269,30 @@ impl Application {
         if matches!(parsed, Parsed::NotCommand) {
             return None;
         }
-        // The command leaves the composer. No SaveDraft, no typing,
-        // no draft file: nothing about it is told to anyone.
+        // The command leaves the composer. No draft file, and
+        // whatever draft or typing an earlier text left behind is
+        // cleared: nothing about the command is told to anyone, and
+        // no stale draft of what came before it stays saved either.
         self.state.drafts.remove(room);
         self.state.close_slash_picker();
         self.state.mention_query = None;
         self.xpire2_persist_drafts();
-        let effects = match parsed {
+        let mut effects = if self.state.preview {
+            Vec::new()
+        } else {
+            vec![
+                Effect::Backend(Command::Typing {
+                    room: room.to_owned(),
+                    typing: false,
+                    force: false,
+                }),
+                Effect::Backend(Command::SaveDraft {
+                    room: room.to_owned(),
+                    body: String::new(),
+                }),
+            ]
+        };
+        effects.extend(match parsed {
             Parsed::UnknownX(name) => {
                 self.state.notice = Some(format!(
                     "xpire has no /x {name} command, so nothing was posted. /help lists them."
@@ -252,7 +301,7 @@ impl Application {
             }
             Parsed::Known { name, args } => self.run_xpire_command(room, name, &args),
             Parsed::NotCommand => unreachable!(),
-        };
+        });
         Some(effects)
     }
 
@@ -296,6 +345,7 @@ impl Application {
             settings: self.state.xpire2.clone(),
             keep_deleted: self.state.xpire_keep_deleted,
             fake_suite: self.state.xpire_fake_suite,
+            quest_rest: None,
         })));
         effects
     }
@@ -911,7 +961,13 @@ impl Application {
                 if minutes == 0 || minutes > 10_080 {
                     return self.command_error("remind", "between 1 minute and a week");
                 }
-                self.state.xpire_reminder = Some(crate::clock::now_ms() + minutes * 60_000);
+                let Some(due) = minutes
+                    .checked_mul(60_000)
+                    .and_then(|span| crate::clock::now_ms().checked_add(span))
+                else {
+                    return self.command_error("remind", "between 1 minute and a week");
+                };
+                self.state.xpire_reminder = Some(due);
                 let unit = unit.trim();
                 let unit = ["minutes", "minute", "mins", "min", "hours", "hour", "hrs"]
                     .iter()
@@ -1207,7 +1263,10 @@ fn parse_remind_minutes(word: &str) -> Option<u64> {
     } else {
         (word.as_str(), 1)
     };
-    digits.parse::<u64>().ok().map(|amount| amount * factor)
+    digits
+        .parse::<u64>()
+        .ok()
+        .and_then(|amount| amount.checked_mul(factor))
 }
 
 #[cfg(test)]
@@ -1460,6 +1519,18 @@ mod tests {
         assert_eq!(app.state.xpire_reminder_text, "stretch");
         run(&mut app, "/remind cancel");
         assert!(app.state.xpire_reminder.is_none());
+        // An amount that would overflow is an error, not a wrap
+        // into a small reminder.
+        assert_eq!(parse_remind_minutes("18446744073709551615h"), None);
+        run(&mut app, "/remind 18446744073709551615h stretch");
+        assert!(app.state.xpire_reminder.is_none());
+        assert!(
+            app.state
+                .notice
+                .as_deref()
+                .unwrap()
+                .contains("Nothing was posted")
+        );
         run(&mut app, "/schedule");
         assert!(
             app.state
@@ -1518,6 +1589,53 @@ mod tests {
         assert!(kept.contains("hello"));
         assert!(!kept.contains("hunter2") && !kept.contains("secret"));
         let _ = std::fs::remove_dir_all(dir);
+    }
+
+    #[test]
+    fn typing_a_command_name_never_types_or_saves_and_clears_what_came_before() {
+        let mut app = app_in_room();
+        let told = |effects: &[Effect]| -> Vec<String> {
+            effects
+                .iter()
+                .filter_map(|effect| match effect {
+                    Effect::Backend(crate::chat::Command::Typing { typing, .. }) => {
+                        Some(format!("typing:{typing}"))
+                    }
+                    Effect::Backend(crate::chat::Command::SaveDraft { body, .. }) => {
+                        Some(format!("draft:{body}"))
+                    }
+                    _ => None,
+                })
+                .collect()
+        };
+        // The name being typed is local from the first letter that
+        // could still become a defined command.
+        for draft in ["/s", "/se", "/secre"] {
+            let effects = app.dispatch(Action::SetDraft(draft.into()));
+            assert!(told(&effects).is_empty(), "{draft} told the backend");
+        }
+        let effects = app.dispatch(Action::SetDraft("/secret pass:hunter2".into()));
+        assert!(told(&effects).is_empty(), "nothing was ever told");
+        // Running it clears anyway, so no stale draft stays saved.
+        let effects = app.dispatch(Action::Send);
+        assert_eq!(told(&effects), ["typing:false", "draft:"]);
+        // Ordinary text is told as usual, and becoming a command
+        // clears that typing and saved draft at the transition.
+        let effects = app.dispatch(Action::SetDraft("hello".into()));
+        assert_eq!(told(&effects), ["typing:true", "draft:hello"]);
+        let effects = app.dispatch(Action::SetDraft("/secre".into()));
+        assert_eq!(told(&effects), ["typing:false", "draft:"]);
+        let effects = app.dispatch(Action::SetDraft("/secret pass:hunter2".into()));
+        assert!(told(&effects).is_empty(), "already cleared");
+        // A name that stops being a prefix is ordinary text again.
+        let effects = app.dispatch(Action::SetDraft("/secretx".into()));
+        assert_eq!(told(&effects), ["typing:true", "draft:/secretx"]);
+        // The namespaced forms are prefixes too.
+        assert!(is_command_prefix("/x secre"));
+        assert!(is_command_prefix("/xpire mim"));
+        assert!(!is_command_prefix("/secret pass:hunter2"));
+        assert!(!is_command_prefix("/foo"));
+        assert!(!is_command_prefix("hello"));
     }
 
     #[test]

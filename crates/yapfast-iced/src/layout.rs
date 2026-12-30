@@ -425,12 +425,29 @@ pub struct Xpire2Prefs {
     pub risk_quest_auto: bool,
     pub risk_badge_auto: bool,
     pub secret_passphrase: String,
-    /// Mimic targets as the Settings field shows them, comma or
-    /// space separated; an older layout's single target lives here.
+    /// Mimic targets as the Settings field shows them, comma
+    /// separated; an older layout's single target lives here. The
+    /// field is display and editing only: editing it syncs the
+    /// list, and the list is what counts.
     pub mimic_user: String,
-    /// The same targets as a list, as commands keep them.
+    /// The mimic targets as a list, as commands keep them. This
+    /// is authoritative over the field's text.
     #[serde(default)]
     pub mimic_users: Vec<String>,
+    /// The quest automation's rest, kept across a restart: no
+    /// quest starts before this wall-clock time, whether that
+    /// rest is the three-completions cap, how many completions
+    /// the current six-hour window holds, and when it started.
+    /// The core writes these back as the rest changes; Settings
+    /// never edits them.
+    #[serde(default)]
+    pub quest_rest_until_ms: u64,
+    #[serde(default)]
+    pub quest_capped: bool,
+    #[serde(default)]
+    pub quest_completions: usize,
+    #[serde(default)]
+    pub quest_window_start_ms: u64,
     pub follow_user: String,
     pub watermark_text: String,
     pub ping_url: String,
@@ -530,6 +547,10 @@ impl Xpire2Prefs {
             secret_passphrase: core.secret_passphrase.clone(),
             mimic_user: core.mimic_users.join(", "),
             mimic_users: core.mimic_users.clone(),
+            quest_rest_until_ms: 0,
+            quest_capped: false,
+            quest_completions: 0,
+            quest_window_start_ms: 0,
             follow_user: core.follow_user.clone(),
             watermark_text: core.watermark_text.clone(),
             ping_url: core.ping_url.clone(),
@@ -547,9 +568,40 @@ impl Xpire2Prefs {
     pub fn apply_core(&mut self, core: &yapfast_core::application::Xpire2) {
         let text = std::mem::take(&mut self.custom_activity_text);
         let gifs = std::mem::take(&mut self.gif_collections_map);
+        let quest_rest = (
+            self.quest_rest_until_ms,
+            self.quest_capped,
+            self.quest_completions,
+            self.quest_window_start_ms,
+        );
         *self = Self::from_core(core);
         self.custom_activity_text = text;
         self.gif_collections_map = gifs;
+        (
+            self.quest_rest_until_ms,
+            self.quest_capped,
+            self.quest_completions,
+            self.quest_window_start_ms,
+        ) = quest_rest;
+    }
+
+    /// The quest rest these preferences keep, for the core as the
+    /// window opens.
+    pub fn quest_rest(&self) -> yapfast_core::application::QuestRestState {
+        yapfast_core::application::QuestRestState {
+            rest_until_ms: self.quest_rest_until_ms,
+            capped: self.quest_capped,
+            completions: self.quest_completions,
+            window_start_ms: self.quest_window_start_ms,
+        }
+    }
+
+    /// Takes in a quest rest the core wrote back.
+    pub fn apply_quest_rest(&mut self, rest: yapfast_core::application::QuestRestState) {
+        self.quest_rest_until_ms = rest.rest_until_ms;
+        self.quest_capped = rest.capped;
+        self.quest_completions = rest.completions;
+        self.quest_window_start_ms = rest.window_start_ms;
     }
 }
 
@@ -851,15 +903,19 @@ impl Xpire2Prefs {
             risk_badge_auto: self.risk_badge_auto,
             secret_passphrase: self.secret_passphrase.clone(),
             mimic_users: {
-                // The field's text is what Settings edits, and an
-                // older layout's single target is only there; the
-                // list is what commands keep. Either way the same
-                // targets reach the core.
-                let parsed = yapfast_core::application::xpire_parse_mimic_users(&self.mimic_user);
-                if parsed.is_empty() && self.mimic_user.trim().is_empty() {
+                // The stored list is authoritative: the field's
+                // text is display and editing, synced into the
+                // list on every edit, so it is never re-parsed
+                // here (that split spaced names and resurrected
+                // cleared ones). Only an older layout with no
+                // list yet migrates from its text, comma
+                // separated, a single spaced name as one target.
+                if !self.mimic_users.is_empty() {
                     self.mimic_users.clone()
+                } else if self.mimic_user.trim().is_empty() {
+                    Vec::new()
                 } else {
-                    parsed
+                    yapfast_core::application::xpire_parse_mimic_users(&self.mimic_user)
                 }
             },
             follow_user: self.follow_user.clone(),
@@ -1716,6 +1772,9 @@ impl Layout {
             Action::XpireKeepDeleted(self.prefs.xpire_keep_deleted),
             Action::XpireFakeSuite(self.prefs.xpire_fake_suite),
             Action::XpireRetentionCap(self.prefs.xpire_retention_cap.unwrap_or(500)),
+            // The kept quest rest first, so the switch set below
+            // cannot start a quest inside it.
+            Action::XpireQuestRestState(self.prefs.xpire2.quest_rest()),
             Action::Xpire2Settings(self.prefs.xpire2.to_core()),
         ]
     }
@@ -2068,10 +2127,33 @@ mod xpire2_prefs_tests {
         let prefs: Xpire2Prefs =
             serde_json::from_str(r#"{"mimic_user": "12345"}"#).expect("older prefs load");
         assert_eq!(prefs.to_core().mimic_users, ["12345"]);
-        // The Settings field holds the whole list, comma or space split.
+        // An older single target with spaces is one target, and a
+        // comma-separated field keeps spaced names whole.
+        let prefs: Xpire2Prefs = serde_json::from_str(r#"{"mimic_user": "sam smith"}"#).unwrap();
+        assert_eq!(prefs.to_core().mimic_users, ["sam smith"]);
         let prefs: Xpire2Prefs =
-            serde_json::from_str(r#"{"mimic_user": "12345, sam 67890"}"#).unwrap();
-        assert_eq!(prefs.to_core().mimic_users, ["12345", "sam", "67890"]);
+            serde_json::from_str(r#"{"mimic_user": "sam smith, jo jones"}"#).unwrap();
+        assert_eq!(prefs.to_core().mimic_users, ["sam smith", "jo jones"]);
+    }
+
+    #[test]
+    fn the_stored_mimic_list_is_authoritative_and_clearing_clears() {
+        // A stored spaced name is never re-split from the text.
+        let prefs: Xpire2Prefs =
+            serde_json::from_str(r#"{"mimic_user": "sam smith", "mimic_users": ["sam smith"]}"#)
+                .unwrap();
+        assert_eq!(prefs.to_core().mimic_users, ["sam smith"]);
+        // Empty text and an empty list is none: nothing resurrects.
+        let prefs: Xpire2Prefs =
+            serde_json::from_str(r#"{"mimic_user": "", "mimic_users": []}"#).unwrap();
+        assert!(prefs.to_core().mimic_users.is_empty());
+        // Clearing the field syncs an empty list, as Settings does.
+        let mut prefs = Xpire2Prefs::default();
+        prefs.mimic_users = vec!["sam smith".into()];
+        prefs.mimic_user = "sam smith".into();
+        prefs.mimic_users = yapfast_core::application::xpire_parse_mimic_users("");
+        prefs.mimic_user = String::new();
+        assert!(prefs.to_core().mimic_users.is_empty());
     }
 
     #[test]

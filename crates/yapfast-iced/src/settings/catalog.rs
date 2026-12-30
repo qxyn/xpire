@@ -1112,6 +1112,20 @@ pub const PLACES: &[Place] = &[
         Modal::UndoSend,
     ),
     xpire_place(
+        later("Slowmode-held messages"),
+        later("Messages slowmode is holding, waiting to send."),
+        "slowmode held queued cancel list",
+        Modal::SlowmodeQueue,
+    ),
+    xpire_place(
+        later("Polish wording picks"),
+        later(
+            "Capitalize the first letter, end with a full stop, capitalize after a sentence ends: pick any of them.",
+        ),
+        "polish capitalise capitalize punctuation full stop period sentence",
+        Modal::Polish,
+    ),
+    xpire_place(
         later("Watermark text"),
         later("Stamped on pictures you send when watermarking is on."),
         "watermark text stamp",
@@ -1218,6 +1232,12 @@ pub const PLACES: &[Place] = &[
         later("Records what you hear in a Discord call, not your microphone."),
         "start stop recording call recorder",
         Modal::CallRecorder,
+    ),
+    xpire_place(
+        later("Deleted messages kept"),
+        later("The oldest kept rows go past this many."),
+        "keep deleted retention cap limit storage tombstone",
+        Modal::KeepDeleted,
     ),
     xpire_place(
         later("Observation log"),
@@ -1832,12 +1852,22 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireRiskMaster if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMaster) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMaster, false))
         }
-        Key::XpireRiskMimic => xpire_text(
-            prefs.xpire2.risk_mimic,
-            crate::layout::Xpire2Field::RiskMimic,
-            "mimic_user",
-            &prefs.xpire2.mimic_user,
-        ),
+        Key::XpireRiskMimic => {
+            // The stored list counts, not just the field's text:
+            // reset clears both, or a list behind an empty field
+            // would come back.
+            let mut events = Vec::new();
+            if prefs.xpire2.risk_mimic {
+                events.push(Event::Pref(Pref::Xpire2(
+                    crate::layout::Xpire2Field::RiskMimic,
+                    false,
+                )));
+            }
+            if !prefs.xpire2.mimic_user.is_empty() || !prefs.xpire2.mimic_users.is_empty() {
+                events.push(Event::Pref(Pref::XpireText("mimic_user", String::new())));
+            }
+            events
+        }
         Key::XpireRiskAutoReact if prefs.xpire2.get(crate::layout::Xpire2Field::RiskAutoReact) => {
             pref(Pref::Xpire2(
                 crate::layout::Xpire2Field::RiskAutoReact,
@@ -2110,6 +2140,9 @@ mod tests {
         assert_eq!(modal("secret passphrase"), [Modal::SecretMessages]);
         assert_eq!(modal("status presets"), [Modal::CustomActivity]);
         assert_eq!(modal("watermark text"), [Modal::Watermark]);
+        assert!(modal("slowmode-held messages").contains(&Modal::SlowmodeQueue));
+        assert!(modal("polish wording picks").contains(&Modal::Polish));
+        assert!(modal("deleted messages kept").contains(&Modal::KeepDeleted));
         assert!(modal("local log").contains(&Modal::Observation));
         // The parent is found by its sub-options' words too.
         let labels: Vec<&str> = found("status presets").map(|entry| entry.label).collect();
@@ -2140,6 +2173,10 @@ mod tests {
         // The passphrase is the person's own: Reset leaves it.
         layout.prefs.xpire2.secret_passphrase = "hunter2".into();
         assert!(restore(Key::XpireSecretMessages, &layout, &state).is_empty());
+        // A mimic list behind an empty field still resets: the
+        // list is what counts, and clearing the field clears it.
+        layout.prefs.xpire2.mimic_users = vec!["sam smith".into()];
+        assert_eq!(restore(Key::XpireRiskMimic, &layout, &state).len(), 1);
     }
 
     #[test]

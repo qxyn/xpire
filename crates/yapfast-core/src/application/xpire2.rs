@@ -195,14 +195,30 @@ impl Default for Xpire2 {
     }
 }
 
+/// The quest automation's rest, as the window keeps it across a
+/// restart: no quest starts before `rest_until_ms` (wall clock),
+/// `capped` says that rest is the three-completions one, and
+/// `completions` counts completions in the six-hour window that
+/// started at `window_start_ms`. Toggling the switch resets none
+/// of it; the cap rest ending or the window passing does.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct QuestRestState {
+    pub rest_until_ms: u64,
+    pub capped: bool,
+    pub completions: usize,
+    pub window_start_ms: u64,
+}
+
 /// xpire settings as a command left them, for the window to write
 /// back to the preferences it owns: the switches, plus the two
-/// xpire toggles that live beside them there.
+/// xpire toggles that live beside them there. `quest_rest` rides
+/// along only when the automation's rest itself changed.
 #[derive(Clone, Debug, PartialEq)]
 pub struct XpireSettings {
     pub settings: Xpire2,
     pub keep_deleted: bool,
     pub fake_suite: bool,
+    pub quest_rest: Option<QuestRestState>,
 }
 
 impl Xpire2 {
@@ -595,12 +611,13 @@ pub fn mimic_matches(who: &str, sender: &str, author: &str) -> bool {
     !bare(who).is_empty() && bare(who) == bare(sender)
 }
 
-/// Mimic targets as typed in Settings: ids or exact names, comma or
-/// space separated, duplicates and blanks dropped. A name with a
-/// space in it is set with `/mimic add:` instead, which keeps it whole.
+/// Mimic targets as typed in Settings: ids or exact names, comma
+/// separated, duplicates and blanks dropped. Spaces never split, so
+/// a name with spaces in it stays one target between commas, and an
+/// older layout's single spaced name migrates as one target.
 pub fn parse_mimic_users(text: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
-    for part in text.split([',', ' ', '\t', '\n']) {
+    for part in text.split([',', '\n']) {
         let part = part.trim();
         if !part.is_empty() && !out.iter().any(|kept| kept == part) {
             out.push(part.to_owned());
@@ -741,29 +758,41 @@ pub fn polish_wording(body: &str, options: PolishOptions) -> String {
         return body.to_owned();
     }
     let mut out = String::with_capacity(trimmed.len() + 1);
+    // A sentence end (.!?) has been seen and only whitespace since:
+    // the next character, if it is a letter, starts a sentence. A
+    // digit or anything else there ends that, so "done. 3 cats"
+    // keeps its c, and a full stop after a single letter is an
+    // abbreviation ("e.g. cats"), not a sentence end.
     let mut sentence_start = false;
     let mut after_end = false;
+    let mut previous: Option<char> = None;
+    let mut before_previous: Option<char> = None;
     for (at, ch) in trimmed.chars().enumerate() {
         if at == 0 && options.capitalize_first && ch.is_alphabetic() {
             out.extend(ch.to_uppercase());
-            continue;
-        }
-        if sentence_start && ch.is_alphabetic() {
+        } else if sentence_start && ch.is_alphabetic() {
             out.extend(ch.to_uppercase());
             sentence_start = false;
             after_end = false;
-            continue;
-        }
-        out.push(ch);
-        if matches!(ch, '.' | '!' | '?' | '…') {
-            after_end = true;
-        } else if after_end && ch.is_whitespace() {
-            if options.capitalize_sentences {
-                sentence_start = true;
+        } else {
+            out.push(ch);
+            if matches!(ch, '.' | '!' | '?') {
+                let abbreviation = ch == '.'
+                    && previous.is_some_and(|letter| letter.is_alphabetic())
+                    && before_previous.is_none_or(|letter| !letter.is_alphabetic());
+                after_end = !abbreviation;
+                sentence_start = false;
+            } else if ch.is_whitespace() {
+                if after_end && options.capitalize_sentences {
+                    sentence_start = true;
+                }
+            } else {
+                after_end = false;
+                sentence_start = false;
             }
-        } else if !ch.is_whitespace() {
-            after_end = false;
         }
+        before_previous = previous;
+        previous = Some(ch);
     }
     if options.full_stop && !out.ends_with(['.', '!', '?', '…']) {
         out.push('.');
@@ -1170,6 +1199,14 @@ mod tests {
 
     #[test]
     fn xpire_easy_transforms() {
+        // Mimic targets split on commas only: a spaced name is one.
+        assert_eq!(parse_mimic_users("sam smith"), ["sam smith"]);
+        assert_eq!(
+            parse_mimic_users("sam smith, jo jones, 12345"),
+            ["sam smith", "jo jones", "12345"]
+        );
+        assert!(parse_mimic_users("").is_empty());
+        assert!(parse_mimic_users(" , ").is_empty());
         assert_eq!(auto_spoiler("hi"), "||hi||");
         assert_eq!(auto_spoiler("||hi||"), "||hi||");
         assert_eq!(remove_hidden_chars("a\u{200b}b\u{202e}c"), "abc");
@@ -1207,6 +1244,30 @@ mod tests {
         assert_eq!(
             polish_wording("it is 3.5 or so", only(false, false, true)),
             "it is 3.5 or so"
+        );
+        // A sentence starting with a digit keeps the word after it.
+        assert_eq!(
+            polish_wording("done. 3 cats", only(false, false, true)),
+            "done. 3 cats"
+        );
+        assert_eq!(
+            polish_wording("done! 3 cats. more here", only(false, false, true)),
+            "done! 3 cats. More here"
+        );
+        // A single-letter abbreviation is not a sentence end, but a
+        // real end after one still counts.
+        assert_eq!(
+            polish_wording("use e.g. cats, i.e. pets", only(false, false, true)),
+            "use e.g. cats, i.e. pets"
+        );
+        assert_eq!(
+            polish_wording("e.g. cats are done. more here", only(false, false, true)),
+            "e.g. cats are done. More here"
+        );
+        // No space after the end, no capital.
+        assert_eq!(
+            polish_wording("done.next one", only(false, false, true)),
+            "done.next one"
         );
         assert!(text_shortcuts("(shrug)").contains('ツ'));
         assert!(looks_personal("mail me at a@b.co"));
@@ -2165,9 +2226,21 @@ impl Application {
                 vec![]
             }
             Act::RemindMe(minutes) => {
-                self.state.xpire_reminder = Some(crate::clock::now_ms() + minutes * 60_000);
-                self.state.xpire_reminder_text.clear();
-                self.state.notice = Some(format!("Reminder set for {minutes} minutes from now."));
+                let due = minutes
+                    .checked_mul(60_000)
+                    .and_then(|span| crate::clock::now_ms().checked_add(span));
+                match due {
+                    Some(due) if minutes > 0 && minutes <= 10_080 => {
+                        self.state.xpire_reminder = Some(due);
+                        self.state.xpire_reminder_text.clear();
+                        self.state.notice =
+                            Some(format!("Reminder set for {minutes} minutes from now."));
+                    }
+                    _ => {
+                        self.state.notice =
+                            Some("A reminder is between 1 minute and a week.".into());
+                    }
+                }
                 vec![]
             }
             Act::CloneEmoji { name, id, animated } => match self.state.selected.clone() {
@@ -2377,11 +2450,15 @@ impl Application {
         self.state.xpire_drafts_written = now;
         if let Some(root) = self.state.xpire_data_dir.clone() {
             // A command draft is never kept: it may hold a passphrase.
+            // Neither is a command name still being typed.
             let kept: std::collections::HashMap<String, String> = self
                 .state
                 .drafts
                 .iter()
-                .filter(|(_, text)| !super::xpire_commands::is_command_draft(text))
+                .filter(|(_, text)| {
+                    !super::xpire_commands::is_command_draft(text)
+                        && !super::xpire_commands::is_command_prefix(text)
+                })
                 .map(|(room, text)| (room.clone(), text.clone()))
                 .collect();
             write_drafts(&root.join("xpire-drafts.json"), &kept);

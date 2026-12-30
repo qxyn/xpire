@@ -165,10 +165,39 @@ impl Application {
         {
             return vec![];
         }
+        // What the backend was last told of this room's draft: an
+        // ordinary text went out as typing and a saved draft, a
+        // command or its prefix never did.
+        let told = self.state.drafts.get(&id).is_some_and(|draft| {
+            !draft.trim().is_empty()
+                && !super::xpire_commands::is_command_draft(draft)
+                && !super::xpire_commands::is_command_prefix(draft)
+        });
         self.state.drafts.insert(id.clone(), body.clone());
         // A command draft is local only: no typing, no SaveDraft, no
         // draft file, no plugin sees it. It may hold a passphrase.
-        if super::xpire_commands::is_command_draft(&body) {
+        // The same goes for a name still being typed (`/secre` on
+        // its way to `/secret`). Becoming either clears whatever
+        // typing and saved draft the text before it left behind.
+        if super::xpire_commands::is_command_draft(&body)
+            || super::xpire_commands::is_command_prefix(&body)
+        {
+            if told {
+                self.xpire2_persist_drafts();
+            }
+            if told && !self.state.preview {
+                return vec![
+                    Effect::Backend(Command::Typing {
+                        room: id.clone(),
+                        typing: false,
+                        force: false,
+                    }),
+                    Effect::Backend(Command::SaveDraft {
+                        room: id,
+                        body: String::new(),
+                    }),
+                ];
+            }
             return vec![];
         }
         self.xpire2_persist_drafts();

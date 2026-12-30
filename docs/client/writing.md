@@ -116,8 +116,12 @@ same way and run locally: a defined name (`/mimic`, `/secret`,
 `/help`, …) or anything under `/x` is intercepted at the top of
 sending, before the room has to be postable, and is never sent,
 never shows typing and is never kept as a draft; the notice strip
-answers. An unknown bare `/foo` is left to apps' and plugins'
-commands, and an unknown `/x foo` is an error notice, never posted.
+answers. A name still being typed (`/secre` on its way to
+`/secret`) is kept local the same way, and becoming a command
+clears whatever typing and saved draft the text before it left
+behind, as running one does. An unknown bare `/foo` is left to
+apps' and plugins' commands, and an unknown `/x foo` is an error
+notice, never posted.
 A bare command only reports; switches take an explicit value
 (`/mimic toggle:on`), and only `/risk on|off` touches the
 account-risk master. What a command changes in the core comes back
