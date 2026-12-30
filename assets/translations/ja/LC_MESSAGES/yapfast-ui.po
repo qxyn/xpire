@@ -425,10 +425,6 @@ msgstr "チャンネルまたはサーバーを変更したときにテーマが
 msgid "A user id or exact author name."
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/pages/xpire.rs
-msgid "A user id or exact author name. Their new messages in the open room are sent as yours. Account risk."
-msgstr ""
-
 #: crates/yapfast-iced/src/settings/mod.rs crates/yapfast-iced/src/settings/pages/connected_apps.rs
 msgid "About"
 msgstr "このアプリについて"
@@ -5671,8 +5667,12 @@ msgstr "マイク音量"
 msgid "Mimic"
 msgstr ""
 
-#: crates/yapfast-iced/src/settings/catalog.rs crates/yapfast-iced/src/settings/pages/xpire.rs
+#: crates/yapfast-iced/src/settings/catalog.rs
 msgid "Mimic user"
+msgstr ""
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "Mimic users"
 msgstr ""
 
 #: crates/yapfast-iced/src/server_settings/mod.rs
@@ -10575,6 +10575,10 @@ msgstr ""
 #: crates/yapfast-iced/src/server_settings/people.rs
 msgid "User can't talk in server until they change their member name"
 msgstr "メンバー名を変更するまでサーバー内でトークできません"
+
+#: crates/yapfast-iced/src/settings/pages/xpire.rs
+msgid "User ids or exact author names, comma or space separated. Their new messages in the open room are sent as yours. Account risk."
+msgstr ""
 
 #: crates/yapfast-iced/src/status.rs
 msgid "User Settings"
