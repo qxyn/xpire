@@ -23,7 +23,7 @@ use super::{
     Event, Section,
     appearance::{Cosmetic, Event as Look},
     desktop_icons::Event as DesktopIcon,
-    pages::Pref,
+    pages::{Pref, xpire::Modal},
     theme_marketplace::Tab,
     voice::Event as Voice,
 };
@@ -74,6 +74,7 @@ pub enum Card {
     XpireVoice,
     XpireLogs,
     XpireQol,
+    XpireRisk,
 }
 
 impl Card {
@@ -122,6 +123,7 @@ impl Card {
             Card::XpireVoice => later("Voice"),
             Card::XpireLogs => later("Logs"),
             Card::XpireQol => later("QoL"),
+            Card::XpireRisk => later("Account risk"),
         }
     }
 
@@ -155,7 +157,7 @@ impl Card {
             Card::XpireServerMedia => Section::XpireServerMedia,
             Card::XpireVoice => Section::XpireVoice,
             Card::XpireLogs => Section::XpireLogs,
-            Card::XpireQol => Section::XpireQol,
+            Card::XpireQol | Card::XpireRisk => Section::XpireQol,
         }
     }
 
@@ -533,7 +535,7 @@ catalog! {
     XpireFakeSuite in XpireGhost: later("Fake suite"),
         later("Fake messages, edits and typing."),
         later("Fake rows stay on this device and go when xpire closes. Fake typing shows for others. Right-click a message for the fake rows."),
-        "fake edit typing system message";
+        "fake edit typing system message clear every fake";
     XpireArchive in XpireLogs: later("Archive messages xpire sees"),
         later("Seen messages are kept in a local archive on this device."),
         later("Only messages in conversations you open. Capped, clearable, never sent anywhere."),
@@ -544,7 +546,7 @@ catalog! {
         "profile history log";
     XpireFriendLog in XpireLogs: later("Friend and server log"),
         later("Friend and server joins and leaves are logged on this device."),
-        later("Local only, capped, and clearable from this page."),
+        later("Local only, capped, and clearable from the observation log's settings."),
         "friend log server log";
     XpireVoiceLog in XpireLogs: later("Voice log"),
         later("Who joins and leaves voice with you is logged on this device."),
@@ -564,12 +566,12 @@ catalog! {
         "cap limit storage";
     XpireCustomActivity in XpireRpc: later("Custom rich presence"),
         later("Show a custom rich presence on your profile."),
-        later("Others see it, like a game. Fill in what you want shown below."),
-        "custom activity rpc presence playing";
+        later("Others see it, like a game. Fill in what you want shown in its settings."),
+        "custom activity rpc presence playing activity type name details state application id stream link image button party timestamps status presets busy away focus";
     XpireCustomIdle in XpireRpc: later("Custom idle time"),
         later("Show idle after this long without input."),
         later("0 never shows idle from inactivity."),
-        "idle afk away";
+        "idle afk away idle after minutes never";
     XpireDeviceIndicators in XpireRpc: later("Device indicators"),
         later("Friends show which clients they are signed in on."),
         later("Desktop, mobile, web, console or VR, as Discord reports."),
@@ -583,41 +585,41 @@ catalog! {
         later("Per conversation. Cleared when sent or emptied."),
         "drafts persist save";
     XpireScheduled in XpireComposer: later("Scheduled messages"),
-        later("Schedule the open room's draft from below."),
+        later("Schedule the open room's draft from its settings."),
         later("Kept on this device across restarts. Sends when xpire is running."),
-        "scheduled messages later";
+        "scheduled messages later schedule draft minutes hour cancel queued";
     XpireUndoSend in XpireComposer: later("Undo send"),
-        later("Sends wait five seconds. Undo from this page."),
+        later("Sends wait five seconds. Undo from its settings."),
         later("The draft comes back if you undo."),
-        "undo send delay";
+        "undo send delay undo held";
     XpireSlowmodeQueue in XpireComposer: later("Slowmode queue"),
         later("A message slowmode holds queues instead of staying a draft."),
         later("It sends when the wait ends."),
-        "slowmode queue";
+        "slowmode queue held cancel queued";
     XpireHiddenThings in XpireServerMedia: later("Show hidden things"),
         later("Extra read-only details: permissions and locked channels."),
         later("Hidden channels use Discord settings' own switch too."),
-        "hidden things permissions viewer";
+        "hidden things permissions viewer your permissions";
     XpireEmbedFixes in XpireServerMedia: later("Fix Spotify and YouTube links"),
         later("Links you send get the form Discord unfurls reliably."),
         later("Changes the text others see. Code-quoted links go as written."),
         "spotify youtube embed fix links";
     XpireGifCollections in XpireServerMedia: later("GIF collections"),
         later("Snapshot favourite GIFs into a named collection on this device."),
-        later("Discord favourites are never rewritten. Collections stay on this device; copy their links or clear them below."),
-        "gif collections folders favourites";
+        later("Discord favourites are never rewritten. Collections stay on this device; copy their links or clear them in its settings."),
+        "gif collections folders favourites snapshot copy links clear collection";
     XpireStickyVoice in XpireVoice: later("Sticky voice"),
         later("Remember the last voice channel and offer rejoin."),
-        later("Rejoin from this page. xpire never fights a move or disconnect."),
-        "sticky voice rejoin";
+        later("Rejoin from its settings. xpire never fights a move or disconnect."),
+        "sticky voice rejoin last voice channel";
     XpireJoinMuted in XpireVoice: later("Join voice muted"),
         later("Voice joins start muted."),
         later("The same switch as voice settings, kept in step."),
         "join muted voice";
     XpireVoiceStats in XpireVoice: later("Voice stats"),
-        later("Session voice time and connection stats on this page."),
+        later("Session voice time and connection stats in its settings."),
         later("Ping and loss live in the call details, as upstream."),
-        "voice stats ping";
+        "voice stats ping voice time minutes session";
     XpireCharCounter in XpireComposer: later("Character counter"),
         later("The composer counts characters against the limit."),
         later("Shown under the composer while you write."),
@@ -641,8 +643,18 @@ catalog! {
         later("Zero-width and direction-control characters come out of sent messages."),
         "", "hidden characters zero width bidi";
     XpirePolish in XpireComposer: later("Polish wording"),
-        later("Sent messages start capitalised and end with a full stop."),
-        "", "polish capitalise punctuation";
+        later("Sent messages are tidied as you pick in its settings."),
+        later("Capitalize the first letter, end with a full stop, capitalize after a sentence ends: pick any of them."),
+        "polish capitalise capitalize punctuation full stop period sentence";
+    XpirePolishCapitalizeFirst in XpireComposer: later("Capitalize first letter"),
+        later("The first letter of a sent message is capitalized."),
+        "", "polish capitalize capitalise first letter";
+    XpirePolishFullStop in XpireComposer: later("End with a full stop"),
+        later("A sent message ends with a full stop, unless it already ends a sentence."),
+        "", "polish full stop period punctuation end";
+    XpirePolishCapitalizeSentences in XpireComposer: later("Capitalize after sentence end"),
+        later("The letter after a full stop, question or exclamation mark is capitalized."),
+        "", "polish capitalize capitalise sentence sentences";
     XpireComposerTools in XpireComposer: later("Composer tools"),
         later("=2+3, /roll 2d6, /b64e, /b64d, /ts and /convert 5 km mi."),
         "", "calculator dice roll base64 timestamp convert";
@@ -677,8 +689,8 @@ catalog! {
         later("Spoiler covers start revealed."),
         "", "reveal spoilers show";
     XpireHideWords in XpireServerMedia: later("Hide words"),
-        later("Messages containing your words below are hidden."),
-        "", "hide words filter block";
+        later("Messages containing your words in its settings are hidden."),
+        "", "hide words filter block hidden words list";
     XpirePastelNames in XpireServerMedia: later("Pastel name colors"),
         later("Names draw in soft pastel shades."),
         "", "pastel name colors";
@@ -689,8 +701,9 @@ catalog! {
         later("Images over the size cap shrink before upload when they can. On this device."),
         "", "compress shrink image upload";
     XpireWatermarkUploads in XpireComposer: later("Watermark sent pictures"),
-        later("Your watermark text is stamped on images you send. A picture that cannot be marked is not sent. On this device."),
-        "", "watermark stamp image";
+        later("Your watermark text is stamped on images you send."),
+        later("A picture that cannot be marked is not sent. On this device."),
+        "watermark stamp image watermark text";
     XpireMakeGif in XpireComposer: later("Make GIFs from images"),
         later("Staged images are re-encoded as GIFs before upload when they can be."),
         "", "gif make convert image";
@@ -699,72 +712,76 @@ catalog! {
         "", "exif metadata strip photo location";
     XpireZipPreview in XpireServerMedia: later("Preview zip files"),
         later("Zip attachments list their contents without unpacking."),
-        "", "zip preview contents archive";
+        "", "zip preview contents archive preview staged";
     XpireTranslateMessages in XpireServerMedia: later("Translate messages"),
-        later("Message text goes to your translation service below. It sees the text and your address."),
-        "", "translate language libretranslate";
+        later("Message text goes to your translation service in its settings. It sees the text and your address."),
+        "", "translate language libretranslate translation service address endpoint draft";
     XpireReviewdb in XpireServerMedia: later("ReviewDB reviews"),
         later("Profile ids go to manti.vendicated.dev. It sees your address and whose reviews you read."),
-        "", "reviewdb reviews profile";
+        "", "reviewdb reviews profile read reviews last sender";
     XpireDearrow in XpireServerMedia: later("DeArrow titles"),
         later("YouTube video ids go to sponsor.ajay.app for calmer titles. It sees your address and the video id."),
-        "", "dearrow youtube title clickbait";
+        "", "dearrow youtube title clickbait draft link";
     XpirePingForward in XpireQol: later("Forward pings"),
-        later("Mentions post to your ntfy or webhook address below. It sees the ping text."),
-        "", "ping forward ntfy webhook mention";
+        later("Mentions post to your ntfy or webhook address in its settings. It sees the ping text."),
+        "", "ping forward ntfy webhook mention address test";
     XpireBigUpload in XpireComposer: later("Big-file upload host"),
-        later("Upload a staged file to your upload address below and put the returned link in your draft. Anonymous names, metadata strip and watermark apply as they do to a send."),
-        "", "big file upload host";
+        later("Upload a staged file to your upload address and put the link in your draft."),
+        later("Anonymous names, metadata strip and watermark apply as they do to a send."),
+        "big file upload host upload address endpoint staged link";
     XpireCallRecorder in XpireVoice: later("Call recorder"),
         later("Record what you hear in calls to a local WAV file. Tell the call first."),
         later("Your microphone is not recorded. A bar at the top of the window shows the whole time, and leaving the call stops it."),
-        "call recorder record voice";
+        "call recorder record voice start stop recording now";
     XpireHistoryExport in XpireLogs: later("Channel history export"),
         later("Export loaded and archived messages, capped, to a local file."),
-        "", "history export download archive bulk";
+        "", "history export download archive bulk export channel history";
     XpireSecretMessages in XpireGhost: later("Secret messages"),
-        later("Messages encrypt with your passphrase below."),
+        later("Messages encrypt with your passphrase in its settings."),
         later("The passphrase is stored on this device in plain text; anyone with the data folder can read it."),
         "secret encrypt passphrase private";
-    XpireRiskMaster in XpireQol: later("Account-risk features"),
-        later("Master switch for the account-risk switches below. These can get the account flagged or banned."),
+    XpireRiskMaster in XpireRisk: later("Account-risk features"),
+        later("Master switch for the account-risk switches under it. These can get the account flagged or banned."),
         "", "account risk automation warning";
-    XpireRiskMimic in XpireQol: later("Mimic"),
-        later("Copy another user's new messages as your own in the open room, with their pings defused. Account risk. Set who below: a user id or exact name."),
-        "", "mimic copy user";
-    XpireRiskAutoReact in XpireQol: later("Auto react"),
+    XpireRiskMimic in XpireRisk: later("Mimic"),
+        later("Copy another user's new messages as your own in the open room. Account risk."),
+        later("Their pings are defused. Set who in its settings: a user id or exact name."),
+        "mimic copy user mimic user target";
+    XpireRiskAutoReact in XpireRisk: later("Auto react"),
         later("React to new messages from others in the open room. Account risk."),
         "", "auto react reaction";
-    XpireRiskPlatformSpoof in XpireQol: later("Platform spoof"),
+    XpireRiskPlatformSpoof in XpireRisk: later("Platform spoof"),
         later("Show as Android on Discord. Applies on next reconnect. Account risk."),
         "", "platform device spoof";
-    XpireRiskBulkDelete in XpireQol: later("Bulk delete own messages"),
+    XpireRiskBulkDelete in XpireRisk: later("Bulk delete own messages"),
         later("Delete your loaded messages in a room, slowly, cancellable. Account risk."),
-        "", "bulk delete own messages purge";
-    XpireRiskFastDelete in XpireQol: later("Fast delete channels"),
+        "", "bulk delete own messages purge loaded cancel";
+    XpireRiskFastDelete in XpireRisk: later("Fast delete channels"),
         later("Delete channels you manage with no confirmation. Account risk."),
         "", "fast delete channels";
-    XpireRiskFollowVoice in XpireQol: later("Follow voice user"),
-        later("Move with a user between voice channels you can join. Leaving by hand is not undone. Account risk. Set their user id below."),
-        "", "follow voice user";
-    XpireRiskGhostMessages in XpireQol: later("Ghost messages"),
-        later("Messages you send delete themselves about ten seconds after they appear, files and GIFs included. Account risk."),
-        "", "ghost messages self delete";
-    XpireRiskTypingSpoofer in XpireQol: later("Typing spoofer"),
+    XpireRiskFollowVoice in XpireRisk: later("Follow voice user"),
+        later("Move with a user between voice channels you can join. Account risk."),
+        later("Leaving by hand is not undone. Set their user id in its settings."),
+        "follow voice user follow voice user id target";
+    XpireRiskGhostMessages in XpireRisk: later("Ghost messages"),
+        later("Messages you send delete themselves about ten seconds after they appear. Account risk."),
+        later("Files and GIFs included."),
+        "ghost messages self delete";
+    XpireRiskTypingSpoofer in XpireRisk: later("Typing spoofer"),
         later("Show typing in the open room when you are not. Account risk."),
         "", "typing spoofer fake";
-    XpireRiskNoPtt in XpireQol: later("No push-to-talk override"),
+    XpireRiskNoPtt in XpireRisk: later("No push-to-talk override"),
         later("Voice activity even in push-to-talk mode. Account risk."),
         later("A server push-to-talk requirement is ignored locally."),
         "push to talk override";
-    XpireRiskQuestAuto in XpireQol: later("Auto quests"),
+    XpireRiskQuestAuto in XpireRisk: later("Auto quests"),
         later("Accept and run Discord quests one at a time. Account risk."),
         later("Video, play and activity quests run one at a time in real time, enrolled quests first, with a rest between quests and a longer rest after three completions. Achievement quests are not run, and rewards are never claimed for you: claim them in Discord."),
-        "quests auto complete rewards orbs";
-    XpireRiskBadgeAuto in XpireQol: later("Complete badges"),
+        "quests auto complete rewards orbs quest automation status";
+    XpireRiskBadgeAuto in XpireRisk: later("Complete badges"),
         later("Rotate detectable games as if playing them. Account risk."),
         later("For the play-time and game-variety profile badges. One game at a time, reported live as it shows; no past play time is ever reported. The games list downloads from cdn.discordapp.com, and no account token is sent with that download."),
-        "badges profile games play time variety";
+        "badges profile games play time variety badge automation status";
 }
 
 impl Key {
@@ -862,6 +879,9 @@ pub struct Place {
     pub linked: bool,
     /// The tab of Themes it's on.
     pub tab: Option<Tab>,
+    /// The xpire feature dialog it opens, for a sub-option that lives in
+    /// one.
+    pub modal: Option<Modal>,
 }
 
 const fn place(
@@ -877,6 +897,26 @@ const fn place(
         words,
         linked: false,
         tab: None,
+        modal: None,
+    }
+}
+
+/// A sub-option inside an xpire feature's dialog: the search finds it and
+/// opens its page with that dialog open.
+const fn xpire_place(
+    label: &'static str,
+    hint: &'static str,
+    words: &'static str,
+    modal: Modal,
+) -> Place {
+    Place {
+        section: modal.section(),
+        label,
+        hint,
+        words,
+        linked: false,
+        tab: None,
+        modal: Some(modal),
     }
 }
 
@@ -980,6 +1020,307 @@ pub const PLACES: &[Place] = &[
         ),
         Tab::Create,
     ),
+    // xpire's sub-options and tools, each opening its feature's dialog.
+    xpire_place(
+        later("Fake typing here"),
+        later("Others see you typing, even with silent typing on."),
+        "fake typing",
+        Modal::FakeSuite,
+    ),
+    xpire_place(
+        later("Clear every fake"),
+        later("Only on this device."),
+        "clear fake",
+        Modal::FakeSuite,
+    ),
+    xpire_place(
+        later("Secret passphrase"),
+        later("Used to encrypt and decrypt secret messages."),
+        "secret passphrase encrypt",
+        Modal::SecretMessages,
+    ),
+    xpire_place(
+        later("Status presets"),
+        later("Fill the rich presence state line."),
+        "status presets busy away focus offline",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Activity type"),
+        later("Playing, streaming, listening, watching, custom or competing."),
+        "activity type playing streaming listening watching competing",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Rich presence pictures"),
+        later("The large and small images on your custom rich presence."),
+        "large image small image picture asset",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Rich presence buttons"),
+        later("Up to two labelled links on your custom rich presence."),
+        "button label link",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Rich presence party"),
+        later("The party id and size on your custom rich presence."),
+        "party id size",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Rich presence timestamps"),
+        later("Elapsed, remaining or custom times on your custom rich presence."),
+        "timestamps elapsed remaining start end time",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Application id"),
+        later("Numbers only. Needed for pictures, and names the app others see."),
+        "application id app",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Stream link"),
+        later("Twitch or YouTube, for streaming."),
+        "stream link twitch youtube",
+        Modal::CustomActivity,
+    ),
+    xpire_place(
+        later("Idle after"),
+        later("How long without input before you show idle."),
+        "idle after minutes never",
+        Modal::CustomIdle,
+    ),
+    xpire_place(
+        later("Schedule draft"),
+        later("The open room's draft, sent then if xpire is running."),
+        "schedule draft minutes hour",
+        Modal::Scheduled,
+    ),
+    xpire_place(
+        later("Queued messages"),
+        later("Scheduled and slowmode-held messages, and cancelling them."),
+        "queued scheduled slowmode held cancel list",
+        Modal::Scheduled,
+    ),
+    xpire_place(
+        later("Undo held send"),
+        later("Take back a send undo-send is holding."),
+        "undo held send",
+        Modal::UndoSend,
+    ),
+    xpire_place(
+        later("Watermark text"),
+        later("Stamped on pictures you send when watermarking is on."),
+        "watermark text stamp",
+        Modal::Watermark,
+    ),
+    xpire_place(
+        later("Upload address"),
+        later("Your big-file upload endpoint, https."),
+        "upload address endpoint host",
+        Modal::BigUpload,
+    ),
+    xpire_place(
+        later("Upload staged file to host"),
+        later("The open room's first staged file goes to your upload address."),
+        "upload staged file host link",
+        Modal::BigUpload,
+    ),
+    xpire_place(
+        later("Your permissions here"),
+        later("Your permissions in the open server channel."),
+        "permissions here server",
+        Modal::HiddenThings,
+    ),
+    place(
+        Section::XpireServerMedia,
+        later("Export server emoji"),
+        later("Names and picture links, to a text file in the data folder."),
+        "export server emoji",
+    ),
+    place(
+        Section::XpireServerMedia,
+        later("Export loaded messages"),
+        later("The open conversation's loaded messages, to a text file."),
+        "export loaded messages",
+    ),
+    xpire_place(
+        later("Favourite GIFs snapshot"),
+        later("Snapshot your favourite GIFs into a collection on this device."),
+        "snapshot favourites gif collection",
+        Modal::GifCollections,
+    ),
+    xpire_place(
+        later("Copy collection links"),
+        later("Every GIF collection link, one per line, to the clipboard."),
+        "copy gif collection links clipboard",
+        Modal::GifCollections,
+    ),
+    xpire_place(
+        later("Clear collection"),
+        later("Forget every GIF collection on this device."),
+        "clear gif collection forget",
+        Modal::GifCollections,
+    ),
+    xpire_place(
+        later("Hidden words"),
+        later("Comma separated. Matching messages are hidden."),
+        "hidden words list filter",
+        Modal::HideWords,
+    ),
+    xpire_place(
+        later("Preview staged zip"),
+        later("Lists a staged zip file's contents without unpacking."),
+        "preview staged zip contents",
+        Modal::ZipPreview,
+    ),
+    xpire_place(
+        later("Translation service address"),
+        later("A LibreTranslate-compatible endpoint, https."),
+        "translation service address endpoint libretranslate",
+        Modal::Translate,
+    ),
+    xpire_place(
+        later("Translate draft"),
+        later("Sends the draft to your translation service."),
+        "translate draft",
+        Modal::Translate,
+    ),
+    xpire_place(
+        later("Read reviews for last sender"),
+        later("ReviewDB reviews for whoever sent the newest loaded message."),
+        "read reviews last sender reviewdb",
+        Modal::Reviewdb,
+    ),
+    xpire_place(
+        later("DeArrow title for draft link"),
+        later("Put a YouTube link in the draft, then ask."),
+        "dearrow title draft link youtube",
+        Modal::Dearrow,
+    ),
+    xpire_place(
+        later("Rejoin last voice channel"),
+        later("The last voice room joined this session."),
+        "rejoin last voice channel",
+        Modal::StickyVoice,
+    ),
+    xpire_place(
+        later("Voice time"),
+        later("How long you have been in voice this session."),
+        "voice time minutes session",
+        Modal::VoiceStats,
+    ),
+    xpire_place(
+        later("Start or stop recording"),
+        later("Records what you hear in a Discord call, not your microphone."),
+        "start stop recording call recorder",
+        Modal::CallRecorder,
+    ),
+    xpire_place(
+        later("Observation log"),
+        later("What xpire logs on this device, and clearing or exporting it."),
+        "observation log archive profile friend voice audit alert removed",
+        Modal::Observation,
+    ),
+    xpire_place(
+        later("Local log"),
+        later("Newest first. Only on this device, never sent anywhere."),
+        "local log entries",
+        Modal::Observation,
+    ),
+    xpire_place(
+        later("Export log and archive"),
+        later("Writes a text file in xpire's data folder."),
+        "export log archive",
+        Modal::Observation,
+    ),
+    xpire_place(
+        later("Clear log and archive"),
+        later("Forgets everything the observation store kept."),
+        "clear log archive forget",
+        Modal::Observation,
+    ),
+    xpire_place(
+        later("Export channel history"),
+        later("Loaded plus archived messages, capped, to a local file."),
+        "export channel history",
+        Modal::HistoryExport,
+    ),
+    xpire_place(
+        later("Notes"),
+        later("One global note, kept on this device."),
+        "notes note",
+        Modal::Notes,
+    ),
+    place(
+        Section::XpireQol,
+        later("Export friends"),
+        later("Names and ids, to a text file in the data folder."),
+        "export friends",
+    ),
+    place(
+        Section::XpireQol,
+        later("Diagnostics"),
+        later("Which build this is, and what xpire is holding."),
+        "diagnostics version log lines scheduled",
+    ),
+    xpire_place(
+        later("Reminders"),
+        later("A notice here when the time passes. Local only."),
+        "remind reminders minutes notice",
+        Modal::Reminders,
+    ),
+    xpire_place(
+        later("Ping forward address"),
+        later("Your ntfy topic or webhook address, https."),
+        "ping forward address ntfy webhook",
+        Modal::ForwardPings,
+    ),
+    xpire_place(
+        later("Test ping forwarding"),
+        later("Posts a test ping to your address."),
+        "test ping forwarding",
+        Modal::ForwardPings,
+    ),
+    xpire_place(
+        later("Mimic user"),
+        later("A user id or exact author name."),
+        "mimic user target",
+        Modal::Mimic,
+    ),
+    xpire_place(
+        later("Follow voice user id"),
+        later("xpire joins the voice channel this user is in. Account risk."),
+        "follow voice user id target",
+        Modal::FollowVoice,
+    ),
+    xpire_place(
+        later("Bulk delete my loaded messages"),
+        later("Slow, one at a time, cancellable. Account risk."),
+        "bulk delete loaded messages",
+        Modal::BulkDelete,
+    ),
+    xpire_place(
+        later("Cancel bulk delete"),
+        later("Stops the queue where it is."),
+        "cancel bulk delete stop",
+        Modal::BulkDelete,
+    ),
+    xpire_place(
+        later("Quest automation"),
+        later("What auto quests is doing."),
+        "quest automation status",
+        Modal::AutoQuests,
+    ),
+    xpire_place(
+        later("Badge automation"),
+        later("What complete badges is doing."),
+        "badge automation status",
+        Modal::CompleteBadges,
+    ),
 ];
 
 /// The places a search for `query` finds, each with its place in
@@ -1023,6 +1364,20 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
     let back_off = |value: bool, make: fn(bool) -> Pref| {
         if value { pref(make(false)) } else { Vec::new() }
     };
+    // An xpire switch and the text field in its dialog, back to off and
+    // empty. Notes, the GIF collections and the secret passphrase are the
+    // person's own, so no Reset touches those.
+    let xpire_text =
+        |on: bool, field: crate::layout::Xpire2Field, which: &'static str, text: &str| {
+            let mut events = Vec::new();
+            if on {
+                events.push(Event::Pref(Pref::Xpire2(field, false)));
+            }
+            if !text.is_empty() {
+                events.push(Event::Pref(Pref::XpireText(which, String::new())));
+            }
+            events
+        };
     let cosmetics = prefs.cosmetics();
     let stock = yapfast_core::application::Cosmetics::default();
     let cosmetic = |now: bool, stock: bool, which: Cosmetic| {
@@ -1147,16 +1502,67 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireCustomActivity
-            if prefs.xpire2.get(crate::layout::Xpire2Field::CustomActivity) =>
-        {
-            pref(Pref::Xpire2(
-                crate::layout::Xpire2Field::CustomActivity,
-                false,
-            ))
+        Key::XpireCustomActivity => {
+            // The switch and the whole form in its dialog.
+            let mut events = Vec::new();
+            if prefs.xpire2.get(crate::layout::Xpire2Field::CustomActivity) {
+                events.push(Event::Pref(Pref::Xpire2(
+                    crate::layout::Xpire2Field::CustomActivity,
+                    false,
+                )));
+            }
+            if prefs.xpire2.rpc.kind != 0 {
+                events.push(Event::Pref(Pref::XpireRpcKind(0)));
+            }
+            if prefs.xpire2.rpc.timestamp_mode != 0 {
+                events.push(Event::Pref(Pref::XpireRpcTimestamps(0)));
+            }
+            for field in [
+                yapfast_core::chat::RpcField::ApplicationId,
+                yapfast_core::chat::RpcField::Name,
+                yapfast_core::chat::RpcField::Details,
+                yapfast_core::chat::RpcField::State,
+                yapfast_core::chat::RpcField::StreamUrl,
+                yapfast_core::chat::RpcField::LargeImage,
+                yapfast_core::chat::RpcField::LargeText,
+                yapfast_core::chat::RpcField::SmallImage,
+                yapfast_core::chat::RpcField::SmallText,
+                yapfast_core::chat::RpcField::Button1Label,
+                yapfast_core::chat::RpcField::Button1Url,
+                yapfast_core::chat::RpcField::Button2Label,
+                yapfast_core::chat::RpcField::Button2Url,
+                yapfast_core::chat::RpcField::PartyId,
+                yapfast_core::chat::RpcField::PartyCurrent,
+                yapfast_core::chat::RpcField::PartyMax,
+                yapfast_core::chat::RpcField::StartUnix,
+                yapfast_core::chat::RpcField::EndUnix,
+                yapfast_core::chat::RpcField::DurationMinutes,
+                yapfast_core::chat::RpcField::StartMinutesAgo,
+            ] {
+                if !prefs.xpire2.rpc.get(field).is_empty() {
+                    events.push(Event::Pref(Pref::XpireRpcText(field, String::new())));
+                }
+            }
+            if !prefs.xpire2.custom_activity_text.is_empty() {
+                events.push(Event::Pref(Pref::XpireText(
+                    "custom_activity_text",
+                    String::new(),
+                )));
+            }
+            events
         }
-        Key::XpireCustomIdle if prefs.xpire2.get(crate::layout::Xpire2Field::CustomIdle) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::CustomIdle, false))
+        Key::XpireCustomIdle => {
+            let mut events = Vec::new();
+            if prefs.xpire2.get(crate::layout::Xpire2Field::CustomIdle) {
+                events.push(Event::Pref(Pref::Xpire2(
+                    crate::layout::Xpire2Field::CustomIdle,
+                    false,
+                )));
+            }
+            if prefs.xpire2.custom_idle_minutes != 5 {
+                events.push(Event::Pref(Pref::Xpire2IdleMinutes(5)));
+            }
+            events
         }
         Key::XpireDeviceIndicators
             if prefs
@@ -1246,6 +1652,16 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpirePolish if prefs.xpire2.get(crate::layout::Xpire2Field::PolishWording) => pref(
             Pref::Xpire2(crate::layout::Xpire2Field::PolishWording, false),
         ),
+        Key::XpirePolishCapitalizeFirst if !prefs.xpire2.polish_capitalize_first => pref(
+            Pref::Xpire2(crate::layout::Xpire2Field::PolishCapitalizeFirst, true),
+        ),
+        Key::XpirePolishFullStop if !prefs.xpire2.polish_full_stop => pref(Pref::Xpire2(
+            crate::layout::Xpire2Field::PolishFullStop,
+            true,
+        )),
+        Key::XpirePolishCapitalizeSentences if prefs.xpire2.polish_capitalize_sentences => pref(
+            Pref::Xpire2(crate::layout::Xpire2Field::PolishCapitalizeSentences, false),
+        ),
         Key::XpireComposerTools if prefs.xpire2.get(crate::layout::Xpire2Field::ComposerTools) => {
             pref(Pref::Xpire2(
                 crate::layout::Xpire2Field::ComposerTools,
@@ -1325,9 +1741,12 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireHideWords if prefs.xpire2.get(crate::layout::Xpire2Field::HideWordsOn) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::HideWordsOn, false))
-        }
+        Key::XpireHideWords => xpire_text(
+            prefs.xpire2.hide_words_on,
+            crate::layout::Xpire2Field::HideWordsOn,
+            "hide_words",
+            &prefs.xpire2.hide_words,
+        ),
         Key::XpirePastelNames if prefs.xpire2.get(crate::layout::Xpire2Field::PastelNames) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::PastelNames, false))
         }
@@ -1351,16 +1770,12 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireWatermarkUploads
-            if prefs
-                .xpire2
-                .get(crate::layout::Xpire2Field::WatermarkUploads) =>
-        {
-            pref(Pref::Xpire2(
-                crate::layout::Xpire2Field::WatermarkUploads,
-                false,
-            ))
-        }
+        Key::XpireWatermarkUploads => xpire_text(
+            prefs.xpire2.watermark_uploads,
+            crate::layout::Xpire2Field::WatermarkUploads,
+            "watermark_text",
+            &prefs.xpire2.watermark_text,
+        ),
         Key::XpireMakeGif if prefs.xpire2.get(crate::layout::Xpire2Field::MakeGif) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::MakeGif, false))
         }
@@ -1370,28 +1785,30 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireZipPreview if prefs.xpire2.get(crate::layout::Xpire2Field::ZipPreview) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::ZipPreview, false))
         }
-        Key::XpireTranslateMessages
-            if prefs
-                .xpire2
-                .get(crate::layout::Xpire2Field::TranslateMessages) =>
-        {
-            pref(Pref::Xpire2(
-                crate::layout::Xpire2Field::TranslateMessages,
-                false,
-            ))
-        }
+        Key::XpireTranslateMessages => xpire_text(
+            prefs.xpire2.translate_messages,
+            crate::layout::Xpire2Field::TranslateMessages,
+            "translate_url",
+            &prefs.xpire2.translate_url,
+        ),
         Key::XpireReviewdb if prefs.xpire2.get(crate::layout::Xpire2Field::Reviewdb) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::Reviewdb, false))
         }
         Key::XpireDearrow if prefs.xpire2.get(crate::layout::Xpire2Field::Dearrow) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::Dearrow, false))
         }
-        Key::XpirePingForward if prefs.xpire2.get(crate::layout::Xpire2Field::PingForward) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::PingForward, false))
-        }
-        Key::XpireBigUpload if prefs.xpire2.get(crate::layout::Xpire2Field::BigUpload) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::BigUpload, false))
-        }
+        Key::XpirePingForward => xpire_text(
+            prefs.xpire2.ping_forward,
+            crate::layout::Xpire2Field::PingForward,
+            "ping_url",
+            &prefs.xpire2.ping_url,
+        ),
+        Key::XpireBigUpload => xpire_text(
+            prefs.xpire2.big_upload,
+            crate::layout::Xpire2Field::BigUpload,
+            "upload_url",
+            &prefs.xpire2.upload_url,
+        ),
         Key::XpireCallRecorder if prefs.xpire2.get(crate::layout::Xpire2Field::CallRecorder) => {
             pref(Pref::Xpire2(
                 crate::layout::Xpire2Field::CallRecorder,
@@ -1415,9 +1832,12 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
         Key::XpireRiskMaster if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMaster) => {
             pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMaster, false))
         }
-        Key::XpireRiskMimic if prefs.xpire2.get(crate::layout::Xpire2Field::RiskMimic) => {
-            pref(Pref::Xpire2(crate::layout::Xpire2Field::RiskMimic, false))
-        }
+        Key::XpireRiskMimic => xpire_text(
+            prefs.xpire2.risk_mimic,
+            crate::layout::Xpire2Field::RiskMimic,
+            "mimic_user",
+            &prefs.xpire2.mimic_user,
+        ),
         Key::XpireRiskAutoReact if prefs.xpire2.get(crate::layout::Xpire2Field::RiskAutoReact) => {
             pref(Pref::Xpire2(
                 crate::layout::Xpire2Field::RiskAutoReact,
@@ -1450,16 +1870,12 @@ pub fn restore(key: Key, layout: &Layout, state: &AppState) -> Vec<Event> {
                 false,
             ))
         }
-        Key::XpireRiskFollowVoice
-            if prefs
-                .xpire2
-                .get(crate::layout::Xpire2Field::RiskFollowVoice) =>
-        {
-            pref(Pref::Xpire2(
-                crate::layout::Xpire2Field::RiskFollowVoice,
-                false,
-            ))
-        }
+        Key::XpireRiskFollowVoice => xpire_text(
+            prefs.xpire2.risk_follow_voice,
+            crate::layout::Xpire2Field::RiskFollowVoice,
+            "follow_user",
+            &prefs.xpire2.follow_user,
+        ),
         Key::XpireRiskGhostMessages
             if prefs
                 .xpire2
@@ -1680,6 +2096,50 @@ mod tests {
         ));
         state.discord_user = Some("8".into());
         assert!(restore(Key::ActivityHistory, &layout, &state).is_empty());
+    }
+
+    /// A sub-option in an xpire feature's dialog is found by search, and
+    /// its place opens that dialog.
+    #[test]
+    fn a_search_finds_xpire_sub_options_in_their_dialogs() {
+        let modal = |query: &str| {
+            places(query)
+                .filter_map(|(_, place)| place.modal)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(modal("secret passphrase"), [Modal::SecretMessages]);
+        assert_eq!(modal("status presets"), [Modal::CustomActivity]);
+        assert_eq!(modal("watermark text"), [Modal::Watermark]);
+        assert!(modal("local log").contains(&Modal::Observation));
+        // The parent is found by its sub-options' words too.
+        let labels: Vec<&str> = found("status presets").map(|entry| entry.label).collect();
+        assert!(labels.contains(&"Custom rich presence"), "{labels:?}");
+    }
+
+    /// Reset reaches the fields in a feature's dialog, not just its switch.
+    #[test]
+    fn resetting_an_xpire_feature_clears_its_dialog_fields() {
+        let mut layout = Layout::default();
+        layout.prefs.xpire2.rpc.name = "game".into();
+        layout.prefs.xpire2.rpc.kind = 2;
+        layout.prefs.xpire2.hide_words = "spam".into();
+        layout.prefs.xpire2.polish_capitalize_first = false;
+        layout.prefs.xpire2.polish_capitalize_sentences = true;
+        let state = AppState::default();
+        let rpc = restore(Key::XpireCustomActivity, &layout, &state);
+        assert_eq!(rpc.len(), 2, "{rpc:?}");
+        assert_eq!(restore(Key::XpireHideWords, &layout, &state).len(), 1);
+        assert_eq!(
+            restore(Key::XpirePolishCapitalizeFirst, &layout, &state).len(),
+            1
+        );
+        assert_eq!(
+            restore(Key::XpirePolishCapitalizeSentences, &layout, &state).len(),
+            1
+        );
+        // The passphrase is the person's own: Reset leaves it.
+        layout.prefs.xpire2.secret_passphrase = "hunter2".into();
+        assert!(restore(Key::XpireSecretMessages, &layout, &state).is_empty());
     }
 
     #[test]

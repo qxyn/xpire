@@ -79,6 +79,18 @@ a slider with its value beside it), and anything wider under them
   (`Settings::folds`).
 - In a build with Matrix, a setting only Discord calls use has a
   "Discord" badge after its name. A build without Matrix shows none.
+- xpire's pages hold one row a feature: its switch where it has one, and
+  a gear where it has more to set. The gear, or the row, opens the
+  feature's dialog (`pages/xpire.rs`, `Settings::xpire_open`) over
+  Settings, where its choices, text fields, buttons and status lines
+  live, scrolling when the window is short; Escape, its close button or a
+  click outside closes it. Text fields write as they're typed, as on the
+  page. A feature that is only a switch has no gear. The observation log
+  is one row whose dialog holds its six switches, its cap, the log and
+  its export and clear; QoL's account-risk switches sit in their own
+  card under the master switch's warning row. A card's Reset reaches the
+  fields in its features' dialogs too, but never the notes, the GIF
+  collections or the secret passphrase.
 
 `settings/catalog.rs` lists every setting once (`catalog!`): its key
 (`Key`), the card it's on (`Card`, which names its page), its name, hint,
@@ -112,7 +124,11 @@ Two more kinds of result sit under their pages:
   as Sign out, the username, the main profile, connections, authorized
   apps, custom keybinds and Themes' tabs. A click opens the page
   (`Event::Place`), on its tab for Themes, with nothing tinted. A place
-  that needs a Discord account shows only with one linked.
+  that needs a Discord account shows only with one linked. xpire's
+  sub-options are places too: a click opens the page with the feature's
+  dialog open, and a catalog setting that lives in a dialog (the
+  observation log's switches, polish wording's picks) opens it the same
+  way, its row tinted there.
 
 Profiles' fields and the lists on Connected Apps aren't searched: a
 place leads to the page and no further.

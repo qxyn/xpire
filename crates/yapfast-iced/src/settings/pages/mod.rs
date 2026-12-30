@@ -40,7 +40,7 @@ mod notifications;
 mod plugins;
 pub(super) mod profiles;
 mod streamer;
-mod xpire;
+pub(super) mod xpire;
 #[cfg(all(test, feature = "plugins"))]
 pub use plugins::BringEvent;
 #[cfg(all(test, feature = "plugins"))]
@@ -527,7 +527,11 @@ impl Settings {
                     "ping_url" => prefs.xpire2.ping_url = text,
                     "upload_url" => prefs.xpire2.upload_url = text,
                     "translate_url" => prefs.xpire2.translate_url = text,
-                    _ => prefs.xpire2.server_notes = text,
+                    "server_notes" => prefs.xpire2.server_notes = text,
+                    "custom_activity_text" => prefs.xpire2.custom_activity_text = text,
+                    // No field by that name: nothing is written, least of
+                    // all the notes.
+                    _ => return,
                 }
                 let kept = prefs.xpire2.clone();
                 cx.keep("xpire2", &kept);

@@ -432,6 +432,8 @@ pub struct Settings {
     pub ignored_shown: usize,
     /// The "Change your username" dialog over My account, while open.
     pub username_draft: Option<pages::UsernameDraft>,
+    /// The xpire feature whose settings dialog is open, if one is.
+    pub xpire_open: Option<pages::xpire::Modal>,
     /// What the desktop says of starting at sign-in and Discord's links,
     /// read as Settings opens and after each change.
     pub platform: Platform,
@@ -496,6 +498,8 @@ pub enum Event {
     Profiles(pages::profiles::ProfilesEvent),
     /// A preference changed: see [`pages::Pref`].
     Pref(pages::Pref),
+    /// An xpire feature's settings dialog opened, or closed with none.
+    XpireModal(Option<pages::xpire::Modal>),
     Sounds(pages::sounds::Event),
     /// My Account's and the Discord page's buttons.
     Account(pages::AccountEvent),
@@ -559,6 +563,7 @@ impl Settings {
         }
         self.section = Some(section);
         self.open = None;
+        self.xpire_open = None;
         self.more = None;
         // A page shown ends a search; a search's result is found again
         // after (`Self::jump`).
@@ -637,6 +642,14 @@ impl Settings {
             shown = shown.chain(self.update(Event::Theme(installed), cx));
         }
         self.found = Some(found);
+        // A setting that lives in an xpire feature's dialog opens it;
+        // its row is in the dialog, not on the page to scroll to.
+        if let Found::Setting(key) = found
+            && let Some(modal) = pages::xpire::modal_for_key(key)
+        {
+            self.xpire_open = Some(modal);
+            return shown;
+        }
         shown.chain(
             iced::advanced::widget::operate(Find {
                 content: None,
@@ -652,6 +665,9 @@ impl Settings {
             return Task::none();
         };
         let shown = self.show(place.section, cx);
+        if self.section == Some(place.section) {
+            self.xpire_open = place.modal;
+        }
         match place.tab {
             Some(tab) if self.section == Some(place.section) => {
                 shown.chain(self.update(Event::Theme(appearance::Event::Tab(tab)), cx))
@@ -755,6 +771,7 @@ impl Settings {
             Event::Profiles(event) => return self.profiles_event(event, cx),
             Event::Restart => cx.request(Request::Restart),
             Event::Pref(pref) => self.pref(pref, cx),
+            Event::XpireModal(modal) => self.xpire_open = modal,
             Event::Sounds(event) => return self.sound_event(event, cx),
             Event::Account(event) => {
                 let editing = matches!(event, pages::AccountEvent::EditUsername);
@@ -943,6 +960,9 @@ impl Settings {
             if let Some(event) = back {
                 return self.update(Event::Plugin(event), cx);
             }
+        }
+        if self.xpire_open.take().is_some() {
+            return Task::none();
         }
         if self.open.take().is_some() {
             return Task::none();
@@ -1701,6 +1721,9 @@ impl<'a> Page<'a> {
         }
         if let Some(username) = self.username_dialog() {
             layers.push(username);
+        }
+        if let Some(modal) = self.xpire_modal() {
+            layers.push(modal);
         }
         // Always a stack, even of one: the page's place (its scroll offset)
         // lives in the widget tree, and a dialog opening or closing must not
